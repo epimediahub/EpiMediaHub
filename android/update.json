@@ -1,7 +1,7 @@
 {
-  "version": "0.5.2",
-  "versionCode": 502,
+  "version": "0.4.12",
+  "versionCode": 52,
   "url": "https://github.com/epimediahub/EpiMediaHub/releases/download/android-latest/EpiMediaHub-Android.apk",
-  "sha256": "70a1877990090bab8cc241edf93a289258e8929c307884e7d787087ec6a01484",
-  "notes": "Fire-TV Navigationsfix: Fernwartungs-PIN und Dashboard-Code komplett per D-Pad, ohne Systemtastatur. Zurück schließt die Dialoge zuverlässig."
+  "sha256": "ca8818f64c82be670f2ec406255d547571bb9b2c69018de0556cd4eedeb8f1d1",
+  "notes": "Updater repariert: drei unabhängige Metadaten-Quellen (Raw-Manifest, GitHub Contents API und android-latest Release API) plus explizite GitHub-Redirect-Behandlung beim APK-Download."
 }
