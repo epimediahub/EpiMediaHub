@@ -193,7 +193,17 @@ jobs:
               shutil.copyfile(files[-1], ALIAS)
               shutil.copyfile("latest.json", "android-latest.json")
 
+          def confirm_release_source(ref):
+              if ref != SHA:
+                  comparison = api(f"compare/{SHA}...{ref}")
+                  changed = [item["filename"] for item in comparison["files"]]
+                  check(comparison["status"] == "ahead" and
+                        changed == [".github/workflows/android-v194-publish-signed.yml"],
+                        "The release commit must contain exactly the tested source plus its publishing workflow")
+
           def publish():
+              commit = os.environ["GITHUB_SHA"]
+              confirm_release_source(commit)
               current = verify_channel()
               if remote_hash(current["latest.json"]) == OLD_MANIFEST:
                   fetch(BASE + CHANNEL + "/latest.json", Path("before.json"))
@@ -218,14 +228,15 @@ jobs:
                       check(remote_hash(current["pending-1.0.94-" + name]) == digest(Path(name)), name)
               refs = api(f"git/matching-refs/tags/{TARGET}")
               if not any(r["ref"] == "refs/tags/" + TARGET for r in refs):
-                  gh("release", "create", TARGET, *files, "SHA256SUMS.txt", "--target", SHA, "--latest",
+                  gh("release", "create", TARGET, *files, "SHA256SUMS.txt", "--target", commit, "--latest",
                      "--title", "EpiMediaHub 1.0.94 – Sportmodus, HDMI und kürzeres Intro", "--notes", notes)
-              check(api("git/ref/tags/" + TARGET)["object"]["sha"] == SHA, "Release tag differs from signed build")
+              tag_commit = api("git/ref/tags/" + TARGET)["object"]["sha"]
+              confirm_release_source(tag_commit)
               stable = assets(TARGET)
               for path in files + [Path("SHA256SUMS.txt")]:
                   check(remote_hash(stable[path.name]) == digest(path), f"Invalid stable asset {path.name}")
               check(api("releases/latest")["tag_name"] == TARGET, "Stable release is not latest")
-              print("Stable release verified", TARGET, SHA)
+              print("Stable release verified", TARGET, tag_commit, "signed source", SHA)
               for name in (ALIAS, "SHA256SUMS.txt", "android-latest.json", "latest.json"):
                   promote(name, "pending-1.0.94-" + name)
               gh("release", "edit", CHANNEL, "--prerelease", "--title",
