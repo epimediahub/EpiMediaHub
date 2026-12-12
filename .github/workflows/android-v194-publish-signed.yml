@@ -50,6 +50,7 @@ jobs:
           cat > publish.py <<'PYTHON'
           """Promote only the signed Android 1.0.94 build, keeping the previous assets."""
           from pathlib import Path
+          import re
           import hashlib
           import json
           import os
@@ -162,7 +163,7 @@ jobs:
               check(digest(Path("signed.zip")) == "597eaaa9abd27d4c484e4132508d71d66d7df702fafc08a1fcd5f8a33d4aebf1",
                     "Signed build archive mismatch")
               tools = Path(os.environ["ANDROID_HOME"]) / "build-tools"
-              tools = max((x for x in tools.iterdir() if (x/"apksigner").is_file() and (x/"aapt").is_file()
+              tools = tools / "35.0.0" if (tools / "35.0.0/apksigner").is_file() else max((x for x in tools.iterdir() if (x/"apksigner").is_file() and (x/"aapt").is_file()
                            and x.name.replace(".", "").isdigit()), key=lambda x: tuple(map(int, x.name.split("."))))
               checksums = []
               with zipfile.ZipFile("signed.zip") as archive:
@@ -172,7 +173,10 @@ jobs:
                           shutil.copyfileobj(source, dest)
                       check(file.stat().st_size == meta["size"] and digest(file) == meta["sha256"], file.name)
                       sig = sp.check_output([tools/"apksigner", "verify", "--print-certs", file], text=True)
-                      check(f"signer #1 certificate sha-256 digest: {CERT}" in sig.lower(), "Wrong signer")
+                      print(sig)
+                      fingerprints = set(re.findall(r"certificate sha-?256 digest:\s*([0-9a-f]{64})\b", sig.lower()))
+                      print("APK certificate SHA-256", tools.name, sorted(fingerprints))
+                      check(fingerprints == {CERT}, "Unexpected signing certificate")
                       info = sp.check_output([tools/"aapt", "dump", "badging", file], text=True)
                       for value in ("package: name='de.epimediahub.app'", "versionCode='1094'",
                                     "versionName='1.0.94'", "sdkVersion:'25'"):
