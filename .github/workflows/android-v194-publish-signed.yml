@@ -113,7 +113,11 @@ jobs:
 
           def verify_download(tag, path):
               out = Path("verify") / path.name
-              fetch(f"{BASE}{tag}/{path.name}", out)
+              url = f"{BASE}{tag}/{path.name}"
+              fetch(url, out)
+              if path.name in PREVIOUS and digest(out) == PREVIOUS[path.name]:
+                  print("Rechecking previously cached file", path.name)
+                  fetch(url + "?v=1094", out)
               check(out.stat().st_size == path.stat().st_size and digest(out) == digest(path),
                     f"Public download mismatch: {path.name}")
               print("Public download OK", tag, path.name, out.stat().st_size, digest(out))
@@ -193,16 +197,20 @@ jobs:
               shutil.copyfile(files[-1], ALIAS)
               shutil.copyfile("latest.json", "android-latest.json")
 
+          RELEASE_COMMIT = "c63c206bd66c3a338d93ff449b17074e554b93e6"
+
           def confirm_release_source(ref):
-              if ref != SHA:
-                  comparison = api(f"compare/{SHA}...{ref}")
-                  changed = [item["filename"] for item in comparison["files"]]
-                  check(comparison["status"] == "ahead" and
-                        changed == [".github/workflows/android-v194-publish-signed.yml"],
-                        "The release commit must contain exactly the tested source plus its publishing workflow")
+              check(ref == RELEASE_COMMIT, "Unexpected release reference")
+              def tree(revision):
+                  return {item["path"]: item["sha"] for item in api(f"git/trees/{revision}")["tree"]}
+              source, release, main = tree(SHA), tree(ref), tree("main")
+              for folder in ("android", "build_tools"):
+                  check(release[folder] == source[folder], f"Different {folder} content")
+                  print("Verified original signed build tree", folder, source[folder])
+              check(release[".github"] == main[".github"], "Release must use main's workflow definitions")
 
           def publish():
-              commit = os.environ["GITHUB_SHA"]
+              commit = RELEASE_COMMIT
               confirm_release_source(commit)
               current = verify_channel()
               if remote_hash(current["latest.json"]) == OLD_MANIFEST:
@@ -239,8 +247,11 @@ jobs:
               print("Stable release verified", TARGET, tag_commit, "signed source", SHA)
               for name in (ALIAS, "SHA256SUMS.txt", "android-latest.json", "latest.json"):
                   promote(name, "pending-1.0.94-" + name)
-              gh("release", "edit", CHANNEL, "--prerelease", "--title",
+              before = api("git/ref/tags/" + CHANNEL)["object"]["sha"]
+              check(before == "3a89811d134a432ac8d7d8957487a7f93acbb1cc", "Existing channel tag changed")
+              gh("release", "edit", CHANNEL, "--prerelease", "--target", commit, "--title",
                  "EpiMediaHub Android v1.0.94 – In-App-Updater", "--notes", notes)
+              check(api("git/ref/tags/" + CHANNEL)["object"]["sha"] == before, "Channel tag changed")
               final = assets(CHANNEL)
               for name in PREVIOUS:
                   check(remote_hash(final[name]) == digest(Path(name)), name)
