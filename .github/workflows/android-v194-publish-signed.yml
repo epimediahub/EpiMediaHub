@@ -30,17 +30,17 @@ jobs:
             "notes": "Das neue Intro dauert 10 Sekunden. Der Sportmodus sucht auch in anderen Kategorien nach Sendern mit 50 fps. Die automatische HDMI-Bildfrequenzanpassung wartet beim schnellen Umschalten, bis die Wiedergabe stabil ist.",
             "apks": {
               "arm64-v8a": {
-                "url": "https://github.com/epimediahub/EpiMediaHub/releases/download/v0.7.0-test/EpiMediaHub_Android_v1.0.94-arm64-v8a.apk",
+                "url": "https://download.epimediahub.com/android/EpiMediaHub_Android_v1.0.94-arm64-v8a.apk",
                 "sha256": "ff202fe032591314f18f8d5cc47e38343c82747090adaea7b545f8e51ee70f7f",
                 "size": 109039422
               },
               "armeabi-v7a": {
-                "url": "https://github.com/epimediahub/EpiMediaHub/releases/download/v0.7.0-test/EpiMediaHub_Android_v1.0.94-armeabi-v7a.apk",
+                "url": "https://download.epimediahub.com/android/EpiMediaHub_Android_v1.0.94-armeabi-v7a.apk",
                 "sha256": "3604a6036a8b6aeac56361d1bfc9a6648aa542cb1ceffe4cb1c361f711d4adc3",
                 "size": 107072656
               },
               "universal": {
-                "url": "https://github.com/epimediahub/EpiMediaHub/releases/download/v0.7.0-test/EpiMediaHub_Android_v1.0.94-universal.apk",
+                "url": "https://download.epimediahub.com/android/EpiMediaHub_Android_v1.0.94-universal.apk",
                 "sha256": "a97f3299882ee819b2c2eca7d7939a928f21ad80ec402e79381c59ecb1a85026",
                 "size": 207397448
               }
@@ -70,6 +70,7 @@ jobs:
           BASE = f"https://github.com/{REPO}/releases/download/"
           CERT = "7939e7ddcbaba56f03d5fb0833d8a580b7797c12c4cce378ca086c46f1b36d8e"
           OLD_MANIFEST = "d2ef3bfb28816cb39d729286b7d59a19e1c01ce15ba3a083d05b9c1cd6b0442b"
+          INTERIM = "5334baf6bd9930d2c919f4e973353c0e1014e1b2e831796765fb1614e27fa819"
           PREVIOUS = {
               "latest.json": OLD_MANIFEST,
               "android-latest.json": OLD_MANIFEST,
@@ -115,7 +116,7 @@ jobs:
               out = Path("verify") / path.name
               url = f"{BASE}{tag}/{path.name}"
               fetch(url, out)
-              if path.name in PREVIOUS and digest(out) == PREVIOUS[path.name]:
+              if path.name in PREVIOUS and digest(out) in {PREVIOUS[path.name], INTERIM}:
                   print("Rechecking previously cached file", path.name)
                   fetch(url + "?v=1094", out)
               check(out.stat().st_size == path.stat().st_size and digest(out) == digest(path),
@@ -127,7 +128,10 @@ jobs:
               current = assets(CHANNEL)
               for name in PREVIOUS:
                   expected = digest(Path(name))
-                  check(remote_hash(current[name]) in (PREVIOUS[name], expected),
+                  allowed = {PREVIOUS[name], expected}
+                  if name.endswith(".json"):
+                      allowed.add(INTERIM)
+                  check(remote_hash(current[name]) in allowed,
                         f"Unexpected live version for {name}")
               check(api("releases/latest")["tag_name"] in ("v1.0.84", TARGET), "Newer stable release found")
               return current
@@ -144,7 +148,7 @@ jobs:
               old = current[name]
               new = current[staged]
               check(remote_hash(new) == digest(Path(name)), "Staged asset mismatch")
-              backup = "previous-1.0.84-" + name
+              backup = ("superseded-1094-" if remote_hash(old) == INTERIM else "previous-1.0.84-") + name
               check(backup not in current, f"Existing backup for {name}")
               rename(old, backup)
               try:
@@ -245,12 +249,26 @@ jobs:
                   check(remote_hash(stable[path.name]) == digest(path), f"Invalid stable asset {path.name}")
               check(api("releases/latest")["tag_name"] == TARGET, "Stable release is not latest")
               print("Stable release verified", TARGET, tag_commit, "signed source", SHA)
+              # The Pi selects the first of the 20 most recent releases with a manifest.
+              # It fetches same-release APKs by filename. Android accepts only our HTTPS host.
+              for name in ("android-latest.json", "latest.json"):
+                  if name not in stable:
+                      gh("release", "upload", TARGET, name)
+                  else:
+                      check(remote_hash(stable[name]) == digest(Path(name)), "Existing stable metadata differs")
+                  verify_download(TARGET, Path(name))
+              candidates = api("releases?per_page=20")
+              selected = next(r for r in candidates if not r["draft"] and
+                              any(a["name"] in ("android-latest.json", "latest.json") for a in r["assets"]))
+              check(selected["tag_name"] == TARGET, "Unexpected release selected by the download service")
+              print("Verified download service selection", selected["tag_name"])
               for name in (ALIAS, "SHA256SUMS.txt", "android-latest.json", "latest.json"):
                   promote(name, "pending-1.0.94-" + name)
               before = api("git/ref/tags/" + CHANNEL)["object"]["sha"]
               check(before == "3a89811d134a432ac8d7d8957487a7f93acbb1cc", "Existing channel tag changed")
-              gh("release", "edit", CHANNEL, "--prerelease", "--target", commit, "--title",
-                 "EpiMediaHub Android v1.0.94 – In-App-Updater", "--notes", notes)
+              if api("releases/tags/" + CHANNEL)["name"] != "EpiMediaHub Android v1.0.94 – In-App-Updater":
+                  gh("release", "edit", CHANNEL, "--prerelease", "--target", commit, "--title",
+                     "EpiMediaHub Android v1.0.94 – In-App-Updater", "--notes", notes)
               check(api("git/ref/tags/" + CHANNEL)["object"]["sha"] == before, "Channel tag changed")
               final = assets(CHANNEL)
               for name in PREVIOUS:
@@ -260,29 +278,61 @@ jobs:
                   check(remote_hash(final[path.name]) == digest(path), path.name)
               print("UPDATER_GITHUB_VERIFIED 1.0.94 / 1094")
 
+          def sync_status():
+              try:
+                  # Only public, non-sensitive synchronization state is logged.
+                  path = Path("state.json")
+                  sp.run(["curl", "-fsSL", "--proto", "=https", "--max-time", "12",
+                          "-o", str(path), APP_URL + "sync-status.json"], check=True)
+                  status = json.loads(path.read_text())
+                  for key in ("state", "checkedAt", "versionCode", "syncedAt"):
+                      value = str(status.get(key, "-"))
+                      if re.fullmatch(r"[a-z0-9. TZ:+-]{1,36}", value):
+                          print("Download service", key, value)
+                  if status.get("error"):
+                      err = str(status["error"])
+                      for fragment in ("HTTP Error 403", "HTTP Error 404", "HTTP Error 429", "HTTP Error 502",
+                                       "No GitHub release", "No space left", "Size mismatch", "SHA-256 mismatch",
+                                       "Release asset is missing", "timed out", "Temporary failure"):
+                          if fragment in err:
+                              print("Last download service error category:", fragment)
+              except (ValueError, KeyError, TypeError, AttributeError, sp.CalledProcessError):
+                  print("No public sync status")
+
           def probe():
-              for delay in (0, 5, 15, 30):
-                  time.sleep(delay)
+              # Allow for a 5-minute poll plus jitter, transport and checksum verification.
+              sync_status()
+              path = Path("device.json")
+              for attempt in range(17):
                   try:
-                      path = Path("device.json")
-                      fetch(APP_URL + "latest.json", path, 15)
+                      fetch(APP_URL + "latest.json", path, 18)
                       obj = json.loads(path.read_text())
-                      print("Android endpoint reports", str(obj.get("versionCode", ""))[:10])
-                      if obj.get("versionCode") != 1094 or obj.get("version") != "1.0.94":
-                          continue
-                      for abi, m in manifest["apks"].items():
-                          remote = obj["apks"][abi]
-                          check(remote["size"] == m["size"] and
-                                remote["sha256"].removeprefix("sha256:") == m["sha256"], abi)
-                          if remote["url"] != m["url"]:
-                              check(remote["url"] == APP_URL + m["url"].rsplit("/", 1)[1], "Unexpected download host")
-                              fetch(remote["url"], Path("device.apk"))
-                              check(digest(Path("device.apk")) == m["sha256"], "App URL download mismatch")
-                      print("APP_ENDPOINT_VERIFIED 1.0.94 / 1094")
-                      return
+                      print("Android endpoint reports", int(obj.get("versionCode", 0)), "attempt", attempt + 1)
+                      if obj.get("versionCode") == 1094 and obj.get("version") == "1.0.94":
+                          for abi, meta in manifest["apks"].items():
+                              remote = obj["apks"][abi]
+                              check(remote["size"] == meta["size"] and
+                                    remote["sha256"].removeprefix("sha256:") == meta["sha256"] and
+                                    remote["url"] == meta["url"] and meta["url"].startswith(APP_URL),
+                                    f"Unexpected download metadata for {abi}")
+                          break
                   except (ValueError, KeyError, TypeError, RuntimeError, sp.CalledProcessError) as e:
                       print("App download check incomplete", type(e).__name__)
-              raise RuntimeError("The Android endpoint did not confirm 1.0.94 after publication")
+                  if attempt in (5, 11, 16):
+                      sync_status()
+                  if attempt < 16:
+                      time.sleep(30)
+              else:
+                  raise RuntimeError("The Android endpoint did not confirm 1.0.94 after synchronization")
+              for abi, meta in manifest["apks"].items():
+                  target = Path("device.apk")
+                  fetch(meta["url"], target, 300)
+                  check(target.stat().st_size == meta["size"] and digest(target) == meta["sha256"],
+                        "App URL download mismatch: " + abi)
+                  print("Android download verified", abi, target.stat().st_size, digest(target))
+                  target.unlink()
+              print("APP_ENDPOINT_VERIFIED 1.0.94 / 1094")
+              sync_status()
 
           manifest = json.loads(Path("latest.json").read_text())
           files = [Path(m["url"].rsplit("/", 1)[1]) for m in manifest["apks"].values()]
