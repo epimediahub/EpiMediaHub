@@ -1,0 +1,281 @@
+name: Publish signed EpiMediaHub Android 1.0.94
+on:
+  push:
+    branches: [release/v194-publish-signed]
+    paths: ['.github/workflows/android-v194-publish-signed.yml']
+permissions:
+  actions: read
+  contents: write
+concurrency:
+  group: epimediahub-android-stable-publish
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: github.repository == 'epimediahub/EpiMediaHub'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      GH_REPO: epimediahub/EpiMediaHub
+    steps:
+      - name: Prepare the release and the two existing updater manifests
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p verify
+          cat > latest.json <<'JSON'
+          {
+            "version": "1.0.94",
+            "versionCode": 1094,
+            "notes": "Das neue Intro dauert 10 Sekunden. Der Sportmodus sucht auch in anderen Kategorien nach Sendern mit 50 fps. Die automatische HDMI-Bildfrequenzanpassung wartet beim schnellen Umschalten, bis die Wiedergabe stabil ist.",
+            "apks": {
+              "arm64-v8a": {
+                "url": "https://github.com/epimediahub/EpiMediaHub/releases/download/v0.7.0-test/EpiMediaHub_Android_v1.0.94-arm64-v8a.apk",
+                "sha256": "ff202fe032591314f18f8d5cc47e38343c82747090adaea7b545f8e51ee70f7f",
+                "size": 109039422
+              },
+              "armeabi-v7a": {
+                "url": "https://github.com/epimediahub/EpiMediaHub/releases/download/v0.7.0-test/EpiMediaHub_Android_v1.0.94-armeabi-v7a.apk",
+                "sha256": "3604a6036a8b6aeac56361d1bfc9a6648aa542cb1ceffe4cb1c361f711d4adc3",
+                "size": 107072656
+              },
+              "universal": {
+                "url": "https://github.com/epimediahub/EpiMediaHub/releases/download/v0.7.0-test/EpiMediaHub_Android_v1.0.94-universal.apk",
+                "sha256": "a97f3299882ee819b2c2eca7d7939a928f21ad80ec402e79381c59ecb1a85026",
+                "size": 207397448
+              }
+            }
+          }
+          JSON
+          cat > publish.py <<'PYTHON'
+          """Promote only the signed Android 1.0.94 build, keeping the previous assets."""
+          from pathlib import Path
+          import hashlib
+          import json
+          import os
+          import shutil
+          import subprocess as sp
+          import time
+          import zipfile
+
+          REPO = "epimediahub/EpiMediaHub"
+          SHA = "c15ab5f0ef0a00b07607389de2242f5fe295eb60"
+          RUN = 43689390122
+          ARTIFACT = 14152940079
+          TARGET = "v1.0.94"
+          CHANNEL = "v0.7.0-test"
+          ALIAS = "EpiMediaHub_Android_v0.7.0-test.apk"
+          APP_URL = "https://download.epimediahub.com/android/"
+          BASE = f"https://github.com/{REPO}/releases/download/"
+          CERT = "7939e7ddcbaba56f03d5fb0833d8a580b7797c12c4cce378ca086c46f1b36d8e"
+          OLD_MANIFEST = "d2ef3bfb28816cb39d729286b7d59a19e1c01ce15ba3a083d05b9c1cd6b0442b"
+          PREVIOUS = {
+              "latest.json": OLD_MANIFEST,
+              "android-latest.json": OLD_MANIFEST,
+              "SHA256SUMS.txt": "02dae51b8dc070f7e111e80a58ee5ca7a65f77d7e93f029eed346b39123a1821",
+              ALIAS: "c72b35ff15be31c99b0d21fb5354c1cbeea5a86b27f9d9d2b5b2d1917cd20cd2",
+          }
+
+          def check(ok, message):
+              if not ok:
+                  raise RuntimeError(message)
+
+          def gh(*args):
+              return sp.check_output(["gh", *map(str, args)], text=True)
+
+          def api(path, *args):
+              return json.loads(gh("api", f"repos/{REPO}/{path}", *args))
+
+          def digest(path):
+              h = hashlib.sha256()
+              with path.open("rb") as stream:
+                  for chunk in iter(lambda: stream.read(1024 * 1024), b""):
+                      h.update(chunk)
+              return h.hexdigest()
+
+          def assets(tag):
+              release = api(f"releases/tags/{tag}")
+              check(release["tag_name"] == tag and not release["draft"], f"Missing release {tag}")
+              if tag == CHANNEL:
+                  check(release["id"] == 390942081 and release["prerelease"], "Wrong update channel")
+              return {a["name"]: a for a in release["assets"]}
+
+          def remote_hash(asset):
+              check(asset["state"] == "uploaded", "Incomplete upload")
+              return asset["digest"].removeprefix("sha256:")
+
+          def fetch(url, path, seconds=180):
+              # No authentication on download checks, including the actual in-app address.
+              sp.run(["curl", "-fsSL", "--proto", "=https", "--retry", "2",
+                      "--connect-timeout", "10", "--max-time", str(seconds),
+                      "--output", str(path), url], check=True)
+
+          def verify_download(tag, path):
+              out = Path("verify") / path.name
+              fetch(f"{BASE}{tag}/{path.name}", out)
+              check(out.stat().st_size == path.stat().st_size and digest(out) == digest(path),
+                    f"Public download mismatch: {path.name}")
+              print("Public download OK", tag, path.name, out.stat().st_size, digest(out))
+              out.unlink()
+
+          def verify_channel():
+              current = assets(CHANNEL)
+              for name in PREVIOUS:
+                  expected = digest(Path(name))
+                  check(remote_hash(current[name]) in (PREVIOUS[name], expected),
+                        f"Unexpected live version for {name}")
+              check(api("releases/latest")["tag_name"] in ("v1.0.84", TARGET), "Newer stable release found")
+              return current
+
+          def rename(asset, new_name):
+              obj = api(f"releases/assets/{asset['id']}", "--method", "PATCH", "-f", f"name={new_name}")
+              check(obj["name"] == new_name and obj["id"] == asset["id"], "Asset rename failed")
+
+          def promote(name, staged):
+              # Rename instead of deleting the old asset. All uploads happen before this.
+              current = verify_channel()
+              if remote_hash(current[name]) == digest(Path(name)):
+                  return
+              old = current[name]
+              new = current[staged]
+              check(remote_hash(new) == digest(Path(name)), "Staged asset mismatch")
+              backup = "previous-1.0.84-" + name
+              check(backup not in current, f"Existing backup for {name}")
+              rename(old, backup)
+              try:
+                  rename(new, name)
+              except Exception:
+                  if name not in assets(CHANNEL):
+                      rename(old, name)
+                  raise
+              print("Activated", name)
+
+          def prepare():
+              run = api(f"actions/runs/{RUN}")
+              check(run["head_sha"] == SHA and run["conclusion"] == "success"
+                    and run["path"] == ".github/workflows/android-v194-signed-apk.yml", "Unexpected build")
+              result = api(f"actions/runs/{RUN}/artifacts")["artifacts"]
+              check(any(a["id"] == ARTIFACT and not a["expired"] for a in result), "No build archive")
+              with open("signed.zip", "wb") as stream:
+                  sp.run(["gh", "api", f"repos/{REPO}/actions/artifacts/{ARTIFACT}/zip"],
+                         stdout=stream, check=True)
+              check(digest(Path("signed.zip")) == "597eaaa9abd27d4c484e4132508d71d66d7df702fafc08a1fcd5f8a33d4aebf1",
+                    "Signed build archive mismatch")
+              tools = Path(os.environ["ANDROID_HOME"]) / "build-tools"
+              tools = max((x for x in tools.iterdir() if (x/"apksigner").is_file() and (x/"aapt").is_file()
+                           and x.name.replace(".", "").isdigit()), key=lambda x: tuple(map(int, x.name.split("."))))
+              checksums = []
+              with zipfile.ZipFile("signed.zip") as archive:
+                  for abi, meta in manifest["apks"].items():
+                      file = Path(meta["url"].rsplit("/", 1)[1])
+                      with archive.open(f"EpiMediaHub-Android-v1.0.94-{abi}.apk") as source, file.open("wb") as dest:
+                          shutil.copyfileobj(source, dest)
+                      check(file.stat().st_size == meta["size"] and digest(file) == meta["sha256"], file.name)
+                      sig = sp.check_output([tools/"apksigner", "verify", "--print-certs", file], text=True)
+                      check(f"signer #1 certificate sha-256 digest: {CERT}" in sig.lower(), "Wrong signer")
+                      info = sp.check_output([tools/"aapt", "dump", "badging", file], text=True)
+                      for value in ("package: name='de.epimediahub.app'", "versionCode='1094'",
+                                    "versionName='1.0.94'", "sdkVersion:'25'"):
+                          check(value in info, value)
+                      with zipfile.ZipFile(file) as package:
+                          arch = {n.split("/")[1] for n in package.namelist() if n.startswith("lib/") and n.endswith(".so")}
+                          check({"arm64-v8a", "armeabi-v7a"} <= arch if abi == "universal" else arch == {abi}, "Wrong ABI")
+                          check(any(hashlib.sha256(package.read(n)).hexdigest() ==
+                                    "465d8d9af4f1989dd11f8174538b89f791916a3b810d89a80f5a046ce3dc2d54"
+                                    for n in package.namelist() if n.startswith("res/") and n.endswith(".mp4")), "Wrong intro")
+                      checksums.append(f"{meta['sha256']}  {file.name}\n")
+                      print("Verified package, signing certificate, version, intro and ABI", abi)
+              Path("SHA256SUMS.txt").write_text("".join(checksums))
+              shutil.copyfile(files[-1], ALIAS)
+              shutil.copyfile("latest.json", "android-latest.json")
+
+          def publish():
+              current = verify_channel()
+              if remote_hash(current["latest.json"]) == OLD_MANIFEST:
+                  fetch(BASE + CHANNEL + "/latest.json", Path("before.json"))
+                  previous = json.loads(Path("before.json").read_text())
+                  check(previous["versionCode"] == 1084 and previous["version"] == "1.0.84", "Wrong prior release")
+              for path in files:
+                  if path.name not in current:
+                      gh("release", "upload", CHANNEL, path)
+                  else:
+                      check(remote_hash(current[path.name]) == digest(path), "Refusing to overwrite versioned APK")
+                  verify_download(CHANNEL, path)
+              for name in PREVIOUS:
+                  if remote_hash(current[name]) == digest(Path(name)):
+                      continue
+                  staged = Path("pending-1.0.94-" + name)
+                  if staged.name not in current:
+                      shutil.copyfile(name, staged)
+                      gh("release", "upload", CHANNEL, staged)
+              current = verify_channel()
+              for name in PREVIOUS:
+                  if remote_hash(current[name]) != digest(Path(name)):
+                      check(remote_hash(current["pending-1.0.94-" + name]) == digest(Path(name)), name)
+              refs = api(f"git/matching-refs/tags/{TARGET}")
+              if not any(r["ref"] == "refs/tags/" + TARGET for r in refs):
+                  gh("release", "create", TARGET, *files, "SHA256SUMS.txt", "--target", SHA, "--latest",
+                     "--title", "EpiMediaHub 1.0.94 – Sportmodus, HDMI und kürzeres Intro", "--notes", notes)
+              check(api("git/ref/tags/" + TARGET)["object"]["sha"] == SHA, "Release tag differs from signed build")
+              stable = assets(TARGET)
+              for path in files + [Path("SHA256SUMS.txt")]:
+                  check(remote_hash(stable[path.name]) == digest(path), f"Invalid stable asset {path.name}")
+              check(api("releases/latest")["tag_name"] == TARGET, "Stable release is not latest")
+              print("Stable release verified", TARGET, SHA)
+              for name in (ALIAS, "SHA256SUMS.txt", "android-latest.json", "latest.json"):
+                  promote(name, "pending-1.0.94-" + name)
+              gh("release", "edit", CHANNEL, "--prerelease", "--title",
+                 "EpiMediaHub Android v1.0.94 – In-App-Updater", "--notes", notes)
+              final = assets(CHANNEL)
+              for name in PREVIOUS:
+                  check(remote_hash(final[name]) == digest(Path(name)), name)
+                  verify_download(CHANNEL, Path(name))
+              for path in files:
+                  check(remote_hash(final[path.name]) == digest(path), path.name)
+              print("UPDATER_GITHUB_VERIFIED 1.0.94 / 1094")
+
+          def probe():
+              for delay in (0, 5, 15, 30):
+                  time.sleep(delay)
+                  try:
+                      path = Path("device.json")
+                      fetch(APP_URL + "latest.json", path, 15)
+                      obj = json.loads(path.read_text())
+                      print("Android endpoint reports", str(obj.get("versionCode", ""))[:10])
+                      if obj.get("versionCode") != 1094 or obj.get("version") != "1.0.94":
+                          continue
+                      for abi, m in manifest["apks"].items():
+                          remote = obj["apks"][abi]
+                          check(remote["size"] == m["size"] and
+                                remote["sha256"].removeprefix("sha256:") == m["sha256"], abi)
+                          if remote["url"] != m["url"]:
+                              check(remote["url"] == APP_URL + m["url"].rsplit("/", 1)[1], "Unexpected download host")
+                              fetch(remote["url"], Path("device.apk"))
+                              check(digest(Path("device.apk")) == m["sha256"], "App URL download mismatch")
+                      print("APP_ENDPOINT_VERIFIED 1.0.94 / 1094")
+                      return
+                  except (ValueError, KeyError, TypeError, RuntimeError, sp.CalledProcessError) as e:
+                      print("App download check incomplete", type(e).__name__)
+              raise RuntimeError("The Android endpoint did not confirm 1.0.94 after publication")
+
+          manifest = json.loads(Path("latest.json").read_text())
+          files = [Path(m["url"].rsplit("/", 1)[1]) for m in manifest["apks"].values()]
+          notes = """Beim Start läuft das neue 10-Sekunden-Intro.
+
+          - Der Sportmodus sucht auch in anderen Kategorien nach passenden 50-fps-Alternativen.
+          - Beim schnellen Zappen wartet die automatische HDMI-Umschaltung auf eine stabile Wiedergabe.
+          - Das Update kann über eine bestehende, offiziell signierte Installation eingespielt werden."""
+          if __name__ == "__main__":
+              import sys
+              {"prepare": prepare, "publish": publish, "probe": probe}[sys.argv[1]]()
+          PYTHON
+      - name: Verify the original signed build, package identity and 10-second intro
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 -u publish.py prepare
+      - name: Verify public APKs and promote 1.0.94 to the stable release and in-app updater
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 -u publish.py publish
+      - name: Verify the URL used by Android clients
+        run: python3 -u publish.py probe
