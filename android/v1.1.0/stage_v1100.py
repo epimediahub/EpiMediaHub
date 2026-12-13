@@ -24,6 +24,7 @@ if not java.is_dir():
 tests.mkdir(parents=True, exist_ok=True)
 shutil.copy2(intro, resource)
 shutil.copy2(here / "V1100StreamPolicy.kt", java / "V1100StreamPolicy.kt")
+shutil.copy2(here / "V1100SimpleUi.kt", java / "V1100SimpleUi.kt")
 shutil.copy2(here / "V1100StreamPolicyTest.kt", tests / "V1100StreamPolicyTest.kt")
 # Version remains unchanged until the features are wired into the production UI/player.
 print("Staged verified intro and isolated stream policy. NOT a complete 1.1 release.")
