@@ -23,8 +23,10 @@ if not java.is_dir():
     raise SystemExit("Unexpected Android source layout")
 tests.mkdir(parents=True, exist_ok=True)
 shutil.copy2(intro, resource)
-shutil.copy2(here / "V1100StreamPolicy.kt", java / "V1100StreamPolicy.kt")
+for name in ("V1100StreamPolicy.kt", "V1100StreamHealth.kt", "V1100HealthStore.kt"):
+    shutil.copy2(here / name, java / name)
 shutil.copy2(here / "V1100SimpleUi.kt", java / "V1100SimpleUi.kt")
-shutil.copy2(here / "V1100StreamPolicyTest.kt", tests / "V1100StreamPolicyTest.kt")
+for name in ("V1100StreamPolicyTest.kt", "V1100StreamHealthTest.kt"):
+    shutil.copy2(here / name, tests / name)
 # Version remains unchanged until the features are wired into the production UI/player.
 print("Staged verified intro and isolated stream policy. NOT a complete 1.1 release.")
