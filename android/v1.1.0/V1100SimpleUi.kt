@@ -162,7 +162,8 @@ internal fun V1100Browser(vm: MainViewModel, accent: Color, isTv: Boolean) {
         }
         return
     }
-    val wide = androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp >= 850
+    val screenWidth = androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp
+    val wide = isTv || screenWidth >= 850
     if (picker && !wide) {
         AlertDialog(
             onDismissRequest = { picker = false }, containerColor = V1100Bg,
@@ -200,7 +201,7 @@ internal fun V1100Browser(vm: MainViewModel, accent: Color, isTv: Boolean) {
     }
     }
     if (wide) Row(Modifier.fillMaxSize().background(V1100Bg).padding(10.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        Column(Modifier.width(200.dp).fillMaxHeight().background(V1100TileBg, RoundedCornerShape(14.dp)).padding(10.dp),
+        Column(Modifier.width(if (screenWidth >= 850) 200.dp else 156.dp).fillMaxHeight().background(V1100TileBg, RoundedCornerShape(14.dp)).padding(10.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text("Kategorien", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 23.sp)
             LazyColumn(Modifier.weight(1f), state = rememberLazyListState(categories.indexOf(category).coerceAtLeast(0)),

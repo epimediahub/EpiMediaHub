@@ -184,7 +184,7 @@ internal fun V195LibraryPreview(
 
     // Do not clip or apply graphics layers to the embedded video: Fire TV
     // hardware surfaces may otherwise fail to composite under the artwork.
-    BoxWithConstraints(modifier.background(Color(0xFF080B10))) {
+    BoxWithConstraints(modifier.background(if (LocalV1101SeniorSkin.current) V1100TileBg else Color(0xFF080B10))) {
         val videoWidth = maxWidth * .50f
         val canPreview = videoWidth >= 200.dp && maxHeight >= 200.dp
         val compact = maxHeight < 180.dp

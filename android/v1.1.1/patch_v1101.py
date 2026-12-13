@@ -19,7 +19,7 @@ def model(s):
     // In normal mode retain the original list and cursor. Only the player session is grouped.
     private fun v1101Tune(item: MediaEntry, channels: List<MediaEntry>) {
         val profile = _ui.value.active?.id.orEmpty()
-        if ((!V1100SimplePreferences.enabled(app) && !V1100SimplePreferences.smartEnabled(app)) ||
+        if ((!V1100SimplePreferences.enabled(getApplication<Application>()) && !V1100SimplePreferences.smartEnabled(getApplication<Application>())) ||
             profile.isBlank() || item.sourceProfileId.ifBlank { profile } != profile) {
             v1100Manual(item, channels)
             return
@@ -27,11 +27,11 @@ def model(s):
         fun open(book: V1100Lineup) {
             val station = book.stations.getOrNull(book.position(item.id))
             if (station == null) v1100Manual(item, channels)
-            else if (V1100SimplePreferences.enabled(app)) v1100Open(book, station)
+            else if (V1100SimplePreferences.enabled(getApplication<Application>())) v1100Open(book, station)
             else v1100Manual(item, channels, book, station)
         }
         val cached = v1101Book
-        if (v1101Channels === channels && cached?.profile == profile) {
+        if (v1101Channels === channels && cached != null && cached.profile == profile) {
             open(cached)
             return
         }
@@ -47,8 +47,18 @@ def model(s):
         }
     }""")
     s = once(s, "        v1100Lineup = null\n        v1100Cursor = null", "        v1100Lineup = null\n        v1101Book = null\n        v1101Channels = null\n        v1100Cursor = null")
-    s = once(s, "        v1100Lineup = book", "        v1100Lineup = book.takeIf { V1100SimplePreferences.enabled(app) }")
-    s = once(s, "val session = station?.takeIf { it.streams.size > 1 }", "val session = station?.takeIf { V1100SimplePreferences.smartEnabled(app) && it.streams.size > 1 }")
+    s = once(s, "        v1100Lineup = book", "        v1100Lineup = book.takeIf { V1100SimplePreferences.enabled(getApplication<Application>()) }")
+    s = once(s, "val session = station?.takeIf { it.streams.size > 1 }", "val session = station?.takeIf { V1100SimplePreferences.smartEnabled(getApplication<Application>()) && it.streams.size > 1 }")
+    s = once(s, "V1100StreamSession(it.key, it.streams.map { entry -> entry.id }, System::currentTimeMillis,", """val current = V163Epg.current(state.epg[item.id].orEmpty(), System.currentTimeMillis() / 1000L)
+            val category = state.categories.firstOrNull { c -> c.id == item.categoryId }?.name.orEmpty()
+            val sports = V188SportContext.confidence(item.name, category, current?.title.orEmpty(), current?.description.orEmpty()) !=
+                V188SportContext.Confidence.NONE
+            V188VerifiedFps.initialize(getApplication<Application>())
+            // Health ranking still wins. A measured 50-fps sports stream breaks equal-health ties.
+            val preferred = it.streams.sortedWith(compareByDescending<MediaEntry> { entry ->
+                sports && V188VerifiedFps.rememberedRate(profile.id, entry.categoryId, entry.id) == 50
+            }.thenByDescending { entry -> entry.id == item.id })
+            V1100StreamSession(it.key, preferred.map { entry -> entry.id }, System::currentTimeMillis,""")
     s = once(s, "        v1100Commit(V1100Route(ticket, book, station, route.session, next), item, book.channels, profile)", """        val channels = (_ui.value.screen as? Screen.Player)?.episodeList ?: return false
         v1100Commit(V1100Route(ticket, book, station, route.session, next), item, channels, profile)""")
     s = once(s, "            v1100Manual(channel, channels)\n            break", "            v1101Tune(channel, channels)\n            break")

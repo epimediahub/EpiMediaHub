@@ -65,6 +65,24 @@ class V1100IntegrationTest {
         compose.runOnIdle { assertEquals(1, direction); assertEquals(0, answers) }
     }
 
+    @Test fun smartStreamCanBeOptedInOrOutIndependentOfSeniorSkin() {
+        val ctx = ApplicationProvider.getApplicationContext<Context>()
+        val store = V1100SimplePreferences
+        ctx.getSharedPreferences("epimedia_simple_mode", Context.MODE_PRIVATE).edit().clear().commit()
+        assertFalse(store.enabled(ctx))
+        assertFalse(store.smartEnabled(ctx))
+        store.setSmartEnabled(ctx, true)
+        assertTrue(store.smartEnabled(ctx))
+        assertFalse(store.enabled(ctx))
+        store.setEnabled(ctx, true)
+        assertTrue(store.smartEnabled(ctx))
+        store.setSmartEnabled(ctx, false)
+        assertTrue(store.enabled(ctx))
+        assertFalse(store.smartEnabled(ctx))
+        store.setEnabled(ctx, false)
+        assertFalse(store.smartEnabled(ctx))
+    }
+
     @Test fun pairedModeReportsActualPreferenceAndRejectsLateOrUnpairedUpdates() {
         val ctx = ApplicationProvider.getApplicationContext<Context>()
         val store = V1100SimplePreferences
