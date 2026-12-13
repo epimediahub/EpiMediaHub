@@ -1,0 +1,13 @@
+name: Smart EPG server QA
+on:
+  push:
+    branches: [feature/v1102-ondemand-epiguide]
+    paths: ['server/smart_epg_v1102/**', '.github/workflows/smart-epg-v1102-qa.yml']
+permissions:
+  contents: read
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: cd server/smart_epg_v1102 && python3 -m unittest -v
