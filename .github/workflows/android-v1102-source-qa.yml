@@ -6,6 +6,7 @@ on:
       - 'android/v1.1.0/**'
       - 'android/v1.1.1/**'
       - 'android/v1.1.2/**'
+      - 'server/smart_epg_v1102/**'
       - '.github/workflows/android-v1102-source-qa.yml'
 concurrency:
   group: epimediahub-v1102-source-qa
@@ -473,3 +474,33 @@ jobs:
           path: qa-artifacts/
           retention-days: 30
           if-no-files-found: error
+
+  server-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: cd server/smart_epg_v1102 && python3 -m unittest -v
+  publish-ready:
+    name: Publish only after device and production QA
+    needs: [compile-test, server-tests]
+    if: github.repository == 'epimediahub/EpiMediaHub' && vars.EPIMEDIAHUB_V1102_DEVICE_QA_SHA == github.sha
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    concurrency:
+      group: epimediahub-android-stable-publish
+      cancel-in-progress: false
+    permissions:
+      contents: write
+      actions: read
+    env:
+      GH_REPO: epimediahub/EpiMediaHub
+      GH_TOKEN: ${{ github.token }}
+      DEVICE_QA_SHA: ${{ vars.EPIMEDIAHUB_V1102_DEVICE_QA_SHA }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Verify and publish signed artifacts and updater
+        run: python3 -u android/v1.1.2/publish_ready.py publish
+      - name: Verify actual customer endpoint and APKs
+        run: python3 -u android/v1.1.2/publish_ready.py probe
