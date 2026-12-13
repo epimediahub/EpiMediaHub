@@ -28,6 +28,7 @@ jobs:
           from pathlib import Path
           REPO = "epimediahub/EpiMediaHub"
           SHA = "fa7511c2df765f734a2a28ee1752608f43c50b64"
+          RELEASE_COMMIT = "b794fefc1ad7186513ee34cf1f8125ff7d1bdeb4"
           RUN = 49142189784
           ARTIFACT = 16687819808
           ZIP_HASH = "53e36714e9189350cadcb1b9272108c3909d330e942f5c6ec75ab844dbe6d4b5"
@@ -148,6 +149,12 @@ jobs:
                   raise
               print("Activated",name)
           def publish(manifest):
+              def tree(ref): return {x["path"]:x["sha"] for x in api("git/trees/"+ref)["tree"]}
+              built, source, main = tree(SHA), tree(RELEASE_COMMIT), tree("main")
+              for folder in ("android","build_tools"):
+                  check(source[folder]==built[folder],"Release source differs: "+folder)
+              check(source[".github"]==main[".github"],"Release must retain default workflow definitions")
+              print("Verified exact signed Android source and default workflow definitions", RELEASE_COMMIT)
               current=verify_channel()
               files=[m["url"].rsplit("/",1)[1] for m in manifest["apks"].values()]
               # Stage immutable APKs and all channel replacements before changing any updater file.
@@ -164,18 +171,18 @@ jobs:
               releases=api("releases?per_page=100")
               existing=next((r for r in releases if r["tag_name"]==TARGET),None)
               if existing is None:
-                  gh("release","create",TARGET,*stable_files,"--draft","--target",SHA,
+                  gh("release","create",TARGET,*stable_files,"--draft","--target",RELEASE_COMMIT,
                      "--title","EpiMediaHub 1.0.95 – Videothek & Trailer","--notes",NOTES)
                   # Draft releases are not always exposed by the tag endpoint; use the authenticated list.
                   existing=next(r for r in api("releases?per_page=100") if r["tag_name"]==TARGET)
-              check(existing["target_commitish"]==SHA,"Unexpected target commit")
+              check(existing["target_commitish"]==RELEASE_COMMIT,"Unexpected target commit")
               for name in stable_files:
                   current={a["name"]:a for a in api(f"releases/{existing['id']}")["assets"]}
                   if name not in current: gh("release","upload",TARGET,name)
                   current={a["name"]:a for a in api(f"releases/{existing['id']}")["assets"]}
                   check(remote(current[name])==digest(name),"Stable asset mismatch: "+name)
               if existing["draft"]: gh("release","edit",TARGET,"--draft=false","--latest")
-              check(api("git/ref/tags/"+TARGET)["object"]["sha"]==SHA,"Wrong stable tag")
+              check(api("git/ref/tags/"+TARGET)["object"]["sha"]==RELEASE_COMMIT,"Wrong stable tag")
               check(api("releases/latest")["tag_name"]==TARGET,"Stable not latest")
               for name in stable_files: verify_public(TARGET,name)
               candidates=api("releases?per_page=20")
