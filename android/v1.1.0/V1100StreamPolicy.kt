@@ -2,15 +2,18 @@ package de.epimediahub.app.ui
 
 import java.util.Locale
 
-/** Draft 1.1 policy. No network or player side effects. One session per logical station. */
+/** Station policy. No network or player side effects. One session per logical station. */
 internal object V1100StationGrouping {
     data class Variant(val profile: String, val id: String, val name: String)
     data class Group(val key: String, val name: String, val variants: List<Variant>)
-    private val suffix = Regex("""(?i)(?:\s*[-|·]\s*|\s+|\s*\[|\s*\()(?:4K|UHD|FHD|HD|SD|2160p|1080p|720p|576p|480p|50\s*fps|25\s*fps|60\s*fps)\s*[\])]?\s*$""")
+    private const val FORMAT = """(?:8K|4K|UHD|FHD|FULL\s*HD|HD|SD|(?:2160|1080|720|576|480)[pi](?:25|30|50|60)?|(?:24|25|30|50|60)\s*fps|HEVC|H\.?26[45]|AVC|HDR10|HDR|BACKUP)"""
+    private val spaces = Regex("""\s+""")
+    private val suffix = Regex("""(?i)(?:\s*[-|·]\s*|\s+|\s*\[|\s*\()$FORMAT\s*[\])]?\s*$""")
+    private val prefix = Regex("""(?i)^(?:\[$FORMAT\]|\($FORMAT\)|\|$FORMAT\|)\s*""")
     fun displayName(name: String): String {
-        var result = name.trim().replace(Regex("""\s+"""), " ")
+        var result = name.trim().replace(spaces, " ")
         while (true) {
-            val next = suffix.replace(result, "").trim()
+            val next = suffix.replace(prefix.replace(result, ""), "").trim()
             if (next == result || next.isBlank()) return result
             result = next
         }

@@ -4,7 +4,6 @@ on:
     branches: [feature/v1100-simple-mode]
     paths:
       - 'android/v1.1.0/**'
-
       - '.github/workflows/android-v1100-source-qa.yml'
 concurrency:
   group: epimediahub-v1100-source-qa
@@ -201,6 +200,14 @@ jobs:
           fi
       - name: Prepare audio-only Android native dependencies
         run: bash build_tools/build_android_audio_v123.sh
+      - name: Keep the verified native audio build for the next run
+        if: steps.audio-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            ${{ env.PROJECT_ROOT }}/ffmpeg-audio/src/main/jni/ffmpeg/android-libs
+            ${{ env.PROJECT_ROOT }}/ffmpeg-6.1.6.tar.xz
+          key: ${{ steps.audio-cache.outputs.cache-primary-key }}
       - name: Check Android Kotlin compilation
         shell: bash
         run: |
@@ -234,7 +241,7 @@ jobs:
           import glob, xml.etree.ElementTree as ET
           suites = [ET.parse(p).getroot() for p in glob.glob("TEST-*.xml")]
           new = [s for s in suites if "V1100" in s.attrib["name"]]
-          assert len(new) >= 6 and all(not int(s.attrib["skipped"]) for s in new)
+          assert len(new) >= 8 and all(not int(s.attrib["skipped"]) for s in new)
           print("Android tests", sum(int(s.attrib["tests"]) for s in suites), "including 1.1.0 tests", sum(int(s.attrib["tests"]) for s in new))
           PY
       - name: Configure official signing from repository secret

@@ -78,4 +78,24 @@ class V1100StreamPolicyTest {
         assertNull(p.frameWindow(80, 20, 5000))
         assertEquals(V1100Failover.Reason.FRAME_DROPS, p.frameWindow(80, 20, 6000)!!.reason)
     }
+
+    @Test fun taggedFormatsDoNotEraseRegionLanguageAndChannelNumber() {
+        assertEquals("DE: WDR Köln", V1100StationGrouping.displayName("DE: WDR Köln Full HD HEVC"))
+        assertEquals("IT: Sky 2", V1100StationGrouping.displayName("[FHD] IT: Sky 2 (1080p50)"))
+        assertEquals("RTL +1", V1100StationGrouping.displayName("RTL +1 | HD H.265"))
+        assertEquals("ZDF", V1100StationGrouping.displayName("|UHD| ZDF (50 fps)"))
+        assertEquals("Sky Sport 1", V1100StationGrouping.displayName("Sky Sport 1 [HD] [Backup]"))
+    }
+
+    @Test fun isolatedBufferingOverLongIntervalsDoesNotCauseFailover() {
+        val p = V1100Failover(listOf("a", "b"))
+        p.begin("a", 0)
+        p.renderedFrame(100)
+        for (now in listOf(1000L, 17000L, 33000L)) {
+            p.buffering(true, now)
+            p.buffering(false, now + 250)
+            p.renderedFrame(now + 300)
+            assertNull(p.tick(now + 500))
+        }
+    }
 }

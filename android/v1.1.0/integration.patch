@@ -64,7 +64,7 @@
  }
 
  data class UiState(
-@@ -127,7 +128,148 @@
+@@ -127,7 +128,152 @@
      private val lastLibraryCategory = mutableMapOf<String, String>()
      private val browsePositions = mutableMapOf<String, Int>()
      private val browseSelections = mutableMapOf<String, String>()
@@ -80,6 +80,7 @@
 +    private fun v1100Stop() {
 +        v1100Job?.cancel()
 +        v1100Job = null
++        v1100SportMatches = emptyList()
 +        v1100Priority.stop()
 +        v1100Route?.session?.close()
 +        v1100Route = null
@@ -149,12 +150,15 @@
 +        v1100Job = viewModelScope.launch {
 +            kotlinx.coroutines.yield()
 +            if (!v1100Priority.isCurrent(route.ticket) || profile !in _ui.value.playlists) return@launch
++            // A lifecycle stop can revoke the PIN grant while this tune is queued.
++            if (isContentLocked(item) || route.station?.first?.let { isContentLocked(it) } == true) return@launch
 +            val prepared = if (profile.type == PlaylistType.XTREAM)
 +                runCatching { XtreamClient(profile).prepareLiveNow(item) }.getOrDefault(item) else item
 +            val target = prepared.copy(sourceProfileId = profile.id)
 +            val wasPlayer = _ui.value.screen is Screen.Player
 +            if (!wasPlayer && _ui.value.liveBackgroundPlayer == null) back.addLast(_ui.value.screen)
 +            if (v1100Route?.session !== route.session) v1100Route?.session?.close()
++            v1100SportMatches = emptyList()
 +            v1100Route = route
 +            v1100Job = null
 +            set { it.copy(screen = Screen.Player(target, channels, route.ticket.generation),
@@ -214,7 +218,25 @@
      private var searchJob: kotlinx.coroutines.Job? = null
      private var searchGeneration = 0L
      private val libraryCatalogCache = V128TimedCache<V128LibraryCatalog>(limit = 1)
-@@ -465,6 +607,10 @@
+@@ -190,13 +336,14 @@
+             is Screen.Player -> screen.item
+             is Screen.Details -> screen.item
+             is Screen.Episodes -> screen.series
+-            else -> null
++            else -> state.liveBackgroundPlayer?.item
+         }
+         val unsafeReturn = current?.let { V128AdultContent.restricted(parentalItem(it), state.parentalSettings) } == true ||
+             state.screen == Screen.ParentalSettings
+-        if (unsafeReturn) back.clear()
++        if (unsafeReturn) { v1100Stop(); back.clear() }
+         set { it.copy(parentalMenuUnlocked = false, parentalGranted = emptySet(), parentalChecking = false,
+-            screen = if (unsafeReturn) Screen.Home else it.screen) }
++            screen = if (unsafeReturn) Screen.Home else it.screen,
++            liveBackgroundPlayer = if (unsafeReturn) null else it.liveBackgroundPlayer) }
+     }
+
+     private fun parentalItem(item: MediaEntry): MediaEntry {
+@@ -465,6 +612,10 @@
      fun refreshProfiles() {
          val list = prefs.loadPlaylists()
          if (list != _ui.value.playlists) {
@@ -225,7 +247,7 @@
              v160CancelLiveIntroWarmup()
              libraryLoadGeneration++; libraryLoadJob?.cancel()
              contentAccessJob?.cancel(); cancelParentalPin()
-@@ -620,6 +766,7 @@
+@@ -620,6 +771,7 @@
      }
 
      fun selectPlaylist(id: String) {
@@ -233,7 +255,7 @@
          val p = _ui.value.playlists.firstOrNull { it.id == id } ?: return
          prefs.activePlaylistId = id
          v160CancelLiveIntroWarmup()
-@@ -668,6 +815,7 @@
+@@ -668,6 +820,7 @@
 
      fun navigate(screen: Screen, remember: Boolean = true) {
          if (!allowParentalNavigation(screen, remember)) return
@@ -241,7 +263,7 @@
          contentAccessJob?.cancel()
          if (screen !is Screen.Categories) { libraryLoadGeneration++; libraryLoadJob?.cancel() }
          if (screen != Screen.Search) { searchGeneration++; searchJob?.cancel() }
-@@ -903,8 +1051,9 @@
+@@ -903,8 +1056,9 @@
      }
 
      fun openLiveChannels(item: MediaEntry, channelList: List<MediaEntry>) {
@@ -252,7 +274,7 @@
          val source = _ui.value.playlists.firstOrNull { it.id == item.sourceProfileId }
          if (source != null && source != _ui.value.active) selectPlaylist(source.id)
          val profile = _ui.value.active ?: return
-@@ -961,6 +1110,7 @@
+@@ -961,6 +1115,7 @@
      private var v187SportAttempt: V187SportAttempt? = null
 
      fun v187SportIsCandidate(item: MediaEntry): Boolean {
@@ -260,27 +282,110 @@
          val probe = v187SportAttempt ?: return false
          val target = probe.candidates.getOrNull(probe.index) ?: return false
          return target.id == item.id &&
-@@ -1024,7 +1174,7 @@
+@@ -995,52 +1150,42 @@
+         }
      }
 
-     fun v187SportOfferAvailable(item: MediaEntry, provided: List<MediaEntry>): Boolean {
+-    private fun v188AllLiveCandidates(
++    private var v1100SportMatches: List<MediaEntry> = emptyList()
++
++    // Snapshot the category & index on Main. Name normalization, ranking and reads of
++    // learned frame rates run once per measurement or index change on Default.
++    internal suspend fun v193SportOfferTier(
+         item: MediaEntry, provided: List<MediaEntry>
+-    ): List<MediaEntry> {
+-        val profile = _ui.value.active ?: return listOf(item)
+-        val requested = item.sourceProfileId.ifBlank { profile.id }
+-        if (requested != profile.id) return listOf(item)
+-        // A warm-cache return may skip loadCategories(), so make the index
+-        // self-healing without flattening the catalogue on the UI thread.
++    ): V193SportOptions.Tier {
++        val none = V193SportOptions.Tier.NONE
++        val route = v1100Route ?: return none
++        val profile = _ui.value.active ?: return none
++        if (!v1100SportAllowed(item) || v187SportAttempt != null ||
++            item.sourceProfileId.ifBlank { profile.id } != profile.id ||
++            V187SportPromptMemory.wasDeclined(profile.id, item.id)) return none
+         val key = catalogueKey(profile, MediaKind.LIVE)
+-        val current = _ui.value
+-        val rows = current.catalogRows.takeIf {
+-            current.contentFilterKind == MediaKind.LIVE &&
+-                it.isNotEmpty()
+-        } ?: libraryCatalogCache[key]?.rows
+-        if (rows != null &&
+-            (v191SportIndexKey != key || v191SportIndexRows !== rows))
++        val state = _ui.value
++        val rows = state.catalogRows.takeIf { state.contentFilterKind == MediaKind.LIVE && it.isNotEmpty() }
++            ?: libraryCatalogCache[key]?.rows
++        if (rows != null && (v191SportIndexKey != key || v191SportIndexRows !== rows))
+             v191ScheduleSportIndex(profile.id, key, rows)
+-        val local = provided.filter {
+-            it.kind == MediaKind.LIVE && it.id.isNotBlank() &&
+-                it.sourceProfileId.ifBlank { profile.id } == profile.id
+-        }
+-        val indexed = if (v191SportIndexKey == key)
+-            v191SportIndex?.groupFor(item).orEmpty() else emptyList()
+-        // Local entries are available immediately; cross-category entries
+-        // arrive through v191SportsRevision once async indexing completes.
+-        return (listOf(item) + indexed + local).distinctBy { it.id }
+-    }
+-
+-    fun v187SportOfferAvailable(item: MediaEntry, provided: List<MediaEntry>): Boolean {
 -        if (item.kind != MediaKind.LIVE || v187SportAttempt != null) return false
-+        if (item.kind != MediaKind.LIVE || v187SportAttempt != null || !v1100SportAllowed(item)) return false
-         val profile = item.sourceProfileId.ifBlank { _ui.value.active?.id.orEmpty() }
-         if (de.epimediahub.app.ui.V187SportPromptMemory.wasDeclined(profile, item.id)) return false
-         return v193SportOfferTier(item, provided) !=
-@@ -1050,7 +1200,7 @@
+-        val profile = item.sourceProfileId.ifBlank { _ui.value.active?.id.orEmpty() }
+-        if (de.epimediahub.app.ui.V187SportPromptMemory.wasDeclined(profile, item.id)) return false
+-        return v193SportOfferTier(item, provided) !=
+-            de.epimediahub.app.ui.V193SportOptions.Tier.NONE
+-    }
+-
+-    fun v193SportOfferTier(
+-        item: MediaEntry, provided: List<MediaEntry>
+-    ): de.epimediahub.app.ui.V193SportOptions.Tier {
+-        if (item.kind != MediaKind.LIVE) return de.epimediahub.app.ui.V193SportOptions.Tier.NONE
+-        val profile = item.sourceProfileId.ifBlank { _ui.value.active?.id.orEmpty() }
+-        de.epimediahub.app.ui.V188VerifiedFps.initialize(getApplication<Application>())
+-        return de.epimediahub.app.ui.V193SportOptions.tier(
+-            item, v188AllLiveCandidates(item, provided), profile,
+-            de.epimediahub.app.ui.V188VerifiedFps::rememberedRate
+-        )
++        val index = v191SportIndex?.takeIf { v191SportIndexKey == key }
++        val (candidates, tier) = withContext(Dispatchers.Default) {
++            val category = index?.groupFor(item)?.takeIf { it.size > 1 } ?: provided
++            val matches = de.epimediahub.app.ui.V193SportOptions.candidates(
++                item, category, profile.id, V188VerifiedFps::rememberedRate)
++            val best = when {
++                matches.isEmpty() -> none
++                matches.any { V188VerifiedFps.rememberedRate(profile.id, it.categoryId, it.id) == 50 } ->
++                    V193SportOptions.Tier.VERIFIED_50
++                else -> V193SportOptions.Tier.UNVERIFIED
++            }
++            matches to best
++        }
++        if (!v1100Current(route) || v187SportAttempt != null ||
++            V187SportPromptMemory.wasDeclined(profile.id, item.id)) return none
++        v1100SportMatches = candidates
++        return tier
+     }
 
-     fun v187SportAccept(item: MediaEntry, provided: List<MediaEntry>) {
+     fun v187SportDecline(item: MediaEntry) {
+@@ -1048,21 +1193,15 @@
+         de.epimediahub.app.ui.V187SportPromptMemory.decline(profile, item.id)
+     }
+
+-    fun v187SportAccept(item: MediaEntry, provided: List<MediaEntry>) {
++    fun v187SportAccept(item: MediaEntry) {
          val playing = _ui.value.screen as? Screen.Player ?: return
 -        if (playing.item.id != item.id || item.kind != MediaKind.LIVE) return
 +        if (playing.item.id != item.id || item.kind != MediaKind.LIVE || !v1100SportAllowed(item)) return
          v187SportDecline(item) // No repeated popup after accepting or declining.
-         val category = v188AllLiveCandidates(item, provided)
-         val profile = item.sourceProfileId.ifBlank { _ui.value.active?.id.orEmpty() }
-@@ -1060,9 +1210,9 @@
-             de.epimediahub.app.ui.V188VerifiedFps::rememberedRate
-         )
+-        val category = v188AllLiveCandidates(item, provided)
+-        val profile = item.sourceProfileId.ifBlank { _ui.value.active?.id.orEmpty() }
+-        de.epimediahub.app.ui.V188VerifiedFps.initialize(getApplication<Application>())
+-        val candidates = de.epimediahub.app.ui.V193SportOptions.candidates(
+-            item, category, profile,
+-            de.epimediahub.app.ui.V188VerifiedFps::rememberedRate
+-        )
++        val candidates = v1100SportMatches
          if (candidates.isEmpty()) return
 -        v187SportAttempt = V187SportAttempt(item, category, candidates, 0)
 +        v187SportAttempt = V187SportAttempt(item, playing.episodeList, candidates, 0)
@@ -290,7 +395,7 @@
      }
 
      fun v187SportCandidateObserved(item: MediaEntry, fps: Int) {
-@@ -1091,48 +1241,44 @@
+@@ -1091,48 +1230,45 @@
              )
          if (next != null) {
              v187SportAttempt = previous.copy(index = next, confirmed50 = false)
@@ -321,6 +426,7 @@
 -                held.item.sourceProfileId.ifBlank { _ui.value.active?.id.orEmpty() })) {
 -            back()
 +        if (item.kind == MediaKind.LIVE) {
++            if (!authorizeContent(item) { play(item, episodeList) }) return
 +            val held = V164LiveNavigation.resume(_ui.value)
 +            val profile = _ui.value.active?.id.orEmpty()
 +            if (held != null && item.id == held.item.id &&
@@ -361,7 +467,7 @@
              set { it.copy(loading = true) }
              viewModelScope.launch {
                  val siblings = runCatching {
-@@ -1143,47 +1289,16 @@
+@@ -1143,47 +1279,16 @@
                  navigate(Screen.Player(prepared, siblings), remember = true)
              }
          } else {
@@ -371,7 +477,7 @@
      }
 
      fun switchLiveChannel(item: MediaEntry, channelList: List<MediaEntry>) {
--        if (item.kind != MediaKind.LIVE || channelList.isEmpty()) return
+         if (item.kind != MediaKind.LIVE || channelList.isEmpty()) return
 -        // A user channel change cancels any previous Sportmode search.
 -        if (v187SportAttempt != null && !v187SportIsCandidate(item))
 -            v187SportAttempt = null
@@ -407,7 +513,6 @@
 -                set { it.copy(screen = Screen.Player(item.copy(sourceProfileId = profile.id), v186Candidates), error = "") }
 -            }
 -        }
-+        if (_ui.value.screen !is Screen.Player || channelList.isEmpty()) return
 +        val book = v1100Lineup
 +        val station = book?.stations?.getOrNull(book.position(item.id))
 +        if (book != null && station != null) v1100Open(book, station)
@@ -415,7 +520,7 @@
      }
 
      fun playbackUrls(item: MediaEntry): List<String> {
-@@ -1414,6 +1529,7 @@
+@@ -1414,6 +1519,7 @@
      }
 
      override fun onCleared() {
@@ -575,20 +680,66 @@
      var useVlc by remember(item.resumeKey, item.streamUrl) { mutableStateOf(false) }
      var manualPlayerChoice by remember(item.resumeKey, item.streamUrl) { mutableStateOf(false) }
      var compatibilityUrl by remember(item.resumeKey, item.streamUrl) { mutableStateOf("") }
-@@ -347,7 +341,11 @@
-                 )) v187SportOffer = true
-         }
-     }
+@@ -332,37 +326,48 @@
+     val player = playbackEngine.second
+     var v185MeasuredFps by remember(item.resumeKey) { mutableIntStateOf(0) }
+     var v187SportOffer by remember(item.resumeKey) { mutableStateOf(false) }
+-    LaunchedEffect(item.resumeKey, v185MeasuredFps, u.v191SportsRevision) {
+-        if (item.kind == MediaKind.LIVE && v185MeasuredFps == 25 &&
+-            !v187SportOffer && vm.v187SportOfferAvailable(item, episodeList)) {
+-            val currentEpg = de.epimediahub.app.data.V163Epg.current(
+-                u.epg[item.id].orEmpty(), System.currentTimeMillis() / 1000L)
+-            val categoryName = u.categories.firstOrNull {
+-                it.id == item.categoryId
+-            }?.name.orEmpty()
+-            if (V193SportOptions.automaticOfferAllowed(
+-                    item.name, categoryName, currentEpg?.title.orEmpty(),
+-                    currentEpg?.description.orEmpty(), v185MeasuredFps,
+-                    vm.v193SportOfferTier(item, episodeList)
+-                )) v187SportOffer = true
+-        }
+-    }
 -    if (v187SportOffer) V187SportModeOffer(
+-        verified = vm.v193SportOfferTier(item, episodeList) ==
++    var sportTier by remember(player) { mutableStateOf(V193SportOptions.Tier.NONE) }
++    LaunchedEffect(player, v185MeasuredFps, u.v191SportsRevision, covered) {
++        if (covered || route == null || station != null || v185MeasuredFps != 25) {
++            sportTier = V193SportOptions.Tier.NONE
++            v187SportOffer = false
++            return@LaunchedEffect
++        }
++        val tier = vm.v193SportOfferTier(item, episodeList)
++        if (!vm.v1100Current(route) || tier == V193SportOptions.Tier.NONE) return@LaunchedEffect
++        val currentEpg = de.epimediahub.app.data.V163Epg.current(
++            u.epg[item.id].orEmpty(), System.currentTimeMillis() / 1000L)
++        val category = u.categories.firstOrNull { it.id == item.categoryId }?.name.orEmpty()
++        val offer = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
++            V193SportOptions.automaticOfferAllowed(item.name, category, currentEpg?.title.orEmpty(),
++                currentEpg?.description.orEmpty(), 25, tier)
++        }
++        if (vm.v1100Current(route) && !V187SportPromptMemory.wasDeclined(item.sourceProfileId, item.id)) {
++            sportTier = tier
++            if (offer) v187SportOffer = true
++        }
++    }
 +    if (v187SportOffer && !covered && route != null && vm.v1100Current(route)) V187SportModeOffer(
 +        onZap = { direction ->
 +            v187SportOffer = false
 +            vm.v1100Step(item, episodeList, direction)
 +        },
-         verified = vm.v193SportOfferTier(item, episodeList) ==
++        verified = sportTier ==
              V193SportOptions.Tier.VERIFIED_50,
          onYes = {
-@@ -362,7 +360,7 @@
+             v187SportOffer = false
+-            vm.v187SportAccept(item, episodeList)
++            vm.v187SportAccept(item)
+         },
+         onNo = {
+             v187SportOffer = false
++            sportTier = V193SportOptions.Tier.NONE
+             vm.v187SportDecline(item)
+         }
+     )
      // Read the already-running standard player, with no extra provider request.
      // Require three stable observations before remembering a live channel FPS.
      LaunchedEffect(player, item.resumeKey) {
@@ -597,7 +748,29 @@
              V188VerifiedFps.initialize(context)
              var previous = 0
              var consecutive = 0
-@@ -432,11 +430,16 @@
+@@ -382,21 +387,6 @@
+                     V188VerifiedFps.recordVerified(context, item, candidate, u.active?.id.orEmpty())
+                     if (vm.v187SportIsCandidate(item)) {
+                         vm.v187SportCandidateObserved(item, candidate)
+-                    } else if (candidate == 25 &&
+-                        vm.v187SportOfferAvailable(item, episodeList)) {
+-                        val currentEpg = de.epimediahub.app.data.V163Epg.current(
+-                            u.epg[item.id].orEmpty(), System.currentTimeMillis() / 1000L)
+-                        val categoryName = u.categories.firstOrNull {
+-                            it.id == item.categoryId
+-                        }?.name.orEmpty()
+-                        if (V193SportOptions.automaticOfferAllowed(
+-                                item.name, categoryName,
+-                                currentEpg?.title.orEmpty(),
+-                                currentEpg?.description.orEmpty(),
+-                                candidate, vm.v193SportOfferTier(item, episodeList)
+-                            )) {
+-                            v187SportOffer = true
+-                        }
+                     }
+                 }
+                 delay(2_000L)
+@@ -432,11 +422,16 @@
      var playbackPositionMs by remember(item.resumeKey) { mutableLongStateOf(0L) }
      var playbackDurationMs by remember(item.resumeKey) { mutableLongStateOf(0L) }
      val nowProgramme = V163EpgBanner(vm, item, u.epg[item.id].orEmpty())
@@ -619,7 +792,7 @@
      LaunchedEffect(nowProgramme) {
          if (nowProgramme.isNotBlank() && !covered) controls = true
      }
-@@ -466,22 +469,7 @@
+@@ -466,22 +461,7 @@
          }
      }
 
@@ -643,7 +816,7 @@
 
      fun leave() {
          save()
-@@ -548,9 +536,10 @@
+@@ -548,9 +528,10 @@
              player.setMediaItem(MediaItem.fromUri(request.url))
              player.prepare()
              player.playWhenReady = true
@@ -655,7 +828,7 @@
                      if (!firstFrameRendered && activeUrl == attempt && !manualPlayerChoice) {
                          val tracks = player.currentTracks
                          val hasAudio = tracks.containsType(C.TRACK_TYPE_AUDIO)
-@@ -578,10 +567,6 @@
+@@ -578,10 +559,6 @@
                  }.also { watchdogHandler.postDelayed(it, 6500L) }
              }
          }
@@ -666,7 +839,7 @@
          val listener = object : Player.Listener {
              override fun onTracksChanged(tracks: Tracks) {
                  // A video decoder may render frames while Android offers no
-@@ -591,18 +576,28 @@
+@@ -591,18 +568,28 @@
                      tracks.containsType(C.TRACK_TYPE_AUDIO) &&
                      !tracks.isTypeSupported(C.TRACK_TYPE_AUDIO)
                  ) {
@@ -696,7 +869,7 @@
                  if (vm.v187SportIsCandidate(item)) {
                      var sportCause: Throwable? = error
                      var sportHttp: Int? = null
-@@ -648,7 +643,16 @@
+@@ -648,7 +635,16 @@
              }
          }
          player.addListener(listener)
@@ -713,7 +886,7 @@
              cancelWatchdog()
              save()
              player.removeListener(listener)
-@@ -744,8 +748,8 @@
+@@ -744,8 +740,8 @@
 
                      KeyEvent.KEYCODE_MEDIA_PLAY -> { player.play(); controls = true; true }
                      KeyEvent.KEYCODE_MEDIA_PAUSE -> { player.pause(); controls = true; true }
@@ -724,7 +897,7 @@
                      KeyEvent.KEYCODE_MENU, KeyEvent.KEYCODE_INFO -> {
                          if (e.nativeKeyEvent.repeatCount == 0) showPlaybackInfo = true
                          true
-@@ -768,7 +772,12 @@
+@@ -768,7 +764,12 @@
              modifier = Modifier.align(Alignment.TopEnd).padding(16.dp)
          ) { Text("Kanalliste", color = Color.White) }
 
@@ -738,6 +911,15 @@
              Surface(
                  modifier = Modifier
                      .align(Alignment.BottomCenter)
+@@ -826,7 +827,7 @@
+                         Text("Info · Menü", color = Color.White)
+                     }
+                     if (item.kind == MediaKind.LIVE && v185MeasuredFps == 25 &&
+-                        vm.v187SportOfferAvailable(item, episodeList)) {
++                        sportTier != V193SportOptions.Tier.NONE) {
+                         TextButton(
+                             onClick = { v187SportOffer = true },
+                             modifier = Modifier.v114FocusRing()
 --- a/ui/Screens.kt
 +++ b/ui/Screens.kt
 @@ -516,10 +516,12 @@

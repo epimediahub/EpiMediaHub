@@ -48,6 +48,7 @@ private val V1100Secondary = Color(0xFFDCE6F3)
 private fun V1100Tile(label: String, modifier: Modifier, icon: Int? = null,
     subtitle: String? = null, onFocus: () -> Unit = {}, onClick: () -> Unit) {
     var focused by remember { mutableStateOf(false) }
+    val compact = androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp < 600
     val shape = RoundedCornerShape(14.dp)
     Row(modifier.clip(shape)
         .background(if (focused) V1100Focus else V1100TileBg)
@@ -57,15 +58,15 @@ private fun V1100Tile(label: String, modifier: Modifier, icon: Int? = null,
             if (state.isFocused) onFocus()
         }
         .clickable(onClick = onClick)
-        .padding(horizontal = 20.dp, vertical = 10.dp),
+        .padding(horizontal = if (compact) 9.dp else 18.dp, vertical = 9.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.Center) {
-        if (icon != null) {
+        if (icon != null && !compact) {
             Image(painterResource(icon), null, Modifier.size(43.dp), contentScale = ContentScale.Fit)
             Spacer(Modifier.width(14.dp))
         }
         Column(horizontalAlignment = Alignment.Start) {
-            Text(label, color = Color.White, fontSize = 25.sp, fontWeight = FontWeight.Bold,
+            Text(label, color = Color.White, fontSize = if (compact) 19.sp else 24.sp, fontWeight = FontWeight.Bold,
                 maxLines = 2, overflow = TextOverflow.Ellipsis)
             if (subtitle != null) Text(subtitle, color = V1100Secondary, fontSize = 17.sp,
                 maxLines = 2, overflow = TextOverflow.Ellipsis)
@@ -79,19 +80,20 @@ internal fun V1100SimpleHome(
     onLive: () -> Unit, onMovies: () -> Unit, onSeries: () -> Unit,
     onFavorites: () -> Unit, onContinue: () -> Unit, onSettings: () -> Unit
 ) {
+    val compact = androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp < 600
     var last by rememberSaveable { mutableIntStateOf(0) }
     val first = remember { FocusRequester() }
     fun target(i: Int) = if (i == last) Modifier.focusRequester(first) else Modifier
     LaunchedEffect(Unit) { runCatching { first.requestFocus() } }
-    Column(Modifier.fillMaxSize().background(V1100Bg).padding(horizontal = 32.dp, vertical = 18.dp),
+    Column(Modifier.fillMaxSize().background(V1100Bg).padding(horizontal = if (compact) 12.dp else 32.dp, vertical = 14.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Image(painterResource(R.drawable.brand_header), "EpiMediaHub",
-                Modifier.width(220.dp).height(63.dp), contentScale = ContentScale.Fit)
-            Spacer(Modifier.weight(1f))
+                Modifier.weight(1f).widthIn(max = 220.dp).height(63.dp), contentScale = ContentScale.Fit)
+            Spacer(Modifier.width(12.dp))
             V1100Tile("Einstellungen", Modifier.height(54.dp).then(target(5)), R.drawable.icon_settings, onClick = { last = 5; onSettings() })
         }
-        Text("Was möchten Sie heute anschauen?", color = Color.White, fontSize = 27.sp,
+        Text("Was möchten Sie heute anschauen?", color = Color.White, fontSize = if (compact) 22.sp else 27.sp,
             fontWeight = FontWeight.Bold)
         Row(Modifier.fillMaxWidth().weight(1f), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             V1100Tile("Live-TV", Modifier.weight(1f).fillMaxHeight().then(target(0)),
@@ -154,13 +156,14 @@ internal fun V1100Browser(vm: MainViewModel, accent: Color, isTv: Boolean) {
         )
     }
     val entries = u.catalogRows[category.id].orEmpty()
-    key(profile, category.id, entries) {
-        val lineup by produceState<V1100Lineup?>(null) {
+    key(profile, category.id) {
+        val lineup by produceState<V1100Lineup?>(null, entries) {
+            value = null
             value = withContext(Dispatchers.Default) { V1100Lineup(entries, profile) }
         }
         val book = lineup
         if (book == null) V128LoadingPanel("Sender werden sortiert …", "", accent, isTv)
-        else V1100SimpleChannelList(vm, book, category.id, category.name) { picker = true }
+        else key(book) { V1100SimpleChannelList(vm, book, category.id, category.name) { picker = true } }
     }
 }
 
