@@ -1,0 +1,935 @@
+--- a/EpiMediaHubApp.kt
++++ b/EpiMediaHubApp.kt
+@@ -41,6 +41,7 @@
+ @Composable
+ fun EpiMediaHubApp(isTv: Boolean, vm: MainViewModel = viewModel()) {
+     val u by vm.ui.collectAsState()
++    val simple = V1100SimplePreferences.observe().enabled
+     androidx.compose.runtime.LaunchedEffect(isTv, u.playlists.size, u.screen) {
+         if (isTv && u.playlists.isEmpty() && u.screen == Screen.AddPlaylist) {
+             vm.navigate(Screen.WebAdmin, remember = false)
+@@ -200,10 +201,19 @@
+             V164PlayerHost(u.screen, u.liveBackgroundPlayer,
+                 menuStates = menuStates, menuStateKey = menuStateKey,
+                 player = { playing, covered ->
+-                    PlayerScreen(vm, playing.item, playing.episodeList, accent, isTv, covered)
++                    androidx.compose.runtime.key(playing.tune) {
++                        PlayerScreen(vm, playing.item, playing.episodeList, accent, isTv, covered)
++                    }
+                 }, browser = {
+             when (val s = u.screen) {
+-                Screen.Home -> HomeScreen(vm, isTv, accent)
++                Screen.Home -> if (simple) V1100SimpleHome(
++                    onLive = { vm.openLibrary(de.epimediahub.app.model.MediaKind.LIVE) },
++                    onMovies = { vm.openLibrary(de.epimediahub.app.model.MediaKind.MOVIE) },
++                    onSeries = { vm.openLibrary(de.epimediahub.app.model.MediaKind.SERIES) },
++                    onFavorites = { vm.v1100Collection(true) },
++                    onContinue = { vm.v1100Collection(false) },
++                    onSettings = { vm.navigate(Screen.Settings) }
++                ) else HomeScreen(vm, isTv, accent)
+                 Screen.AddPlaylist -> AddPlaylistScreen(vm, accent)
+                 Screen.Playlists -> V070PlaylistsScreen(vm, accent)
+                 Screen.Settings -> de.epimediahub.app.vpn.V141VpnSettingsHost(context, u.active?.id?.toString(), accent) { SettingsScreen(vm, accent) }
+@@ -213,11 +223,11 @@
+                 Screen.WebAdmin -> V047WebAdminScreen(vm, accent, isTv)
+                 Screen.Updates -> UpdateScreen(vm, accent)
+                 Screen.Search -> SearchScreen(vm, accent, isTv)
+-                Screen.Favorites -> FavoritesScreen(vm, accent, isTv)
++                Screen.Favorites -> if (simple) V1100Collection(vm, u.favorites, "Favoriten") else FavoritesScreen(vm, accent, isTv)
+                 Screen.ContinueWatching -> ContinueWatchingScreen(vm, accent, isTv)
+-                Screen.RecentlyWatched -> V060RecentlyWatchedScreen(vm, accent, isTv)
++                Screen.RecentlyWatched -> if (simple) V1100Collection(vm, u.recentlyWatched, "Zuletzt angesehen") else V060RecentlyWatchedScreen(vm, accent, isTv)
+                 is Screen.ManageCategories -> V093CategoryVisibilityScreen(vm, s.kind, accent, isTv)
+-                is Screen.Categories -> when { s.kind == de.epimediahub.app.model.MediaKind.LIVE -> V076LiveTvScreen(vm, accent, isTv); s.kind == de.epimediahub.app.model.MediaKind.MOVIE || s.kind == de.epimediahub.app.model.MediaKind.SERIES -> V060CinematicHubScreen(vm, s.kind, accent, isTv); else -> CategoryScreen(vm, s.kind, accent, isTv) }
++                is Screen.Categories -> when { s.kind == de.epimediahub.app.model.MediaKind.LIVE -> if (simple) V1100Browser(vm, accent, isTv) else V076LiveTvScreen(vm, accent, isTv); s.kind == de.epimediahub.app.model.MediaKind.MOVIE || s.kind == de.epimediahub.app.model.MediaKind.SERIES -> V060CinematicHubScreen(vm, s.kind, accent, isTv); else -> CategoryScreen(vm, s.kind, accent, isTv) }
+                 is Screen.Items -> ItemsScreen(vm, s.kind, s.category, accent, isTv)
+                 is Screen.Epg -> EpgScreen(vm, s.category, accent, isTv)
+                 is Screen.Episodes -> EpisodesScreen(vm, s.series, accent, isTv)
+--- a/MainViewModel.kt
++++ b/MainViewModel.kt
+@@ -7,6 +7,7 @@
+ import androidx.lifecycle.viewModelScope
+ import de.epimediahub.app.data.*
+ import de.epimediahub.app.model.*
++import de.epimediahub.app.ui.*
+ import kotlinx.coroutines.Dispatchers
+ import kotlinx.coroutines.async
+ import kotlinx.coroutines.awaitAll
+@@ -40,7 +41,7 @@
+     data class Epg(val category: MediaCategory) : Screen
+     data class Episodes(val series: MediaEntry) : Screen
+     data class Details(val item: MediaEntry) : Screen
+-    data class Player(val item: MediaEntry, val episodeList: List<MediaEntry> = emptyList()) : Screen
++    data class Player(val item: MediaEntry, val episodeList: List<MediaEntry> = emptyList(), val tune: Long = 0L) : Screen
+ }
+
+ data class UiState(
+@@ -127,7 +128,148 @@
+     private val lastLibraryCategory = mutableMapOf<String, String>()
+     private val browsePositions = mutableMapOf<String, Int>()
+     private val browseSelections = mutableMapOf<String, String>()
+-    private var liveZapGeneration = 0L
++    private val v1100Priority = V1100TunePriority()
++    private val v1100History = V1100HealthStore(app)
++    private var v1100Job: kotlinx.coroutines.Job? = null
++    private var v1100Cursor: MediaEntry? = null
++    private var v1100Lineup: V1100Lineup? = null
++    internal var v1100Route: V1100Route? = null
++        private set
++
++    private fun v1100Stop() {
++        v1100Job?.cancel()
++        v1100Job = null
++        v1100Priority.stop()
++        v1100Route?.session?.close()
++        v1100Route = null
++        v1100Lineup = null
++        v1100Cursor = null
++        v187SportAttempt = null
++    }
++
++    internal fun v1100Current(route: V1100Route): Boolean =
++        v1100Priority.isCurrent(route.ticket) && v1100Route === route &&
++            (_ui.value.screen as? Screen.Player)?.tune == route.ticket.generation &&
++            _ui.value.pinPrompt == null && !_ui.value.parentalChecking
++
++    internal fun v1100Rendered(route: V1100Route) {
++        if (v1100Current(route)) v1100Priority.rendered(route.ticket)
++    }
++
++    private fun v1100SportAllowed(item: MediaEntry): Boolean {
++        val route = v1100Route ?: return false
++        return route.lineup == null && v1100Current(route) &&
++            (_ui.value.screen as? Screen.Player)?.item === item
++    }
++
++    internal fun v1100Collection(favorites: Boolean) {
++        set { it.copy(contentFilterKind = null) }
++        navigate(if (favorites) Screen.Favorites else Screen.RecentlyWatched)
++    }
++
++    internal fun v1100Open(book: V1100Lineup, station: V1100Lineup.Station) {
++        if (_ui.value.active?.id != book.profile) return
++        val held = _ui.value.liveBackgroundPlayer
++        if (held != null && station.streams.any { it.id == held.item.id } &&
++            held.item.sourceProfileId == book.profile && v1100Route?.station?.key == station.key) {
++            back()
++            return
++        }
++        v1100Manual(station.first, book.channels, book, station)
++    }
++
++    private fun v1100Manual(item: MediaEntry, channels: List<MediaEntry>,
++        book: V1100Lineup? = null, station: V1100Lineup.Station? = null) {
++        val state = _ui.value
++        val profile = state.playlists.firstOrNull { it.id == item.sourceProfileId }
++            ?: state.active?.takeIf { item.sourceProfileId.isBlank() || item.sourceProfileId == it.id } ?: return
++        if (item.kind != MediaKind.LIVE || state.pinPrompt != null || state.parentalChecking) return
++        v1100Job?.cancel()
++        v187SportAttempt = null
++        if (!authorizeContent(item) { v1100Manual(item, channels, book, station) }) return
++        v1100Cursor = item
++        v1100Lineup = book
++        val ticket = v1100Priority.manual(station?.key ?: item.resumeKey)
++        val session = station?.takeIf { it.streams.size > 1 }?.let {
++            V1100StreamSession(it.key, it.streams.map { entry -> entry.id }, System::currentTimeMillis,
++                v1100History::read, v1100History::record)
++        }
++        val attempt = session?.pendingAttempt()
++        val actual = station?.streams?.firstOrNull { it.id == attempt?.variant } ?: item
++        v1100Commit(V1100Route(ticket, book, station, session, attempt), actual, channels, profile)
++    }
++
++    // One queued commit per input burst. No channel scan, network call or health write
++    // can block the manual tune. Compose disposes the previous player before opening this one.
++    private fun v1100Commit(route: V1100Route, item: MediaEntry, channels: List<MediaEntry>,
++        profile: PlaylistProfile) {
++        if (!v1100Priority.isCurrent(route.ticket)) return
++        if (!authorizeContent(item) { v1100Commit(route, item, channels, profile) }) return
++        v1100Job = viewModelScope.launch {
++            kotlinx.coroutines.yield()
++            if (!v1100Priority.isCurrent(route.ticket) || profile !in _ui.value.playlists) return@launch
++            val prepared = if (profile.type == PlaylistType.XTREAM)
++                runCatching { XtreamClient(profile).prepareLiveNow(item) }.getOrDefault(item) else item
++            val target = prepared.copy(sourceProfileId = profile.id)
++            val wasPlayer = _ui.value.screen is Screen.Player
++            if (!wasPlayer && _ui.value.liveBackgroundPlayer == null) back.addLast(_ui.value.screen)
++            if (v1100Route?.session !== route.session) v1100Route?.session?.close()
++            v1100Route = route
++            v1100Job = null
++            set { it.copy(screen = Screen.Player(target, channels, route.ticket.generation),
++                liveBackgroundPlayer = null, loading = false, error = "") }
++            if (!wasPlayer) {
++                prefs.recordRecentlyWatched(route.station?.first ?: target)
++                refreshCollections()
++            }
++            // Avoid EPG traffic while the user is still stepping through channels.
++            kotlinx.coroutines.delay(240L)
++            if (v1100Current(route)) ensureEpg(target, priority = true)
++        }
++    }
++
++    internal fun v1100Failover(route: V1100Route, next: V1100StreamSession.Attempt): Boolean {
++        if (!v1100Current(route)) return false
++        val station = route.station ?: return false
++        val book = route.lineup ?: return false
++        val profile = _ui.value.active?.takeIf { it.id == book.profile } ?: return false
++        val item = station.streams.firstOrNull { it.id == next.variant } ?: return false
++        val ticket = v1100Priority.failover(route.ticket) ?: return false
++        v1100Commit(V1100Route(ticket, book, station, route.session, next), item, book.channels, profile)
++        return true
++    }
++
++    private fun v1100Sport(item: MediaEntry, channels: List<MediaEntry>, first: Boolean = false) {
++        val route = v1100Route ?: return
++        if (!v1100Current(route) || route.lineup != null) return
++        val profile = _ui.value.active ?: return
++        if (item.sourceProfileId.ifBlank { profile.id } != profile.id) return
++        val ticket = (if (first) v1100Priority.sport(route.ticket)
++            else v1100Priority.failover(route.ticket)) ?: return
++        v1100Commit(V1100Route(ticket, null, null, null, null), item, channels, profile)
++    }
++
++    internal fun v1100Step(item: MediaEntry, channels: List<MediaEntry>, direction: Int): Boolean {
++        if (item.kind != MediaKind.LIVE) return false
++        val cursor = v1100Cursor ?: item
++        val book = v1100Lineup
++        if (book != null) {
++            book.step(cursor.id, direction)?.let { v1100Open(book, it) }
++            return true
++        }
++        val index = channels.indexOfFirst { it.id == cursor.id &&
++            (it.sourceProfileId.isBlank() || cursor.sourceProfileId.isBlank() ||
++                it.sourceProfileId == cursor.sourceProfileId) }
++        if (index >= 0) for (offset in 1 until channels.size) {
++            val channel = channels[(index + offset * direction + channels.size) % channels.size]
++            if (channel.kind != MediaKind.LIVE || V191LiveHeaders.isNonPlayableName(channel.name)) continue
++            v1100Manual(channel, channels)
++            break
++        }
++        return true
++    }
++
++
+     private var searchJob: kotlinx.coroutines.Job? = null
+     private var searchGeneration = 0L
+     private val libraryCatalogCache = V128TimedCache<V128LibraryCatalog>(limit = 1)
+@@ -465,6 +607,10 @@
+     fun refreshProfiles() {
+         val list = prefs.loadPlaylists()
+         if (list != _ui.value.playlists) {
++            if (_ui.value.active?.let { it !in list } == true) {
++                v1100Stop()
++                set { it.copy(screen = Screen.Home, liveBackgroundPlayer = null) }
++            }
+             v160CancelLiveIntroWarmup()
+             libraryLoadGeneration++; libraryLoadJob?.cancel()
+             contentAccessJob?.cancel(); cancelParentalPin()
+@@ -620,6 +766,7 @@
+     }
+
+     fun selectPlaylist(id: String) {
++        v1100Stop()
+         val p = _ui.value.playlists.firstOrNull { it.id == id } ?: return
+         prefs.activePlaylistId = id
+         v160CancelLiveIntroWarmup()
+@@ -668,6 +815,7 @@
+
+     fun navigate(screen: Screen, remember: Boolean = true) {
+         if (!allowParentalNavigation(screen, remember)) return
++        v1100Stop()
+         contentAccessJob?.cancel()
+         if (screen !is Screen.Categories) { libraryLoadGeneration++; libraryLoadJob?.cancel() }
+         if (screen != Screen.Search) { searchGeneration++; searchJob?.cancel() }
+@@ -903,8 +1051,9 @@
+     }
+
+     fun openLiveChannels(item: MediaEntry, channelList: List<MediaEntry>) {
++        if (item.kind != MediaKind.LIVE || _ui.value.screen !is Screen.Player) return
++        if (v1100Job?.isActive == true) return
+         v187SportAttempt = null
+-        if (item.kind != MediaKind.LIVE || _ui.value.screen !is Screen.Player) return
+         val source = _ui.value.playlists.firstOrNull { it.id == item.sourceProfileId }
+         if (source != null && source != _ui.value.active) selectPlaylist(source.id)
+         val profile = _ui.value.active ?: return
+@@ -961,6 +1110,7 @@
+     private var v187SportAttempt: V187SportAttempt? = null
+
+     fun v187SportIsCandidate(item: MediaEntry): Boolean {
++        if (!v1100SportAllowed(item)) return false
+         val probe = v187SportAttempt ?: return false
+         val target = probe.candidates.getOrNull(probe.index) ?: return false
+         return target.id == item.id &&
+@@ -1024,7 +1174,7 @@
+     }
+
+     fun v187SportOfferAvailable(item: MediaEntry, provided: List<MediaEntry>): Boolean {
+-        if (item.kind != MediaKind.LIVE || v187SportAttempt != null) return false
++        if (item.kind != MediaKind.LIVE || v187SportAttempt != null || !v1100SportAllowed(item)) return false
+         val profile = item.sourceProfileId.ifBlank { _ui.value.active?.id.orEmpty() }
+         if (de.epimediahub.app.ui.V187SportPromptMemory.wasDeclined(profile, item.id)) return false
+         return v193SportOfferTier(item, provided) !=
+@@ -1050,7 +1200,7 @@
+
+     fun v187SportAccept(item: MediaEntry, provided: List<MediaEntry>) {
+         val playing = _ui.value.screen as? Screen.Player ?: return
+-        if (playing.item.id != item.id || item.kind != MediaKind.LIVE) return
++        if (playing.item.id != item.id || item.kind != MediaKind.LIVE || !v1100SportAllowed(item)) return
+         v187SportDecline(item) // No repeated popup after accepting or declining.
+         val category = v188AllLiveCandidates(item, provided)
+         val profile = item.sourceProfileId.ifBlank { _ui.value.active?.id.orEmpty() }
+@@ -1060,9 +1210,9 @@
+             de.epimediahub.app.ui.V188VerifiedFps::rememberedRate
+         )
+         if (candidates.isEmpty()) return
+-        v187SportAttempt = V187SportAttempt(item, category, candidates, 0)
++        v187SportAttempt = V187SportAttempt(item, playing.episodeList, candidates, 0)
+         // Same channel list, same provider, only one candidate at a time.
+-        switchLiveChannel(candidates[0], category)
++        v1100Sport(candidates[0], playing.episodeList, first = true)
+     }
+
+     fun v187SportCandidateObserved(item: MediaEntry, fps: Int) {
+@@ -1091,48 +1241,44 @@
+             )
+         if (next != null) {
+             v187SportAttempt = previous.copy(index = next, confirmed50 = false)
+-            switchLiveChannel(previous.candidates[next], previous.channelList)
++            v1100Sport(previous.candidates[next], previous.channelList)
+         } else {
+             v187SportAttempt = null
+             // Every alternative failed: restore the exact channel the viewer
+             // chose before consenting (e.g., the working 4K25 stream).
+-            switchLiveChannel(previous.original, previous.channelList)
++            v1100Sport(previous.original, previous.channelList)
+         }
+         return true
+     }
+
+     fun play(item: MediaEntry, episodeList: List<MediaEntry> = emptyList()) {
+-        // Conservatively prefer ONE 50-fps variant only when the same profile
+-        // has a uniquely matching channel. Unknown/ambiguous stays unchanged.
+-        // Manual choice always wins. Sport mode starts ONLY after "Ja".
+-        v187SportAttempt = null
+-        val v186Candidates = if (item.kind == MediaKind.LIVE)
+-            v186LiveCandidates(item, episodeList) else episodeList
+-        if (item.kind == MediaKind.LIVE)
+-            de.epimediahub.app.ui.V186SportPriority.initialize(getApplication<Application>())
+-        val held = de.epimediahub.app.ui.V164LiveNavigation.resume(_ui.value)
+-        if (held != null && item.kind == MediaKind.LIVE && item.id == held.item.id &&
+-            (item.sourceProfileId.ifBlank { _ui.value.active?.id.orEmpty() } ==
+-                held.item.sourceProfileId.ifBlank { _ui.value.active?.id.orEmpty() })) {
+-            back()
++        if (item.kind == MediaKind.LIVE) {
++            val held = V164LiveNavigation.resume(_ui.value)
++            val profile = _ui.value.active?.id.orEmpty()
++            if (held != null && item.id == held.item.id &&
++                item.sourceProfileId.ifBlank { profile } == held.item.sourceProfileId.ifBlank { profile }) {
++                back()
++                return
++            }
++            val channels = v186LiveCandidates(item, episodeList).ifEmpty { listOf(item) }
++            if (V1100SimplePreferences.enabled(getApplication<Application>()) &&
++                item.sourceProfileId.ifBlank { profile } == profile) {
++                v1100Job?.cancel()
++                v1100Job = viewModelScope.launch {
++                    val book = withContext(Dispatchers.Default) { V1100Lineup(channels, profile) }
++                    val station = book.stations.getOrNull(book.position(item.id))
++                    if (station != null) v1100Open(book, station) else v1100Manual(item, channels)
++                }
++            } else v1100Manual(item, channels)
+             return
+         }
++        v1100Stop()
+         if (!authorizeContent(item) { play(item, episodeList) }) return
+         prefs.recordRecentlyWatched(item)
+         refreshCollections()
+         val sourceProfile = _ui.value.playlists.firstOrNull { it.id == item.sourceProfileId }
+         val profile = sourceProfile ?: _ui.value.active
+-        if (item.kind == MediaKind.LIVE) ensureEpg(item, priority = true)
+-        if (item.kind == MediaKind.LIVE && profile != null && profile.type == PlaylistType.XTREAM) {
+-            set { it.copy(loading = true) }
+-            viewModelScope.launch {
+-                val prepared = runCatching {
+-                    withContext(Dispatchers.IO) { XtreamClient(profile).preparePlaybackItem(item) }
+-                }.getOrDefault(item)
+-                set { it.copy(loading = false) }
+-                navigate(Screen.Player(prepared.copy(sourceProfileId = profile.id), v186Candidates))
+-            }
+-        } else if (item.kind == MediaKind.EPISODE && episodeList.isEmpty() && item.seriesId.isNotBlank() && profile != null && profile.type == PlaylistType.XTREAM) {
++        if (item.kind == MediaKind.EPISODE && episodeList.isEmpty() && item.seriesId.isNotBlank() && profile != null && profile.type == PlaylistType.XTREAM) {
+             set { it.copy(loading = true) }
+             viewModelScope.launch {
+                 val siblings = runCatching {
+@@ -1143,47 +1289,16 @@
+                 navigate(Screen.Player(prepared, siblings), remember = true)
+             }
+         } else {
+-            navigate(Screen.Player(item, v186Candidates))
++            navigate(Screen.Player(item, episodeList))
+         }
+     }
+
+     fun switchLiveChannel(item: MediaEntry, channelList: List<MediaEntry>) {
+-        if (item.kind != MediaKind.LIVE || channelList.isEmpty()) return
+-        // A user channel change cancels any previous Sportmode search.
+-        if (v187SportAttempt != null && !v187SportIsCandidate(item))
+-            v187SportAttempt = null
+-        val v186Candidates = v186LiveCandidates(item, channelList)
+-        de.epimediahub.app.ui.V186SportPriority.initialize(getApplication<Application>())
+-        if (!authorizeContent(item) { switchLiveChannel(item, channelList) }) return
+-        val sourceProfile = _ui.value.playlists.firstOrNull { it.id == item.sourceProfileId }
+-        val profile = sourceProfile ?: _ui.value.active ?: return
+-        ensureEpg(item, priority = true)
+-        val index = channelList.indexOfFirst { candidate ->
+-            candidate.id == item.id && (candidate.sourceProfileId == item.sourceProfileId || item.sourceProfileId.isBlank())
+-        }
+-        if (index >= 0 && item.categoryId.isNotBlank()) {
+-            rememberBrowserPosition(MediaKind.LIVE, item.categoryId, index, item.id)
+-        }
+-        val generation = ++liveZapGeneration
+-        if (profile.type == PlaylistType.XTREAM) {
+-            viewModelScope.launch {
+-                val prepared = runCatching {
+-                    withContext(Dispatchers.IO) { XtreamClient(profile).preparePlaybackItem(item) }
+-                }.getOrDefault(item)
+-                if (generation != liveZapGeneration || _ui.value.screen !is Screen.Player) return@launch
+-                set {
+-                    it.copy(
+-                        loading = false,
+-                        screen = Screen.Player(prepared.copy(sourceProfileId = profile.id), v186Candidates),
+-                        error = ""
+-                    )
+-                }
+-            }
+-        } else {
+-            if (_ui.value.screen is Screen.Player) {
+-                set { it.copy(screen = Screen.Player(item.copy(sourceProfileId = profile.id), v186Candidates), error = "") }
+-            }
+-        }
++        if (_ui.value.screen !is Screen.Player || channelList.isEmpty()) return
++        val book = v1100Lineup
++        val station = book?.stations?.getOrNull(book.position(item.id))
++        if (book != null && station != null) v1100Open(book, station)
++        else v1100Manual(item, channelList)
+     }
+
+     fun playbackUrls(item: MediaEntry): List<String> {
+@@ -1414,6 +1529,7 @@
+     }
+
+     override fun onCleared() {
++        v1100Stop()
+         webAdmin?.stop()
+         webAdmin = null
+         super.onCleared()
+--- a/data/SetupCodeProvisioning.kt
++++ b/data/SetupCodeProvisioning.kt
+@@ -5,6 +5,7 @@
+ import de.epimediahub.app.model.PlaylistProfile
+ import de.epimediahub.app.model.PlaylistType
+ import org.json.JSONObject
++import de.epimediahub.app.ui.V1100SimplePreferences
+ import java.net.HttpURLConnection
+ import java.net.URL
+ import java.net.URLEncoder
+@@ -136,6 +137,7 @@
+                             .putString(KEY_PAYLOAD, payload.toString())
+                             .putString(KEY_BASE_URL, base)
+                             .commit()
++                        V1100SimplePreferences.resetRemote(context)
+                         DashboardSyncWorker.schedule(context.applicationContext)
+                         SetupCodeResult.Success(payload)
+                     }
+@@ -250,6 +252,7 @@
+                             .putString(KEY_BASE_URL, PRODUCTION_BASE_URL)
+                             .remove(KEY_PAIRING)
+                             .commit()
++                        V1100SimplePreferences.resetRemote(context)
+                         DashboardSyncWorker.schedule(context.applicationContext)
+                         PairingPollResult.Connected(payload)
+                     }
+@@ -303,6 +306,7 @@
+             .remove(KEY_PAIRING)
+             .commit()
+
++        V1100SimplePreferences.resetRemote(context)
+         val repo = PrefsRepository(context)
+         repo.savePlaylists(emptyList())
+         repo.activePlaylistId = ""
+@@ -319,6 +323,8 @@
+             conn = connection("$base/v1/device/config?version=$versionQuery", "GET", token)
+             val status = conn.responseCode
+             val text = read(conn, status)
++            if (sessionToken(context) != token)
++                return DeviceSyncResult.Error("Kopplung geändert", retryable = false)
+             if (status == 401 || status == 403) {
+                 clearDeviceConfiguration(context)
+                 return DeviceSyncResult.Revoked
+@@ -360,7 +366,10 @@
+                 .putString(KEY_PAYLOAD, merged.toString())
+                 .putString(KEY_BASE_URL, base)
+                 .commit()
+-            reportSync(base, token, version, "ok", "")
++            val mode = runCatching {
++                V1100SimplePreferences.sync(context, token, remote.optJSONObject("simple_mode"))
++            }.getOrNull()
++            reportSync(base, token, version, "ok", "", mode)
+
+             DeviceSyncResult.Success(
+                 changed = shouldApply,
+@@ -494,7 +503,8 @@
+         token: String,
+         version: Int,
+         statusValue: String,
+-        error: String
++        error: String,
++        mode: JSONObject? = null
+     ) {
+         var conn: HttpURLConnection? = null
+         try {
+@@ -503,6 +513,7 @@
+                 .put("config_version", version)
+                 .put("status", statusValue)
+                 .put("error", error.take(240))
++            if (mode != null) body.put("simple_mode", mode)
+             conn.outputStream.use { it.write(body.toString().toByteArray(Charsets.UTF_8)) }
+             conn.responseCode
+         } catch (_: Exception) {
+--- a/data/V156ExactM3uCache.kt
++++ b/data/V156ExactM3uCache.kt
+@@ -53,6 +53,9 @@
+             finally { inFlight.remove(profileKey) }
+         }
+     }
++
++    fun lookup(profileKey: String, streamId: String): String? =
++        fresh(profileKey, SystemClock.elapsedRealtime())?.urls?.get(streamId)
+
+     /** Called by XtreamClient.preparePlaybackItem from its existing IO context. */
+     fun resolve(profileKey: String, url: String, streamId: String): String? {
+--- a/data/XtreamClient.kt
++++ b/data/XtreamClient.kt
+@@ -202,6 +202,15 @@
+         val id = streamId.trim()
+         if (base.isBlank() || id.isBlank() || p.username.isBlank() || p.password.isBlank()) return ""
+         return "$base/${path(p.username)}/${path(p.password)}/${path(id)}"
++    }
++
++    /** Never join the background M3U download while zapping. */
++    fun prepareLiveNow(item: MediaEntry): MediaEntry {
++        val key = m3uStreamKey() + "|" + p.password
++        val url = cachedExactM3uUrl(item.id).ifBlank {
++            V156ExactM3uCache.lookup(key, item.id).orEmpty()
++        }.ifBlank { canonicalMpegTsLiveUrl(item.id) }.ifBlank { return item }
++        return item.copy(streamUrl = url)
+     }
+
+     fun preparePlaybackItem(item: MediaEntry): MediaEntry {
+--- a/ui/PlayerScreen.kt
++++ b/ui/PlayerScreen.kt
+@@ -110,21 +110,8 @@
+     if (showPlaybackInfo) V122PlaybackInfoDialog(isTv, { showPlaybackInfo = false },
+         compatibility = true, onSwitchPlayer = onSwitchPlayer)
+
+-    fun switchLiveBy(direction: Int): Boolean {
+-        val channels = channelList.filter { it.kind == MediaKind.LIVE }
+-        if (channels.isEmpty()) return true
+-        val currentIndex = channels.indexOfFirst { candidate ->
+-            candidate.id == item.id &&
+-                (candidate.sourceProfileId == item.sourceProfileId ||
+-                    candidate.sourceProfileId.isBlank() ||
+-                    item.sourceProfileId.isBlank())
+-        }
+-        if (currentIndex < 0) return true
+-        val nextIndex = (currentIndex + direction + channels.size) % channels.size
+-        controls = true
+-        vm.switchLiveChannel(channels[nextIndex], channels)
+-        return true
+-    }
++    val route = remember { vm.v1100Route }
++    fun switchLiveBy(direction: Int) = vm.v1100Step(item, channelList, direction)
+
+     LaunchedEffect(covered) {
+         if (!covered) {
+@@ -185,7 +172,12 @@
+             onClick = { vm.openLiveChannels(item, channelList) },
+             modifier = Modifier.align(Alignment.TopEnd).padding(16.dp)
+         ) { Text("Kanalliste", color = Color.White) }
+-        if (controls && !covered) {
++        if (controls && !covered && route?.station != null) {
++            Box(Modifier.align(Alignment.BottomCenter)) {
++                V1100SimplePlayerControls(route.station.name, nowProgramme, { switchLiveBy(-1) },
++                    { switchLiveBy(1) }, { vm.openLiveChannels(item, channelList) })
++            }
++        } else if (controls && !covered) {
+             Surface(
+                 modifier = Modifier.align(Alignment.BottomCenter).fillMaxWidth().padding(horizontal = 24.dp, vertical = 26.dp),
+                 color = Color(0xEA0A0F17),
+@@ -282,6 +274,8 @@
+         keepAwakeView.keepScreenOn = true
+         onDispose { keepAwakeView.keepScreenOn = previousKeepScreenOn }
+     }
++    val route = remember { vm.v1100Route.takeIf { item.kind == MediaKind.LIVE } }
++    val station = route?.station
+     var useVlc by remember(item.resumeKey, item.streamUrl) { mutableStateOf(false) }
+     var manualPlayerChoice by remember(item.resumeKey, item.streamUrl) { mutableStateOf(false) }
+     var compatibilityUrl by remember(item.resumeKey, item.streamUrl) { mutableStateOf("") }
+@@ -347,7 +341,11 @@
+                 )) v187SportOffer = true
+         }
+     }
+-    if (v187SportOffer) V187SportModeOffer(
++    if (v187SportOffer && !covered && route != null && vm.v1100Current(route)) V187SportModeOffer(
++        onZap = { direction ->
++            v187SportOffer = false
++            vm.v1100Step(item, episodeList, direction)
++        },
+         verified = vm.v193SportOfferTier(item, episodeList) ==
+             V193SportOptions.Tier.VERIFIED_50,
+         onYes = {
+@@ -362,7 +360,7 @@
+     // Read the already-running standard player, with no extra provider request.
+     // Require three stable observations before remembering a live channel FPS.
+     LaunchedEffect(player, item.resumeKey) {
+-        if (item.kind == MediaKind.LIVE) {
++        if (item.kind == MediaKind.LIVE && station == null) {
+             V188VerifiedFps.initialize(context)
+             var previous = 0
+             var consecutive = 0
+@@ -432,11 +430,16 @@
+     var playbackPositionMs by remember(item.resumeKey) { mutableLongStateOf(0L) }
+     var playbackDurationMs by remember(item.resumeKey) { mutableLongStateOf(0L) }
+     val nowProgramme = V163EpgBanner(vm, item, u.epg[item.id].orEmpty())
+-    // Re-evaluate when the playing FPS becomes known; a cached remember would
+-    // keep the alternative button invisible even after normal playback taught us.
+-    val v185Alternative = if (item.kind == MediaKind.LIVE)
+-        V186SportPriority.recommendedAlternative(item, episodeList, u.active?.id.orEmpty())
+-    else null
++    val lifecycle = androidx.lifecycle.compose.LocalLifecycleOwner.current.lifecycle
++    val monitor = remember(player, route, lifecycle) {
++        if (route?.session == null) null else V1100Monitor(vm, route, player, lifecycle) { playbackError = it }
++    }
++    LaunchedEffect(monitor) {
++        if (monitor != null) while (true) {
++            delay(200L)
++            monitor.sample()
++        }
++    }
+     LaunchedEffect(nowProgramme) {
+         if (nowProgramme.isNotBlank() && !covered) controls = true
+     }
+@@ -466,22 +469,7 @@
+         }
+     }
+
+-    fun switchLiveBy(direction: Int): Boolean {
+-        if (item.kind != MediaKind.LIVE) return false
+-        val channels = episodeList.filter { it.kind == MediaKind.LIVE }
+-        if (channels.isEmpty()) return true
+-        val currentIndex = channels.indexOfFirst { candidate ->
+-            candidate.id == item.id &&
+-                (candidate.sourceProfileId == item.sourceProfileId ||
+-                    candidate.sourceProfileId.isBlank() ||
+-                    item.sourceProfileId.isBlank())
+-        }
+-        if (currentIndex < 0) return true
+-        val nextIndex = (currentIndex + direction + channels.size) % channels.size
+-        controls = true
+-        vm.switchLiveChannel(channels[nextIndex], channels)
+-        return true
+-    }
++    fun switchLiveBy(direction: Int) = vm.v1100Step(item, episodeList, direction)
+
+     fun leave() {
+         save()
+@@ -548,9 +536,10 @@
+             player.setMediaItem(MediaItem.fromUri(request.url))
+             player.prepare()
+             player.playWhenReady = true
+-            if (item.kind == MediaKind.LIVE) {
++            if (item.kind == MediaKind.LIVE && monitor == null) {
+                 val attempt = index
+                 watchdogRunnable = Runnable {
++                    if (route != null && !vm.v1100Current(route)) return@Runnable
+                     if (!firstFrameRendered && activeUrl == attempt && !manualPlayerChoice) {
+                         val tracks = player.currentTracks
+                         val hasAudio = tracks.containsType(C.TRACK_TYPE_AUDIO)
+@@ -578,10 +567,6 @@
+                 }.also { watchdogHandler.postDelayed(it, 6500L) }
+             }
+         }
+-        if (playbackUrls.isNotEmpty()) openUrl(0)
+-        else playbackError = "Für diesen Eintrag wurde keine Stream-Adresse geliefert."
+-        val resume = vm.resume(item)
+-        if (resume > 10_000 && item.kind != MediaKind.LIVE) player.seekTo(resume)
+         val listener = object : Player.Listener {
+             override fun onTracksChanged(tracks: Tracks) {
+                 // A video decoder may render frames while Android offers no
+@@ -591,18 +576,28 @@
+                     tracks.containsType(C.TRACK_TYPE_AUDIO) &&
+                     !tracks.isTypeSupported(C.TRACK_TYPE_AUDIO)
+                 ) {
+-                    useVlc = true
++                    if (monitor != null) monitor.error() else useVlc = true
+                 }
+             }
+             override fun onPlaybackStateChanged(state: Int) {
++                monitor?.buffering(state == Player.STATE_BUFFERING)
+                 if (state == Player.STATE_ENDED) save()
+             }
+             override fun onRenderedFirstFrame() {
++                route?.let { vm.v1100Rendered(it) }
++                monitor?.frame()
+                 firstFrameRendered = true
+                 cancelWatchdog()
+             }
+             override fun onPlayerError(error: PlaybackException) {
+                 cancelWatchdog()
++                if (monitor != null) {
++                    val http = generateSequence<Throwable>(error) { it.cause }
++                        .filterIsInstance<InvalidResponseCodeException>().firstOrNull()?.responseCode
++                    monitor.error(http)
++                    return
++                }
++                if (route != null && !vm.v1100Current(route)) return
+                 if (vm.v187SportIsCandidate(item)) {
+                     var sportCause: Throwable? = error
+                     var sportHttp: Int? = null
+@@ -648,7 +643,16 @@
+             }
+         }
+         player.addListener(listener)
++        monitor?.start()
++        if (playbackUrls.isNotEmpty()) openUrl(0)
++        else if (monitor != null) {
++            player.playWhenReady = true
++            monitor.error()
++        } else playbackError = "Für diesen Eintrag wurde keine Stream-Adresse geliefert."
++        val resume = vm.resume(item)
++        if (resume > 10_000 && item.kind != MediaKind.LIVE) player.seekTo(resume)
+         onDispose {
++            monitor?.stop()
+             cancelWatchdog()
+             save()
+             player.removeListener(listener)
+@@ -744,8 +748,8 @@
+
+                     KeyEvent.KEYCODE_MEDIA_PLAY -> { player.play(); controls = true; true }
+                     KeyEvent.KEYCODE_MEDIA_PAUSE -> { player.pause(); controls = true; true }
+-                    KeyEvent.KEYCODE_DPAD_UP -> if(item.kind==MediaKind.LIVE){if(e.nativeKeyEvent.repeatCount==0)switchLiveBy(1) else true}else if(isEpisode){controls=true;previousEpisode();true}else{controls=true;false}
+-                    KeyEvent.KEYCODE_DPAD_DOWN -> if(item.kind==MediaKind.LIVE){if(e.nativeKeyEvent.repeatCount==0)switchLiveBy(-1) else true}else if(isEpisode){controls=true;nextEpisode();true}else{controls=false;false}
++                    KeyEvent.KEYCODE_DPAD_UP -> if(item.kind==MediaKind.LIVE){switchLiveBy(1)}else if(isEpisode){controls=true;previousEpisode();true}else{controls=true;false}
++                    KeyEvent.KEYCODE_DPAD_DOWN -> if(item.kind==MediaKind.LIVE){switchLiveBy(-1)}else if(isEpisode){controls=true;nextEpisode();true}else{controls=false;false}
+                     KeyEvent.KEYCODE_MENU, KeyEvent.KEYCODE_INFO -> {
+                         if (e.nativeKeyEvent.repeatCount == 0) showPlaybackInfo = true
+                         true
+@@ -768,7 +772,12 @@
+             modifier = Modifier.align(Alignment.TopEnd).padding(16.dp)
+         ) { Text("Kanalliste", color = Color.White) }
+
+-        if (item.kind == MediaKind.LIVE && controls && !covered) {
++        if (controls && !covered && station != null) {
++            Box(Modifier.align(Alignment.BottomCenter)) {
++                V1100SimplePlayerControls(station.name, nowProgramme, { switchLiveBy(-1) },
++                    { switchLiveBy(1) }, { vm.openLiveChannels(item, episodeList) })
++            }
++        } else if (item.kind == MediaKind.LIVE && controls && !covered) {
+             Surface(
+                 modifier = Modifier
+                     .align(Alignment.BottomCenter)
+--- a/ui/Screens.kt
++++ b/ui/Screens.kt
+@@ -516,10 +516,12 @@
+ @Composable
+ fun SettingsScreen(vm: MainViewModel, accent: Color) {
+     val u by vm.ui.collectAsState()
+-    val memoryKey = "settings"
++    val mode = V1100SimplePreferences.observe()
++    val modeContext = androidx.compose.ui.platform.LocalContext.current
++    val memoryKey = "settings-1.1"
+     val state = rememberLazyListState()
+-    val requesters = remember { List(9) { FocusRequester() } }
+-    val remembered = V111MenuMemory.index(memoryKey).coerceIn(0, 8)
++    val requesters = remember { List(10) { FocusRequester() } }
++    val remembered = V111MenuMemory.index(memoryKey).coerceIn(0, 9)
+     BackHandler { vm.back() }
+
+     LaunchedEffect(Unit) {
+@@ -544,11 +546,23 @@
+         ) {
+             item {
+                 FocusCard(
++                    "Seniorenmodus · " + if (mode.enabled) "Ein" else "Aus",
++                    if (mode.managed) "Im Dashboard festgelegt" else "Große Tasten und eine Zeile pro Sender",
++                    R.drawable.icon_settings,
++                    accent = accent,
++                    modifier = rememberedModifier(0),
++                    onClick = {
++                        if (!mode.managed) V1100SimplePreferences.setEnabled(modeContext, !mode.enabled)
++                    }
++                )
++            }
++            item {
++                FocusCard(
+                     "Skin / Design",
+                     u.themeCatalog?.themes?.get(u.themeId)?.label.orEmpty(),
+                     R.drawable.icon_settings,
+                     accent = accent,
+-                    modifier = rememberedModifier(0),
++                    modifier = rememberedModifier(1),
+                     onClick = { vm.navigate(Screen.Themes) }
+                 )
+             }
+@@ -558,7 +572,7 @@
+                     u.playlists.size.toString() + " gespeichert",
+                     R.drawable.icon_playlist,
+                     accent = accent,
+-                    modifier = rememberedModifier(1),
++                    modifier = rememberedModifier(2),
+                     onClick = { vm.navigate(Screen.Playlists) }
+                 )
+             }
+@@ -568,14 +582,14 @@
+                     "Live TV · Filme · Serien",
+                     R.drawable.icon_live,
+                     accent = accent,
+-                    modifier = rememberedModifier(2),
++                    modifier = rememberedModifier(3),
+                     onClick = { vm.navigate(Screen.CategorySettings) }
+                 )
+             }
+             item {
+                 V081WeatherSettingsCard(
+                     accent,
+-                    modifier = rememberedModifier(3)
++                    modifier = rememberedModifier(4)
+                 )
+             }
+             item {
+@@ -584,7 +598,7 @@
+                     if (u.webAdminRunning) "Aktiv · " + u.webAdminUrl else "Kopplung · Websetup · Fernverwaltung",
+                     R.drawable.icon_playlist,
+                     accent = accent,
+-                    modifier = rememberedModifier(4),
++                    modifier = rememberedModifier(5),
+                     onClick = { vm.navigate(Screen.WebAdmin) }
+                 )
+             }
+@@ -594,7 +608,7 @@
+                     lang(u.preferredAudioLanguage),
+                     R.drawable.icon_settings,
+                     accent = accent,
+-                    modifier = rememberedModifier(5),
++                    modifier = rememberedModifier(6),
+                     onClick = { vm.setAudioLanguage(nextAudio(u.preferredAudioLanguage)) }
+                 )
+             }
+@@ -604,7 +618,7 @@
+                     lang(u.preferredSubtitleLanguage),
+                     R.drawable.icon_settings,
+                     accent = accent,
+-                    modifier = rememberedModifier(6),
++                    modifier = rememberedModifier(7),
+                     onClick = { vm.setSubtitleLanguage(nextSub(u.preferredSubtitleLanguage)) }
+                 )
+             }
+@@ -614,13 +628,13 @@
+                     "Automatisch alle 24h oder jetzt manuell prüfen",
+                     R.drawable.icon_settings,
+                     accent = accent,
+-                    modifier = rememberedModifier(7),
++                    modifier = rememberedModifier(8),
+                     onClick = { vm.navigate(Screen.Updates) }
+                 )
+             }
+             item {
+                 FocusCard("Kindersicherung & PIN", if (u.parentalSettings.hasPin) "18+-Schutz · optionale Menüsperre" else "Eigene vierstellige PIN festlegen",
+-                    R.drawable.icon_settings, accent = accent, modifier = rememberedModifier(8),
++                    R.drawable.icon_settings, accent = accent, modifier = rememberedModifier(9),
+                     onClick = { vm.navigate(Screen.ParentalSettings) })
+             }
+             item {
+@@ -629,7 +643,7 @@
+             item {
+                 GlassPanel(Modifier.fillMaxWidth()) {
+                     Column(Modifier.padding(20.dp)) {
+-                        Text("Android v1.0.33", fontWeight = FontWeight.Bold)
++                        Text("Android v" + de.epimediahub.app.BuildConfig.VERSION_NAME, fontWeight = FontWeight.Bold)
+                         Text(
+                             "SmartTube · Fokus-Wiederherstellung · Dashboard",
+                             color = Color.White.copy(.62f)
+--- a/ui/V122PlaybackInfo.kt
++++ b/ui/V122PlaybackInfo.kt
+@@ -44,6 +44,10 @@
+     private var active = WeakReference<V121VideoView>(null)
+     fun bind(view: V121VideoView) { active = WeakReference(view) }
+     fun clear(view: V121VideoView) { if (active.get() === view) active.clear() }
++    fun surfaceReady(player: androidx.media3.common.Player): Boolean {
++        val view = active.get()?.takeIf { it.isCurrentPlayer(player) } ?: return false
++        return (view.videoSurfaceView as? android.view.SurfaceView)?.holder?.surface?.isValid == true
++    }
+     fun snapshot(): V122PlaybackSnapshot? = active.get()?.playbackSnapshot()
+     fun snapshotFor(player: androidx.media3.common.Player): V122PlaybackSnapshot? =
+         active.get()?.takeIf { it.isCurrentPlayer(player) }?.playbackSnapshot()
+--- a/ui/V161IntroVideo.kt
++++ b/ui/V161IntroVideo.kt
+@@ -88,7 +88,7 @@
+             introPlayer.playWhenReady = true
+         } catch (_: Exception) { finish() }
+         // A device decoder failure must not strand the user on the launch screen.
+-        delay(20_000L)
++        delay(10_000L)
+         finish()
+     }
+     Box(Modifier.fillMaxSize().background(Color.Black).testTag("cinematic-intro")
+--- a/ui/V187SportModeOffer.kt
++++ b/ui/V187SportModeOffer.kt
+@@ -6,6 +6,8 @@
+ import androidx.compose.material3.*
+ import androidx.compose.runtime.*
+ import androidx.compose.ui.Modifier
++import androidx.compose.ui.input.key.onPreviewKeyEvent
++import android.view.KeyEvent
+ import androidx.compose.ui.focus.FocusRequester
+ import androidx.compose.ui.focus.focusRequester
+ import androidx.compose.ui.graphics.Color
+@@ -25,7 +27,7 @@
+  */
+ @Composable
+ internal fun V187SportModeOffer(
+-    onYes: () -> Unit, onNo: () -> Unit, verified: Boolean = true
++    onYes: () -> Unit, onNo: () -> Unit, verified: Boolean = true, onZap: (Int) -> Unit
+ ) {
+     val noFocus = remember { FocusRequester() }
+     val television = LocalConfiguration.current.screenWidthDp >= 760
+@@ -37,7 +39,16 @@
+             modifier = Modifier
+                 .fillMaxWidth(if (television) .72f else .95f)
+                 .widthIn(max = 650.dp)
+-                .testTag("sportmode-offer"),
++                .testTag("sportmode-offer")
++                .onPreviewKeyEvent { e ->
++                    val direction = when (e.nativeKeyEvent.keyCode) {
++                        KeyEvent.KEYCODE_DPAD_UP, KeyEvent.KEYCODE_CHANNEL_UP, KeyEvent.KEYCODE_PAGE_UP -> 1
++                        KeyEvent.KEYCODE_DPAD_DOWN, KeyEvent.KEYCODE_CHANNEL_DOWN, KeyEvent.KEYCODE_PAGE_DOWN -> -1
++                        else -> return@onPreviewKeyEvent false
++                    }
++                    if (e.nativeKeyEvent.action == KeyEvent.ACTION_DOWN) onZap(direction)
++                    true
++                },
+             color = Color(0xFF101923),
+             shape = RoundedCornerShape(14.dp),
+             border = BorderStroke(1.dp, Color(0xFF397792))
+--- a/ui/V192LiveModeHold.kt
++++ b/ui/V192LiveModeHold.kt
+@@ -44,6 +44,9 @@
+     }
+
+     private var lease: Lease? = null
++
++    fun transitioning(now: Long): Boolean =
++        lease?.lastSwitchMs?.let { it > 0L && now - it in 0L..2500L } == true
+
+     fun originalPreference(host: Activity?): Int? =
+         lease?.takeIf { it.host === host }?.originalPreference

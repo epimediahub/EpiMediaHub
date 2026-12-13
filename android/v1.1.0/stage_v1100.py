@@ -1,8 +1,5 @@
 #!/usr/bin/env python3
-"""Stage the approved 1.1.0 launch resource and isolated stream-policy sources.
-Do not enable on a release build until UI/player integration and its tests exist.
-Run after patch_v198.py, with the original PROJECT_ROOT.
-"""
+"""Stage and verify the Android 1.1.0 test candidate after patch_v198.py."""
 import hashlib
 import os
 import shutil
@@ -23,13 +20,18 @@ java = app / "src/main/java/de/epimediahub/app/ui"
 tests = app / "src/test/java/de/epimediahub/app/ui"
 if not java.is_dir():
     raise SystemExit("Unexpected Android source layout")
-tests.mkdir(parents=True, exist_ok=True)
-shutil.copy2(intro, resource)
-for name in ("V1100StreamPolicy.kt", "V1100StreamHealth.kt", "V1100HealthStore.kt", "V1100StreamSession.kt", "V1100TunePriority.kt"):
-    shutil.copy2(here / name, java / name)
-shutil.copy2(here / "V1100SimpleUi.kt", java / "V1100SimpleUi.kt")
-for name in ("V1100StreamPolicyTest.kt", "V1100StreamHealthTest.kt", "V1100StreamSessionTest.kt", "V1100TunePriorityTest.kt"):
-    shutil.copy2(here / name, tests / name)
+gradle = app / "build.gradle.kts"
+config = gradle.read_text()
+for old, new in (("versionCode = 1098", "versionCode = 1100"),
+                 ('versionName = "1.0.98"', 'versionName = "1.1.0"')):
+    if config.count(old) != 1:
+        raise SystemExit(f"Unexpected base version: {old}")
+    config = config.replace(old, new)
 subprocess.run([sys.executable, str(here / "patch_v1100_zapping.py")], check=True)
-# Version remains unchanged until the features are wired into the production UI/player.
-print("Staged verified intro, stream policy and manual zap integration. NOT a complete 1.1 release.")
+tests.mkdir(parents=True, exist_ok=True)
+for path in sorted(here.glob("V1100*.kt")):
+    target = tests if path.name.endswith("Test.kt") else java
+    shutil.copy2(path, target / path.name)
+shutil.copy2(intro, resource)
+gradle.write_text(config)
+print("Integrated Android 1.1.0, Galaxy CRT V4, device sync, senior mode and tune priority.")
