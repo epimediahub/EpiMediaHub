@@ -11,7 +11,7 @@ def once(s,a,b):
 p=java/"MainViewModel.kt"
 s=p.read_text()
 anchor="    fun ensureEpg(item: MediaEntry, priority: Boolean = false) {"
-addition='''    private val v1102VerifiedGuides = linkedMapOf<String, V1102Guide>()
+addition='''    private val v1102VerifiedGuides = java.util.concurrent.ConcurrentHashMap<String, V1102Guide>()
     private val v1102FallbackGuides = linkedMapOf<String, List<EpgItem>>()
     private var v1102EpgJob: kotlinx.coroutines.Job? = null
     private var v1102RequestedKey = ""
@@ -21,6 +21,9 @@ addition='''    private val v1102VerifiedGuides = linkedMapOf<String, V1102Guide
 
     internal fun v1102VerifiedGuide(item: MediaEntry): V1102Guide? {
         val profile = _ui.value.active ?: return null
+        val playing = _ui.value.screen as? Screen.Player ?: return null
+        val route = v1100Route ?: return null
+        if(playing.item !== item || !v1100Current(route))return null
         return v1102VerifiedGuides[v1102GuideKey(profile,item)]?.takeIf {
             V1102EpgPolicy.safeForOffer(it,System.currentTimeMillis()/1000)
         }
@@ -48,7 +51,7 @@ addition='''    private val v1102VerifiedGuides = linkedMapOf<String, V1102Guide
              catch(_:Exception){null}
             if(v1102RequestedKey!=key || _ui.value.active?.let{catalogueKey(it,MediaKind.LIVE)}!=catalogueKey(profile,MediaKind.LIVE))return@launch
             val time=System.currentTimeMillis()/1000
-            if(result?.verified(time)==true || result?.status=="conflict"){
+            if(result!=null && (result.verified(time) || result.status=="conflict")){
                 if(key !in v1102VerifiedGuides)v1102FallbackGuides[key]=_ui.value.epg[item.id].orEmpty()
                 v1102VerifiedGuides[key]=result
                 while(v1102VerifiedGuides.size>64){
@@ -69,13 +72,20 @@ addition='''    private val v1102VerifiedGuides = linkedMapOf<String, V1102Guide
     private fun v1102PlaylistEpg(item: MediaEntry, priority: Boolean = false) {'''
 s=once(s,anchor,addition)
 # A late playlist HTTP response must not overwrite independently verified data.
-anchor="if (list.isNotEmpty()) set { it.copy(epg = it.epg + (item.id to list)) }"
+anchor="""if (list.isNotEmpty()) set { state -> state.copy(
+                epg = V166EpgMerge.merge(state.epg, mapOf(item.id to list),
+                    System.currentTimeMillis() / 1000L)) }"""
 s=once(s,anchor,'''if (list.isNotEmpty()) {
                 val guideKey = v1102GuideKey(p,item)
                 val guide = v1102VerifiedGuides[guideKey]
                 if(guide!=null)v1102FallbackGuides[guideKey]=list
-                val effective=V1102EpgPolicy.effective(guide,list,System.currentTimeMillis()/1000)
-                set { it.copy(epg = it.epg + (item.id to effective)) }
+                val now=System.currentTimeMillis()/1000
+                set { state ->
+                    val merged=V166EpgMerge.merge(state.epg,mapOf(item.id to list),now)
+                    if(guide?.verified(now)==true || guide?.status=="conflict")
+                        state.copy(epg=merged+(item.id to V1102EpgPolicy.effective(guide,list,now)))
+                    else state.copy(epg=merged)
+                }
             }''')
 # Existing borrowed-EPG worker must not reintroduce a conflicting guide.
 anchor="else _ui.compareAndSet(current, current.copy(epg = guides))"
@@ -91,6 +101,23 @@ s=once(s,anchor,'''else {
                 }
                 _ui.compareAndSet(current,current.copy(epg=filtered))
             }''')
+# Protect external priority also from the older bulk provider warm-up.
+anchor="        val state = de.epimediahub.app.ui.V164LiveNavigation.retain(old, block(old))"
+s=once(s,anchor,'''        val proposed = de.epimediahub.app.ui.V164LiveNavigation.retain(old, block(old))
+        val guideProfile = proposed.active
+        val state = if(guideProfile != null && proposed.epg !== old.epg && v1102VerifiedGuides.isNotEmpty()) {
+            val prefix=catalogueKey(guideProfile,MediaKind.LIVE)+"|"
+            val now=System.currentTimeMillis()/1000
+            var corrected=proposed.epg
+            v1102VerifiedGuides.forEach { (key,guide) ->
+                if(key.startsWith(prefix) && (guide.verified(now) || guide.status=="conflict")){
+                    val id=key.removePrefix(prefix)
+                    val effective=V1102EpgPolicy.effective(guide,emptyList(),now)
+                    if(corrected[id]!=effective)corrected=corrected+(id to effective)
+                }
+            }
+            if(corrected===proposed.epg)proposed else proposed.copy(epg=corrected)
+        } else proposed''')
 # Cancel outstanding external request at playlist changes, leaving other settings untouched.
 anchor="    fun selectPlaylist(id: String) {\n        v1100Stop()"
 s=once(s,anchor,'''    fun selectPlaylist(id: String) {

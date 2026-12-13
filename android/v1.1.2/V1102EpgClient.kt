@@ -66,5 +66,14 @@ internal object V1102EpgPolicy {
     fun effective(external:V1102Guide?,playlist:List<EpgItem>,now:Long):List<EpgItem> =
         if(external?.verified(now)==true)external.events
         else if(external?.status=="conflict")emptyList() else playlist
-    fun safeForOffer(external:V1102Guide?,now:Long)=external?.verified(now)==true
+    // The EPG is still displayed normally; only recommendations are withheld.
+    // 120 seconds on either side of a programme boundary covers a 60s delayed stream
+    // and allows additional margin for schedule/clock differences.
+    const val BOUNDARY_GUARD_SECONDS = 120L
+    fun safeForOffer(external:V1102Guide?,now:Long):Boolean {
+        if(external?.verified(now)!=true)return false
+        val event=external.events.singleOrNull { it.start<=now && now<it.end } ?: return false
+        return now-event.start>=BOUNDARY_GUARD_SECONDS &&
+            event.end-now>=BOUNDARY_GUARD_SECONDS
+    }
 }
