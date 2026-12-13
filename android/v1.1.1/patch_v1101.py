@@ -99,7 +99,7 @@ edit("ui/Screens.kt", settings)
 def app(s):
     s = once(s, "-> V060CinematicHubScreen(vm, s.kind, accent, isTv);", "-> V1101VodSkin(simple) { V060CinematicHubScreen(vm, s.kind, if (simple) V1100OutlineColor() else accent, isTv) };")
     for screen in ("Items", "Episodes", "Details"):
-        pattern = r"(?m)^(\s*is Screen\." + screen + r" -> )([^\n]+)$"
+        pattern = r"(?m)^([ \t]*is Screen\." + screen + r" -> )([^\n]*\(vm, [^\n]+)$"
         s, n = re.subn(pattern, lambda m: m[1]+"V1101VodSkin(simple) { "+m[2].replace(", accent,", ", if (simple) V1100OutlineColor() else accent,")+" }", s)
         assert n == 1, (screen,n)
     return s
