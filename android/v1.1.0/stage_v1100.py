@@ -6,6 +6,8 @@ Run after patch_v198.py, with the original PROJECT_ROOT.
 import hashlib
 import os
 import shutil
+import subprocess
+import sys
 from pathlib import Path
 
 here = Path(__file__).resolve().parent
@@ -28,5 +30,6 @@ for name in ("V1100StreamPolicy.kt", "V1100StreamHealth.kt", "V1100HealthStore.k
 shutil.copy2(here / "V1100SimpleUi.kt", java / "V1100SimpleUi.kt")
 for name in ("V1100StreamPolicyTest.kt", "V1100StreamHealthTest.kt", "V1100StreamSessionTest.kt", "V1100TunePriorityTest.kt"):
     shutil.copy2(here / name, tests / name)
+subprocess.run([sys.executable, str(here / "patch_v1100_zapping.py")], check=True)
 # Version remains unchanged until the features are wired into the production UI/player.
-print("Staged verified intro and isolated stream policy. NOT a complete 1.1 release.")
+print("Staged verified intro, stream policy and manual zap integration. NOT a complete 1.1 release.")
