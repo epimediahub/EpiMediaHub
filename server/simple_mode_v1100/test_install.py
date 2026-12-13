@@ -50,6 +50,51 @@ class Deployment(unittest.TestCase):
         with sqlite3.connect(self.db) as con:
             self.assertEqual(con.execute("SELECT COUNT(*) FROM sample").fetchone()[0], 2)
 
+    def test_mobile_update_without_second_database_backup(self):
+        for rel, data in install.plan(self.root).items():
+            (self.root / rel).write_bytes(data)
+        old = install.asset("simple_mode_v1100.html")
+        (self.root / install.CARD).write_bytes(old)
+        with sqlite3.connect(self.db) as con:
+            con.execute("CREATE TABLE simple_mode_v1100(policy,revision,reported)")
+            con.execute("INSERT INTO simple_mode_v1100 VALUES('on',8,1)")
+        files = install.plan(self.root)
+        self.assertEqual(list(files), [install.CARD])
+        with patch.object(install, "health"), patch.object(install, "restart") as restart, \
+                patch.object(install, "backup_database") as backup:
+            install.apply(self.root, self.db, self.backups, files, card_only=True)
+            restart.assert_called_once()
+            backup.assert_not_called()
+        self.assertEqual(install.plan(self.root), {})
+        self.assertEqual(next(self.backups.glob("*/" + install.CARD)).read_bytes(), old)
+        with sqlite3.connect(self.db) as con:
+            self.assertEqual(con.execute("SELECT * FROM simple_mode_v1100").fetchone(), ("on", 8, 1))
+
+    def test_mobile_only_rejects_an_uninstalled_server(self):
+        with patch.object(install, "restart") as restart:
+            with self.assertRaisesRegex(RuntimeError, "Erstinstallation"):
+                install.apply(self.root, self.db, self.backups, install.plan(self.root), card_only=True)
+            restart.assert_not_called()
+        self.assertFalse((self.root / install.CARD).exists())
+
+    def test_unrecognized_card_is_preserved(self):
+        card = self.root / install.CARD
+        card.write_text("custom")
+        with self.assertRaisesRegex(RuntimeError, "individuell"):
+            install.plan(self.root)
+        self.assertEqual(card.read_text(), "custom")
+
+    def test_backup_copies_committed_wal_pages(self):
+        self.backups.mkdir()
+        with sqlite3.connect(self.db) as src:
+            src.execute("PRAGMA journal_mode=WAL")
+            src.execute("INSERT INTO sample VALUES(52)")
+            src.commit()
+            install.backup_database(self.db, self.backups)
+            with sqlite3.connect(self.backups / "provisioning.db") as dst:
+                self.assertEqual(dst.execute("SELECT SUM(val) FROM sample").fetchone()[0], 94)
+            self.assertEqual(src.execute("SELECT COUNT(*) FROM sample").fetchone()[0], 2)
+
     def test_unknown_template_left_alone(self):
         (self.root / install.DASHBOARD).write_text("unfamiliar")
         with self.assertRaises(RuntimeError):

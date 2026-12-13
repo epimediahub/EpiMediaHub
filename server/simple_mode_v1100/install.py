@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+from contextlib import closing
 import fcntl
 import hashlib
 import json
@@ -15,7 +16,6 @@ import stat
 import subprocess
 import tempfile
 import time
-import urllib.error
 import urllib.request
 
 ROOT = Path("/opt/epimediahub/provisioning")
@@ -24,6 +24,8 @@ BACKUPS = Path("/var/backups/epimediahub")
 SERVICE = "epimediahub-provisioning.service"
 UPSTREAM = "https://raw.githubusercontent.com/epimediahub/EpiMediaHub/feature/v1100-simple-mode/server/simple_mode_v1100/"
 HASHES = {'simple_mode_v1100.html': '4baac828bfee1f9f15f474767dcd07274710a37653406296ab7b86875b2fe962', 'simple_mode_v1100.py': 'fc2da3e1f330c28c9697c2ce4221d005e1f1c71d3f48fb0166d5b10183d25a3d'}
+CARD = "templates/simple_mode_v1100.html"
+HASHES["simple_mode_card.html"] = '5b5082dc5d0473871637c0c573aeb06f3d8571b4b16ad2f44bc29fad11239532'
 HOOK = "from simple_mode_v1100 import install as install_simple_mode_v1100\ninstall_simple_mode_v1100(app, db)\n"
 INCLUDE = '{% include "simple_mode_v1100.html" %}'
 DASHBOARD = "templates/dashboard_v080.html"
@@ -66,10 +68,15 @@ def plan(root):
         template = template[:pos] + "              " + INCLUDE + "\n" + template[pos:]
     require(template.count(INCLUDE) == 1 and wsgi.count(HOOK) == 1, "Mehrfache Integration.")
     files = {"simple_mode_v1100.py": asset("simple_mode_v1100.py"),
-             "templates/simple_mode_v1100.html": asset("simple_mode_v1100.html"),
+             CARD: asset("simple_mode_card.html"),
              DASHBOARD: template.encode(), "wsgi.py": wsgi.encode()}
     for rel, content in files.items():
         path = root / rel
+        if rel == CARD and path.exists():
+            require(path.resolve() == path and
+                    hashlib.sha256(path.read_bytes()).hexdigest() in
+                    (HASHES["simple_mode_v1100.html"], HASHES["simple_mode_card.html"]),
+                    "Gerätekarte wurde individuell angepasst. Keine Änderung.")
         require(path.resolve() == path, "Ungültiges Ziel: " + rel)
         if rel.endswith(".py"):
             compile(content, rel, "exec")
@@ -78,7 +85,7 @@ def plan(root):
 
 
 def validate_database(database):
-    with sqlite3.connect(database.as_uri() + "?mode=ro", uri=True) as con:
+    with closing(sqlite3.connect(database.as_uri() + "?mode=ro", uri=True)) as con:
         con.execute("SELECT id,customer_id,device_id,platform,session_token_hash,config_version,enabled FROM devices LIMIT 0")
         con.execute("SELECT id,enabled FROM customers LIMIT 0")
         con.execute("SELECT actor_type,action,entity_type,entity_id,detail_json,created_at FROM audit_log LIMIT 0")
@@ -119,17 +126,64 @@ def health(installed):
     raise RuntimeError("Dienst- oder Routenprüfung fehlgeschlagen.")
 
 
-def apply(root, database, backups, files):
+def backup_database(database, backup):
+    # A running analysis server can update the WAL continuously. Hold a stable
+    # read snapshot only during the copy, then release it before the check.
+    target = backup / "provisioning.db"
+    last_print = time.monotonic()
+    last_progress = last_print
+    copied = 0
+
+    def progress(status, remaining, total):
+        nonlocal last_progress, copied, last_print
+        now = time.monotonic()
+        if total - remaining > copied:
+            copied = total - remaining
+            last_progress = now
+        if not remaining or now - last_print >= 10:
+            print(f"Datenbank sichern: {copied * 100 // max(total, 1)} %", flush=True)
+            last_print = now
+        require(now - last_progress < 120, "Sicherung blockiert. Keine Änderung am Dienst.")
+
+    def checking():
+        nonlocal last_print
+        now = time.monotonic()
+        if now - last_print >= 10:
+            print("Prüfe die Sicherung …", flush=True)
+            last_print = now
+        return 0
+
+    with closing(sqlite3.connect(database.as_uri() + "?mode=ro", uri=True, timeout=20)) as src:
+        src.execute("BEGIN")
+        size = src.execute("PRAGMA page_size").fetchone()[0] * src.execute("PRAGMA page_count").fetchone()[0]
+        require(shutil.disk_usage(backup).free > size + 64 * 1024**2, "Zu wenig Platz für die Sicherung.")
+        print(f"Sichere Datenbank ({size / 1024**2:.1f} MiB) …", flush=True)
+        with closing(sqlite3.connect(target)) as dst:
+            src.backup(dst, pages=1024, progress=progress)
+    print("Prüfe die gesicherte Datenbank …", flush=True)
+    with closing(sqlite3.connect(target.as_uri() + "?mode=ro", uri=True)) as dst:
+        dst.set_progress_handler(checking, 100000)
+        require(dst.execute("PRAGMA quick_check").fetchone()[0] == "ok", "Sicherung fehlerhaft.")
+
+
+def apply(root, database, backups, files, *, card_only=False):
     if not files:
         health(True)
         print("Seniorenmodus bereits installiert.")
         return
+    only_view = set(files) == {CARD} and (root / CARD).is_file()
+    if card_only:
+        require(only_view, "Erstinstallation oder weitere Änderungen erforderlich. Keine Änderung.")
+    if only_view:
+        # A layout-only refresh must never create or migrate database tables.
+        health(True)
+        with closing(sqlite3.connect(database.as_uri() + "?mode=ro", uri=True)) as src:
+            src.execute("SELECT policy, revision, reported FROM simple_mode_v1100 LIMIT 0")
+        print("Nur die Gerätekarte wird aktualisiert.", flush=True)
     backups.mkdir(mode=0o700, parents=True, exist_ok=True)
     backup = Path(tempfile.mkdtemp(prefix="simple-mode-" + time.strftime("%Y%m%d-%H%M%S-"), dir=backups))
-    with sqlite3.connect(database.as_uri() + "?mode=ro", uri=True, timeout=20) as src, \
-            sqlite3.connect(backup / "provisioning.db") as dst:
-        src.backup(dst)
-        require(dst.execute("PRAGMA quick_check").fetchone()[0] == "ok", "Sicherung fehlerhaft.")
+    if not only_view:
+        backup_database(database, backup)
     old = {}
     for rel in files:
         path = root / rel
@@ -155,7 +209,8 @@ def apply(root, database, backups, files):
         restart()
         health(False)
         raise RuntimeError("Installation zurückgenommen. Vorheriger Dienst läuft.") from exc
-    print("Seniorenmodus installiert. In der Gerätekarte steht die Auswahl bereit.")
+    print("Gerätekarte für Mobilgeräte aktualisiert. Dashboard läuft." if only_view else
+          "Seniorenmodus installiert. In der Gerätekarte steht die Auswahl bereit.")
 
 
 def main():
@@ -163,9 +218,10 @@ def main():
     action = parser.add_mutually_exclusive_group(required=True)
     action.add_argument("--check", action="store_true")
     action.add_argument("--apply", action="store_true")
+    action.add_argument("--card-only", action="store_true")
     args = parser.parse_args()
     require(ROOT.is_dir() and DATABASE.is_file(), "Bitte auf dem EpiMediaHub-Dashboard-Server starten.")
-    if args.apply:
+    if args.apply or args.card_only:
         require(os.geteuid() == 0, "Für die Installation ist root erforderlich.")
     with (ROOT / "wsgi.py").open("rb") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
@@ -173,8 +229,8 @@ def main():
         validate_database(DATABASE)
         files = plan(ROOT)
         print("Geprüft. Geänderte Dateien:", len(files))
-        if args.apply:
-            apply(ROOT, DATABASE, BACKUPS, files)
+        if args.apply or args.card_only:
+            apply(ROOT, DATABASE, BACKUPS, files, card_only=args.card_only)
 
 
 if __name__ == "__main__":

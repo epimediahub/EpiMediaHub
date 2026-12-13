@@ -12,7 +12,7 @@ Die App holt die Vorgabe über den vorhandenen Geräteabgleich. Im Vordergrund l
 
 ## Installation
 
-Auf dem Hetzner-Host des Dienstes `epimediahub-provisioning.service` in diesem Verzeichnis ausführen. Für die drei Dateien genügen `install.py`, `simple_mode_v1100.py` und `simple_mode_v1100.html`. Falls nur das Installationsskript vorliegt, lädt es die beiden fehlenden Dateien und prüft ihre SHA-256-Werte.
+Auf dem Hetzner-Host des Dienstes `epimediahub-provisioning.service` in diesem Verzeichnis ausführen. Für die drei Dateien genügen `install.py`, `simple_mode_v1100.py` und `simple_mode_card.html`. Falls nur das Installationsskript vorliegt, lädt es die beiden fehlenden Dateien und prüft ihre SHA-256-Werte.
 
 ```bash
 sudo python3 install.py --check
@@ -20,6 +20,10 @@ sudo python3 install.py --apply
 ```
 
 Der zweite Aufruf prüft die Voraussetzungen erneut, legt unter `/var/backups/epimediahub` eine Sicherung an und startet den Provisioning-Dienst kurz neu. Bei einem Fehler stellt er die bisherigen Programmdateien wieder her. Neue Datenbankeinträge zwischen Sicherung und Wiederanlauf bleiben erhalten. Die Änderung ergänzt eine eigene Tabelle, einen Trigger bei Neuzuweisung und die vorhandenen Geräte-Endpunkte. Geräte-IDs, Playlistversionen, VPN und Lizenzbuchungen bleiben unberührt. Es gibt keine automatische Veröffentlichung von APKs.
+
+## Aktualisierung auf Handys
+
+Bei bereits installiertem Seniorenmodus aktualisiert `sudo python3 install.py --card-only` gezielt die Gerätekarte. Der Vorgang prüft vorher den laufenden Dienst und die vorhandene Tabelle. Er sichert nur die bisherige Vorlage, startet den Dienst neu und kontrolliert danach die Route. Bei abweichenden Dashboard-Dateien bricht er ab. Für ältere Installationsskripte bleibt die bisherige Vorlage `simple_mode_v1100.html` verfügbar.
 
 ## Prüfung
 
