@@ -1,0 +1,25 @@
+name: Export original logo frame for intro design preview
+on:
+  push:
+    branches: [preview/black-hole-intro-assets]
+    paths: ['.github/workflows/intro-preview-assets.yml']
+permissions:
+  contents: read
+jobs:
+  export-frame:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Extract original logo (no app build)
+        run: |
+          set -euo pipefail
+          mkdir -p preview-assets
+          ffmpeg -v error -ss 9.5 -i android/v1.0.94/EpiMediaHub_Intro_10s.mp4 -frames:v 1 preview-assets/original-logo-frame.png
+          ffmpeg -v error -i preview-assets/original-logo-frame.png -vf scale=640:360 -q:v 5 -frames:v 1 preview-assets/logo-reference.jpg
+          echo ORIGINAL_LOGO_BASE64_BEGIN
+          base64 -w 1000 preview-assets/logo-reference.jpg
+          echo ORIGINAL_LOGO_BASE64_END
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Original-EpiMediaHub-logo-frame
+          path: preview-assets/
