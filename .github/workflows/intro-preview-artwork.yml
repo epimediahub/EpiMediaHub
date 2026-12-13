@@ -1,0 +1,28 @@
+name: Retrieve reference artwork for private intro review
+on:
+  push:
+    branches: [preview/black-hole-intro-assets]
+    paths: ['.github/workflows/intro-preview-artwork.yml']
+permissions:
+  contents: read
+jobs:
+  artwork:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Fetch reference artwork (no application build)
+        run: |
+          set -euo pipefail
+          mkdir -p preview-artwork
+          fetch() { curl -fL --connect-timeout 8 --max-time 25 -A 'EpiMediaHub design review' "$1" -o "preview-artwork/$2" || rm -f "preview-artwork/$2"; }
+          fetch 'https://filmartgallery.com/cdn/shop/files/Inception-Vintage-Movie-Poster-Original_0a9b8f64_5000x.jpg?v=1771972958' inception.jpg
+          fetch 'https://filmartgallery.com/cdn/shop/files/The-Dark-Knight-Vintage-Movie-Poster-Original_96d3cfa1_5000x.jpg?v=1773198168' darkknight.jpg
+          fetch 'https://www.originalfilmart.co.uk/cdn/shop/products/interstellar_2014_advance_original_film_art_682852f2-23f6-46de-a1db-4029d5b6f0b4_5000x.jpg?v=1574284010' interstellar.jpg
+          fetch 'https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c1/ZDF_logo.svg/330px-ZDF_logo.svg.png' zdf.png
+          fetch 'https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b7/RTL_Logo.svg/330px-RTL_Logo.svg.png' rtl.png
+          ls -lh preview-artwork
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Intro-reference-artwork
+          path: preview-artwork/
+          if-no-files-found: error
+          retention-days: 7
