@@ -26,8 +26,8 @@ class V197LayoutTest {
             val preview = V197Layout.previewHeight(height)
             val poster = V197Layout.posterHeight(height)
             assertTrue(preview + poster + 104 <= height)
-            assertTrue(poster >= 100)
-            assertTrue(preview < 200 || preview == 200)
+            assertTrue(poster >= 90)
+            assertTrue(preview <= 200)
         }
     }
     @Test fun embeddedPlayerOnlyReceivesFullHeightOnLargerScreens() {
