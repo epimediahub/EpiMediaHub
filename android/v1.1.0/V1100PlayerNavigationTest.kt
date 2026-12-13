@@ -23,6 +23,7 @@ class V1100PlayerNavigationTest {
         val app = RuntimeEnvironment.getApplication()
         for (name in listOf("epi_parental_v128", "epimediahub", "epimedia_simple_mode"))
             app.getSharedPreferences(name, Context.MODE_PRIVATE).edit().clear().commit()
+        V1100SimplePreferences.setEnabled(app, true)
         if (parental) {
             val guard = V128ParentalControl(app)
             guard.setPin("3141")

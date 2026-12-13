@@ -17,6 +17,25 @@ internal object V1100SimplePreferences {
 
     fun enabled(context: Context) = read(prefs(context)).enabled
 
+    // Independent override: old senior installations retain automatic failover,
+    // normal mode is opt-in. An explicit choice also permits disabling it in senior mode.
+    fun smartEnabled(context: Context): Boolean = prefs(context).getBoolean("smart_stream", enabled(context))
+    fun setSmartEnabled(context: Context, enabled: Boolean) {
+        prefs(context).edit().putBoolean("smart_stream", enabled).apply()
+    }
+    @Composable fun observeSmart(): Boolean {
+        val context = LocalContext.current
+        val p = prefs(context)
+        var active by remember(p) { mutableStateOf(smartEnabled(context)) }
+        DisposableEffect(p) {
+            val listener = SharedPreferences.OnSharedPreferenceChangeListener { _, _ -> active = smartEnabled(context) }
+            p.registerOnSharedPreferenceChangeListener(listener)
+            active = smartEnabled(context)
+            onDispose { p.unregisterOnSharedPreferenceChangeListener(listener) }
+        }
+        return active
+    }
+
     @Synchronized fun setEnabled(context: Context, enabled: Boolean) {
         val p = prefs(context)
         if (!read(p).managed) p.edit().putBoolean("enabled", enabled).apply()
