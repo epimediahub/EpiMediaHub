@@ -15,7 +15,7 @@ internal class V1100StreamSession(
 ) {
     data class Attempt(val token: Long, val variant: String)
     data class Switch(val reason: V1100Failover.Reason, val next: Attempt?)
-    private val order = V1100StreamHealth.rank(station, variants, readHealth(station, variants), wallTime())
+    private val order = V1100StreamHealth.rank(station, variants, runCatching { readHealth(station, variants) }.getOrDefault(emptyList()), wallTime())
     private val policy = V1100Failover(order)
     private var sequence = 0L
     private var pending = order.firstOrNull()?.let { Attempt(++sequence, it) }
@@ -50,7 +50,7 @@ internal class V1100StreamSession(
             lastFrame = now
             if (!rewarded && now - (stableSince ?: now) >= 30_000L) {
                 rewarded = true
-                active?.let { saveHealth(station, it.variant, true, wallTime()) }
+                active?.let { runCatching { saveHealth(station, it.variant, true, wallTime()) } }
             }
         }
     }
@@ -85,8 +85,8 @@ internal class V1100StreamSession(
     private fun handle(decision: V1100Failover.Decision?): Switch? {
         if (decision == null) return null
         active = null
-        saveHealth(station, decision.failed, false, wallTime())
         pending = decision.next?.let { Attempt(++sequence, it) }
+        runCatching { saveHealth(station, decision.failed, false, wallTime()) }
         return Switch(decision.reason, pending)
     }
     fun close() { closed = true; active = null; pending = null }
