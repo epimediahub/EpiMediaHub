@@ -16,6 +16,10 @@ def once(s, old, new):
     return s.replace(old, new, 1)
 
 def function(s, signature, transform):
+    if signature not in s:
+        print(f"v195 missing function: {signature}; available declarations:", flush=True)
+        print("\n".join(line for line in s.splitlines() if re.search(r"\bfun\s+", line)), flush=True)
+        raise SystemExit(f"v195 missing function: {signature}")
     start = s.index(signature)
     closing = re.search(r"^}\s*$", s[start:], re.M)
     if closing is None:
@@ -100,7 +104,8 @@ def poster(s):
     s = once(s, ".onFocusChanged { focused = it.isFocused }", ".onFocusChanged { focused = it.isFocused; v195Focus(v195Token, item, focused) }")
     s = once(s, "val width = if (isTv) 172.dp else 126.dp", "val width = if (isTv) listOf(172.dp, 214.dp, 250.dp)[v195Size] else 126.dp")
     s = once(s, "val height = if (isTv) 250.dp else 190.dp", "val height = if (isTv) listOf(250.dp, 278.dp, 318.dp)[v195Size] else 190.dp")
-    s = once(s, "targetValue = if (focused) 2.dp else 1.dp", "targetValue = if (focused) 3.dp else 1.dp")
+    # v127 uses a draw-phase stroke instead of a separate border animation.
+    s = once(s, "val line = (1f + progress).dp.toPx()", "val line = (1f + 2f * progress).dp.toPx()")
     s = once(s, "fontSize = if (isTv) 14.sp else 12.sp, lineHeight = if (isTv) 17.sp else 15.sp",
              "fontSize = if (isTv) listOf(14.sp, 18.sp, 21.sp)[v195Size] else 12.sp, lineHeight = if (isTv) listOf(18.sp, 22.sp, 25.sp)[v195Size] else 15.sp")
     s = once(s, "Column(Modifier.align(Alignment.BottomStart).padding(10.dp))",
@@ -111,11 +116,14 @@ def poster(s):
 hub = java / "ui/V060CinematicHub.kt"
 source = hub.read_text()
 source = function(source, "fun V060CinematicHubScreen(", screen)
-source = function(source, "private fun V060Poster(", poster)
-source = function(source, "private fun V071CategoryRailItem(", lambda s: once(s, "fontSize = 13.sp", "fontSize = 17.sp"))
+source = function(source, "internal fun V060Poster(", poster)
 source = function(source, "private fun V060PosterRow(", lambda s: once(s, "fontSize = if (isTv) 20.sp else 16.sp", "fontSize = if (isTv) 24.sp else 16.sp"))
 source = source.replace("GridCells.Adaptive(if (isTv) 170.dp else 124.dp)", "GridCells.Adaptive(if (isTv) 214.dp else 124.dp)")
 hub.write_text(source)
+# Since v127 the VOD rail is in its own shared file. Only edit the VOD function.
+rail = java / "ui/V127CategoryRows.kt"
+rail.write_text(function(rail.read_text(), "internal fun V071CategoryRailItem(",
+    lambda s: once(s, "fontSize = 13.sp", "fontSize = 17.sp")))
 detail = java / "ui/V114DetailLayout.kt"
 s = detail.read_text()
 s = once(s, "fontSize = if (isTv) 28.sp else 22.sp", "fontSize = if (isTv) 32.sp else 22.sp")

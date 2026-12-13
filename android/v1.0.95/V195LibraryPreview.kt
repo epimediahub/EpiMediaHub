@@ -133,6 +133,7 @@ internal fun V195LibraryPreview(vm: MainViewModel, selected: MediaEntry?, fallba
 
     BoxWithConstraints(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 5.dp).height(204.dp)
         .clip(RoundedCornerShape(14.dp)).background(Color(0xFF0C131C))) {
+        val canPreview = maxWidth >= 480.dp
         if (item != null && detail != null) {
             Row(Modifier.fillMaxSize(), verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(.45f).padding(14.dp)) {
@@ -149,7 +150,7 @@ internal fun V195LibraryPreview(vm: MainViewModel, selected: MediaEntry?, fallba
                     } else Text("PIN erforderlich", color = Color.White, fontSize = 16.sp)
                 }
                 Box(Modifier.weight(.55f).fillMaxHeight().background(Color.Black), contentAlignment = Alignment.Center) {
-                    if (trailer != null && maxWidth >= 480.dp) {
+                    if (trailer != null && canPreview) {
                         key(trailer, settings.sound, candidate?.resumeKey) {
                             V195YouTubePreview(trailer, settings.sound, Modifier.fillMaxSize()) {
                                 V128MediaArtwork(detail, Modifier.fillMaxSize())
