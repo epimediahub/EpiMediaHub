@@ -161,11 +161,11 @@ internal fun V195LibraryPreview(
 
     BoxWithConstraints(modifier.clip(RoundedCornerShape(14.dp)).background(Color(0xF5080B10))) {
         val videoHeight = (maxHeight * .47f).coerceAtMost(240.dp)
-        val canPreview = maxWidth >= 200.dp && videoHeight >= 200.dp
+        val canPreview = maxWidth >= 216.dp && videoHeight >= 200.dp
         if (item != null && detail != null) {
             Column(Modifier.fillMaxSize().padding(8.dp)) {
                 Box(Modifier.fillMaxWidth().height(videoHeight).background(Color.Black), contentAlignment = Alignment.Center) {
-                    if (trailer != null && canPreview && inlineAllowed && maxWidth >= 216.dp) {
+                    if (trailer != null && canPreview && inlineAllowed) {
                         key(trailer, settings.sound, candidate?.resumeKey) {
                             V195YouTubePreview(trailer, settings.sound, Modifier.fillMaxSize()) {
                                 V128MediaArtwork(detail, Modifier.fillMaxSize())
