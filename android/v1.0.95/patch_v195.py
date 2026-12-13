@@ -17,10 +17,17 @@ def once(s, old, new):
 
 def function(s, signature, transform):
     start = s.index(signature)
-    end = s.find("\n@Composable\n", start)
-    if end == -1:
-        end = len(s)
-    return s[:start] + transform(s[start:end]) + s[end:]
+    closing = re.search(r"^}\s*$", s[start:], re.M)
+    if closing is None:
+        raise SystemExit(f"v195 function end missing: {signature}")
+    end = start + closing.start() + 1
+    try:
+        replacement = transform(s[start:end])
+    except (SystemExit, ValueError):
+        print(f"v195 source diagnostic: {signature}", flush=True)
+        print(s[start:end], flush=True)
+        raise
+    return s[:start] + replacement + s[end:]
 
 def screen(s):
     anchor = "    BackHandler { vm.back() }"
@@ -39,7 +46,11 @@ def screen(s):
     }
 '''
     s = once(s, anchor, locals + anchor)
-    s = once(s, "(if (hero != null) 1 else 0)", "(if (!isTv && hero != null) 1 else 0)")
+    # Both shelf/category offsets must exclude the former scrolling hero on TV.
+    old_offset = "(if (hero != null) 1 else 0)"
+    if s.count(old_offset) not in (1, 2):
+        raise SystemExit(f"v195 unexpected hero offset count: {s.count(old_offset)}")
+    s = s.replace(old_offset, "(if (!isTv && hero != null) 1 else 0)")
     s = once(s, "                    hero?.let { featured ->", "                    if (!isTv) hero?.let { featured ->")
     s = once(s, "    Column(Modifier.fillMaxSize()) {", '''    CompositionLocalProvider(
         LocalV195PosterFocus provides v195ReportFocus,
