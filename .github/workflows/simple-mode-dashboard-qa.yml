@@ -1,0 +1,29 @@
+name: Dashboard 1.1 · Device sync and recovery
+on:
+  push:
+    branches: [feature/v1100-simple-mode]
+    paths:
+      - server/simple_mode_v1100/**
+      - .github/workflows/simple-mode-dashboard-qa.yml
+permissions:
+  contents: read
+jobs:
+  integration:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: server/simple_mode_v1100
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 503f89e912020685f4c99753992af177b403aefa
+          path: control-center
+          sparse-checkout: server/epimediahub_provisioning
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python3 -m pip install -r control-center/server/epimediahub_provisioning/requirements.txt cryptography requests
+      - run: bash server/simple_mode_v1100/check.sh control-center/server/epimediahub_provisioning
