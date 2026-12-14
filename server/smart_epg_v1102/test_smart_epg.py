@@ -59,4 +59,23 @@ class Tests(unittest.TestCase):
         self.feed["test_provider"]="a"
         self.snapshot["stations"]["pro7maxx"]["feeds"]["b"]={**self.feed,"test_provider":"b","events":[{**self.nxt,"title":"Wrong film"}]}
         self.assertEqual("conflict",resolve(self.snapshot,"pro7maxx.de","",self.now,True)["status"])
+    def test_public_provider_agreement_explicit(self):
+        self.feed.update(authoritative=False,independence="",comparison_provider="a")
+        other={**self.feed,"comparison_provider":"b"}
+        self.snapshot["stations"]["pro7maxx"]["feeds"]["b"]=other
+        self.assertEqual("unverified",self.lookup()["status"])
+        self.snapshot["provider_agreement"]=True
+        self.assertEqual("provider-agreement",self.lookup()["verification"])
+        other["comparison_provider"]="a"
+        self.assertEqual("unverified",self.lookup()["status"])
+    def test_public_common_window(self):
+        self.snapshot["provider_agreement"]=True
+        self.feed.update(authoritative=False,independence="",comparison_provider="a")
+        event={**self.nxt,"start":self.now-10,"end":self.now+250}
+        self.snapshot["stations"]["pro7maxx"]["feeds"]["b"]={**self.feed,"comparison_provider":"b","events":[event]}
+        r=self.lookup()
+        self.assertEqual((event["start"],event["end"]),(r["events"][0]["start"],r["events"][0]["end"]))
+        self.assertEqual(event["end"],r["expires"])
+        event["title"]="Wrong film"
+        self.assertEqual("conflict",self.lookup()["status"])
 if __name__=="__main__":unittest.main()
