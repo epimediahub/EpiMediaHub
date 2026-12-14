@@ -12,7 +12,7 @@ BASE = f"https://github.com/{REPO}/releases/download/"
 CERT = "7939e7ddcbaba56f03d5fb0833d8a580b7797c12c4cce378ca086c46f1b36d8e"
 INTRO = "a1b650aedcad538d2c116a11f86b3738a0f524365bb7801ed81aac06b29d8878"
 PREVIOUS = {}
-NOTES = "Smart On Demand und EPG Recovery aus 1.1.6 unverändert. Freigegebenes Interstellar V6 Intro mit originalem CRT-Abschaltgeräusch; Bildmaterial unverändert. Automatisierte QA und Betreiberfreigabe; kein neuer physischer Gerätetest."
+NOTES = "Smart On Demand und EPG Recovery aus 1.1.6 unverändert. Freigegebenes Interstellar V6 Intro mit originalem CRT-Abschaltgeräusch; Bildmaterial unverändert. Kontrastreicher Updater und gemeinsames Smart-Funktionen-Menü. Automatisierte QA und Betreiberfreigabe; kein neuer physischer Gerätetest."
 def check(ok, msg):
     if not ok: raise RuntimeError(msg)
 def gh(*args):

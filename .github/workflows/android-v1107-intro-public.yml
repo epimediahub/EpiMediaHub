@@ -5,6 +5,7 @@ on:
     paths:
       - 'android/v1.1.7/EpiMediaHub_Interstellar_Intro_V6.mp4'
       - 'android/v1.1.7/patch_v1107.py'
+      - 'android/v1.1.7/V1107SmartFunctionsDialog.kt'
       - 'android/v1.1.7/publish.py'
       - '.github/workflows/android-v1107-intro-public.yml'
 concurrency:
@@ -170,7 +171,7 @@ jobs:
         run: python3 .ci-v164-overlay/android/v1.1.5/patch_v1105.py
       - name: Apply 1.1.6 EPG and demand repair
         run: python3 .ci-v164-overlay/android/v1.1.6/patch_v1106.py
-      - name: Set version 1.1.7 after the 1.1.6 recovery patch
+      - name: Apply 1.1.7 Smart settings and updater readability
         run: python3 .ci-v164-overlay/android/v1.1.7/patch_v1107.py
       - name: Install approved Interstellar V6 intro without transcoding
         run: |
