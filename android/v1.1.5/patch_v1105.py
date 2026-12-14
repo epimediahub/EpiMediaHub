@@ -28,7 +28,9 @@ s=once(s,"v1100Lineup = book.takeIf { V1100SimplePreferences.enabled(getApplicat
 # the preference in v1100Manual, and the legacy probe cannot race a grouped session.
 p.write_text(s)
 p=java/"ui/PlayerScreen.kt";s=p.read_text()
-s=once(s,"if (item.kind == MediaKind.LIVE && station == null) {","if (item.kind == MediaKind.LIVE) {")
+# Since 1.1.2 FPS measurement is already enabled for grouped live playback.
+if "if (item.kind == MediaKind.LIVE && station == null) {" in s:
+    raise SystemExit("Unexpected pre-1.1.2 FPS gate")
 p.write_text(s)
 p=java/"ui/V076LiveTv.kt";s=p.read_text()
 s=once(s,"""    val channels = remember(u.catalogRows, selectedCategory?.id) {
