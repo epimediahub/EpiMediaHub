@@ -1,4 +1,4 @@
-name: EpiMediaHub 1.1.6 · EPG and Smart On Demand QA
+name: EpiMediaHub 1.1.6 · Public EPG and Smart On Demand recovery
 on:
   push:
     branches: [fix-v1106-epg-demand]
@@ -519,3 +519,28 @@ jobs:
                   print(json.dumps({"name":name,"status":data.get("status"),"station":data.get("station"),"source":data.get("source"),"current":[e["title"] for e in current]},ensure_ascii=False),flush=True)
               except Exception as e: print(name,type(e).__name__,getattr(e,"code",""),flush=True)
           PY
+
+  publish:
+    name: Publish after signed Android and server QA
+    needs: [compile-test, server-tests, production-epg-diagnostics]
+    if: github.repository == 'epimediahub/EpiMediaHub' && github.ref == 'refs/heads/fix-v1106-epg-demand'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    concurrency:
+      group: epimediahub-android-stable-publish
+      cancel-in-progress: false
+    permissions:
+      contents: write
+      actions: read
+    env:
+      GH_REPO: epimediahub/EpiMediaHub
+      GH_TOKEN: ${{ github.token }}
+      BUILD_SHA: ${{ github.sha }}
+      BUILD_RUN: ${{ github.run_id }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - run: python3 -u android/v1.1.6/publish.py publish
+      - run: python3 -u android/v1.1.6/publish.py probe
