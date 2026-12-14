@@ -1,0 +1,16 @@
+[Unit]
+Description=EpiMediaHub isolated private family EPG test
+After=network-online.target
+[Service]
+User=epimedia-epg
+Group=epimedia-epg
+ExecStart=/usr/bin/python3 /opt/epimediahub/smart-epg-family/smart_epg.py serve --family-test --port 8794 --snapshot /var/lib/epimediahub-smart-epg-family/snapshot.json
+StateDirectory=epimediahub-smart-epg-family
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+Restart=on-failure
+MemoryMax=512M
+[Install]
+WantedBy=multi-user.target

@@ -44,4 +44,19 @@ class Tests(unittest.TestCase):
         with patch.object(smart_epg,"LIMIT",1024),patch.object(smart_epg.urllib.request,"urlopen",return_value=Response(gzip.compress(b"x"*2048))):
             with self.assertRaisesRegex(ValueError,"Decompressed"):
                 smart_epg.fetch("https://example.invalid/feed")
+    def test_private_mode_separate(self):
+        self.snapshot["family_test"]=True
+        self.feed.update(authoritative=False,independence="",test_provider="a")
+        self.snapshot["stations"]["pro7maxx"]["feeds"]["b"]={**self.feed,"test_provider":"b"}
+        self.assertEqual("unavailable",self.lookup()["status"])
+        r=resolve(self.snapshot,"pro7maxx.de","",self.now,True)
+        self.assertEqual("verified",r["status"])
+        self.assertTrue(r["source"].startswith("family-test:"))
+        self.snapshot["stations"]["pro7maxx"]["feeds"]["b"]["test_provider"]="a"
+        self.assertEqual("unverified",resolve(self.snapshot,"pro7maxx.de","",self.now,True)["status"])
+    def test_private_conflict(self):
+        self.snapshot["family_test"]=True
+        self.feed["test_provider"]="a"
+        self.snapshot["stations"]["pro7maxx"]["feeds"]["b"]={**self.feed,"test_provider":"b","events":[{**self.nxt,"title":"Wrong film"}]}
+        self.assertEqual("conflict",resolve(self.snapshot,"pro7maxx.de","",self.now,True)["status"])
 if __name__=="__main__":unittest.main()

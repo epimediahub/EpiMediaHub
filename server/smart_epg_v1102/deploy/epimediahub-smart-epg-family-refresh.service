@@ -1,0 +1,15 @@
+[Unit]
+Description=Refresh private family EPG test feeds
+After=network-online.target
+[Service]
+Type=oneshot
+User=epimedia-epg
+Group=epimedia-epg
+ExecStart=/usr/bin/python3 /opt/epimediahub/smart-epg-family/smart_epg.py refresh --family-test --config /etc/epimediahub-smart-epg/family-test.json --snapshot /var/lib/epimediahub-smart-epg-family/snapshot.json
+StateDirectory=epimediahub-smart-epg-family
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+MemoryMax=768M
+TimeoutStartSec=15min

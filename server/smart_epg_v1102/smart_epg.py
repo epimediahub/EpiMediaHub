@@ -54,7 +54,8 @@ def current(rows,now):
     return hits[0] if len(hits)==1 else None
 def agrees(a,b):
     return key(a["title"])==key(b["title"]) and abs(a["start"]-b["start"])<=180 and abs(a["end"]-b["end"])<=180
-def resolve(snapshot,epg_id,name,now):
+def resolve(snapshot,epg_id,name,now,family_test=False):
+    if bool(snapshot.get('family_test',False)) != family_test:return {'status':'unavailable'}
     if not 0<=now-snapshot.get("generated",0)<=MAX_AGE:return {"status":"unavailable"}
     aliases=snapshot.get("aliases",{})
     ids={aliases[key(v)] for v in (epg_id,name) if key(v) in aliases}
@@ -69,10 +70,15 @@ def resolve(snapshot,epg_id,name,now):
     first=candidates[0]
     if any(not agrees(first[2],c[2]) for c in candidates[1:]):return {"status":"conflict"}
     official=next((c for c in candidates if c[1]["authoritative"]),None)
-    if official is None and len({c[1]["independence"] for c in candidates})<2:return {"status":"unverified"}
+    if family_test:
+        # Distinct distributor names are NOT evidence of independent upstream origins.
+        # This compatibility status is for restricted functional QA only.
+        if len({c[1].get("test_provider") for c in candidates if c[1].get("test_provider")})<2:return {"status":"unverified"}
+    elif official is None and len({c[1]["independence"] for c in candidates})<2:return {"status":"unverified"}
     source,f,event=official or first
-    return dict(status="verified",station=station["id"],source=source,mediathek_provider=station.get("mediathek_provider",""),expires=min(now+900,event["end"],f["fetched"]+MAX_AGE),events=f["events"])
-def refresh(config,now=None):
+    return dict(status="verified",station=station["id"],source=("family-test:"+source if family_test else source),mediathek_provider=station.get("mediathek_provider",""),expires=min(now+900,event["end"],f["fetched"]+MAX_AGE),events=f["events"])
+def refresh(config,now=None,family_test=False):
+    if bool(config.get('family_test',False)) != family_test:raise ValueError('Wrong configuration scope')
     now=int(time.time()) if now is None else now
     stations,aliases={},{}
     sources=config.get("sources",{})
@@ -84,21 +90,26 @@ def refresh(config,now=None):
             aliases[a]=sid
         if any(s not in sources for s in spec.get("channels",{})):raise ValueError("Undefined feed")
     for source,spec in sources.items():
-        if not spec.get("approved") or not spec.get("independence"):continue
+        if family_test:
+            if not spec.get("private_test") or not spec.get("test_provider"):continue
+        elif not spec.get("approved") or not spec.get("independence"):continue
         wanted={sid:s["channels"][source] for sid,s in config["stations"].items() if source in s.get("channels",{})}
         if not wanted:continue
         try:
             rows=parse(fetch(spec["url"]),set(wanted.values()),now)
             for sid,c in wanted.items():
-                if rows.get(c):stations[sid]["feeds"][source]=dict(fetched=now,authoritative=bool(spec.get("authoritative")),independence=spec["independence"],events=rows[c])
+                if rows.get(c):stations[sid]["feeds"][source]=dict(fetched=now,authoritative=bool(spec.get("authoritative")) and not family_test,independence=spec.get("independence",""),test_provider=spec.get("test_provider",""),events=rows[c])
         except Exception as e:print("Feed error",source,type(e).__name__,flush=True)
-    return dict(generated=now,aliases=aliases,stations=stations)
+    return dict(generated=now,aliases=aliases,stations=stations,family_test=family_test)
 def atomic(path,value):
     path.parent.mkdir(parents=True,exist_ok=True)
     with tempfile.NamedTemporaryFile(mode="w",dir=path.parent,delete=False,encoding="utf-8") as f:
         name=f.name;json.dump(value,f,ensure_ascii=False,separators=(",",":"));f.flush();os.fsync(f.fileno())
     os.chmod(name,0o640);os.replace(name,path)
-def serve(path,port):
+def serve(path,port,family_test=False):
+    if family_test and port!=8794:raise ValueError("Family test requires isolated port 8794")
+    cached=None
+    signature=None
     class Handler(BaseHTTPRequestHandler):
         def log_message(self,*_):pass
         def do_GET(self):
@@ -106,9 +117,16 @@ def serve(path,port):
             u=urllib.parse.urlsplit(self.path)
             if u.path!="/v1/smart-epg" or len(self.path)>2048:self.send_error(404);return
             q=urllib.parse.parse_qs(u.query)
-            try:snapshot=json.loads(path.read_text(encoding="utf-8"))
+            nonlocal cached,signature
+            try:
+                st=path.stat()
+                marker=(st.st_ino,st.st_mtime_ns,st.st_size)
+                if marker!=signature:
+                    cached=json.loads(path.read_text(encoding="utf-8"))
+                    signature=marker
+                snapshot=cached or {}
             except (OSError,ValueError):snapshot={}
-            payload=resolve(snapshot,q.get("epg_id",[""])[0],q.get("name",[""])[0],int(time.time()))
+            payload=resolve(snapshot,q.get("epg_id",[""])[0],q.get("name",[""])[0],int(time.time()),family_test)
             data=json.dumps(payload,ensure_ascii=False,separators=(",",":")).encode()
             self.send_response(200);self.send_header("Content-Type","application/json; charset=utf-8");self.send_header("Cache-Control","private, max-age=60");self.send_header("Content-Length",str(len(data)));self.end_headers();self.wfile.write(data)
     HTTPServer(("127.0.0.1",port),Handler).serve_forever()
@@ -118,6 +136,10 @@ if __name__=="__main__":
     p.add_argument("--config",type=Path,default=Path("/etc/epimediahub-smart-epg/config.json"))
     p.add_argument("--snapshot",type=Path,default=Path("/var/lib/epimediahub-smart-epg/snapshot.json"))
     p.add_argument("--port",type=int,default=8793)
+    p.add_argument("--family-test",action="store_true")
     a=p.parse_args()
-    if a.command=="refresh":atomic(a.snapshot,refresh(json.loads(a.config.read_text())))
-    else:serve(a.snapshot,a.port)
+    if a.family_test:
+        if a.snapshot!=Path("/var/lib/epimediahub-smart-epg-family/snapshot.json"):p.error("Family test requires isolated snapshot")
+        if a.command=="refresh" and a.config!=Path("/etc/epimediahub-smart-epg/family-test.json"):p.error("Family test requires isolated config")
+    if a.command=="refresh":atomic(a.snapshot,refresh(json.loads(a.config.read_text()),family_test=a.family_test))
+    else:serve(a.snapshot,a.port,a.family_test)
