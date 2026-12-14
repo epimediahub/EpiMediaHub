@@ -38,11 +38,12 @@ private fun v1103ExpiryLabel(expiry:de.epimediahub.app.data.V132PlaylistExpiry,n
 }
 @Composable
 internal fun V1100SimpleHome(
-    vm:MainViewModel,
     onLive: () -> Unit, onMovies: () -> Unit, onSeries: () -> Unit,
-    onFavorites: () -> Unit, onContinue: () -> Unit, onSettings: () -> Unit
+    onFavorites: () -> Unit, onContinue: () -> Unit, onSettings: () -> Unit,
+    playlists:List<de.epimediahub.app.model.PlaylistProfile> = emptyList(),
+    active:de.epimediahub.app.model.PlaylistProfile? = null,
+    onSelect:(String)->Unit = {}
 ) {
-    val u by vm.ui.collectAsState()
     val compact=androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp<600
     var last by rememberSaveable { mutableIntStateOf(0) }
     val first=remember{FocusRequester()}
@@ -53,30 +54,30 @@ internal fun V1100SimpleHome(
     var weather by remember{mutableStateOf<V070WeatherSnapshot?>(V070WeatherClient.cached(context))}
     LaunchedEffect(context){while(true){weather=V070WeatherClient.refresh(context);delay(15*60*1000L)}}
     val now=v1101Clock()
-    val expiry=v132RememberPlaylistExpiry(u.active,now*1000L)
+    val expiry=v132RememberPlaylistExpiry(active,now*1000L)
     val repo=remember(context){de.epimediahub.app.data.V132PlaylistExpiryRepository(context)}
-    var statuses by remember(u.playlists){mutableStateOf(u.playlists.associate{it.id to repo.cached(it)})}
-    LaunchedEffect(chooser,u.playlists){
-        if(chooser)for(p in u.playlists){statuses=statuses+(p.id to repo.refresh(p,now*1000L))}
+    var statuses by remember(playlists){mutableStateOf(playlists.associate{it.id to repo.cached(it)})}
+    LaunchedEffect(chooser,playlists){
+        if(chooser)for(p in playlists){statuses=statuses+(p.id to repo.refresh(p,now*1000L))}
     }
-    var trusted by remember(u.active){mutableStateOf(u.active?.let{V1103PlaylistTrust.enabled(context,it)}==true)}
+    var trusted by remember(active){mutableStateOf(active?.let{V1103PlaylistTrust.enabled(context,it)}==true)}
     if(chooser)AlertDialog(onDismissRequest={chooser=false},containerColor=Color(0xFF101D2D),
         title={Text("Playlist wechseln",color=Color.White,fontSize=25.sp,fontWeight=FontWeight.Bold)},
         text={
             Column(verticalArrangement=Arrangement.spacedBy(10.dp)){
                 val chosen=remember{FocusRequester()}
                 LazyColumn(Modifier.heightIn(max=280.dp),verticalArrangement=Arrangement.spacedBy(8.dp)){
-                    itemsIndexed(u.playlists,key={_,p->p.id}){i,p->
+                    itemsIndexed(playlists,key={_,p->p.id}){i,p->
                         val status=statuses[p.id]?:de.epimediahub.app.data.V132PlaylistExpiry()
-                        val active=p.id==u.active?.id
-                        V1103HomeTile((if(active)"✓  " else "")+p.name,v1103ExpiryLabel(status,now*1000L),
-                            Modifier.fillMaxWidth().height(73.dp).then(if(active || (u.active==null && i==0))Modifier.focusRequester(chosen) else Modifier),
-                            glyph="▤",active=active,onClick={chooser=false;if(!active)vm.selectPlaylist(p.id)})
+                        val selected=p.id==active?.id
+                        V1103HomeTile((if(selected)"✓  " else "")+p.name,v1103ExpiryLabel(status,now*1000L),
+                            Modifier.fillMaxWidth().height(73.dp).then(if(selected || (active==null && i==0))Modifier.focusRequester(chosen) else Modifier),
+                            glyph="▤",active=selected,onClick={chooser=false;if(!selected)onSelect(p.id)})
                     }
                 }
                 LaunchedEffect(Unit){withFrameNanos{};runCatching{chosen.requestFocus()}}
-                if(u.active!=null)TextButton(onClick={
-                    u.active?.let{V1103PlaylistTrust.set(context,it,!trusted);trusted=!trusted}
+                if(active!=null)TextButton(onClick={
+                    active?.let{V1103PlaylistTrust.set(context,it,!trusted);trusted=!trusted}
                 }){Text("Playlist-EPG für On Demand: "+if(trusted)"Ein" else "Aus",color=Color(0xFF9CDFFF),fontSize=17.sp)}
             }
         },confirmButton={TextButton(onClick={chooser=false}){Text("Schließen",color=Color(0xFF9CDFFF))}})
@@ -87,7 +88,7 @@ internal fun V1100SimpleHome(
         Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically){
             Image(painterResource(R.drawable.brand_header),"EpiMediaHub",Modifier.weight(1f).widthIn(max=240.dp).height(46.dp),contentScale=ContentScale.Fit,alignment=Alignment.CenterStart)
             if(!compact){V1101HomeStatus(now,weather);Spacer(Modifier.width(20.dp))}
-            V1103HomeTile("Einstellungen","",Modifier.width(if(compact)145.dp else 235.dp).height(50.dp).then(target(5)),
+            V1103HomeTile("Einstellungen","",Modifier.width(if(compact)145.dp else 260.dp).height(50.dp).then(target(5)),
                 R.drawable.icon_settings,onClick={last=5;onSettings()})
         }
         if(compact)V1101HomeStatus(now,weather)
@@ -99,7 +100,7 @@ internal fun V1100SimpleHome(
             .onFocusChanged{pf=it.isFocused}.clickable{last=6;chooser=true}.padding(horizontal=16.dp),
             verticalAlignment=Alignment.CenterVertically){
             Column(Modifier.weight(1f)){
-                Text("AKTIVE PLAYLIST  ·  "+(u.active?.name?:"Keine Playlist"),color=Color.White,fontSize=if(compact)17.sp else 22.sp,fontWeight=FontWeight.Bold,maxLines=1,overflow=TextOverflow.Ellipsis)
+                Text("AKTIVE PLAYLIST  ·  "+(active?.name?:"Keine Playlist"),color=Color.White,fontSize=if(compact)17.sp else 22.sp,fontWeight=FontWeight.Bold,maxLines=1,overflow=TextOverflow.Ellipsis)
                 Text(v1103ExpiryLabel(expiry,now*1000L),color=v1103ExpiryColor(expiry,now*1000L),fontSize=if(compact)13.sp else 16.sp,maxLines=1,overflow=TextOverflow.Ellipsis)
             }
             Text(if(compact)"▾" else "Wechseln  ▾",color=Color(0xFF9CDFFF),fontSize=if(compact)23.sp else 20.sp,fontWeight=FontWeight.Bold)

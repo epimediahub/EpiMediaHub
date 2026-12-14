@@ -15,7 +15,9 @@ s=s[:a]+(here/"home.inc").read_text()+"\n"+s[b:]
 s=once(s,"onChannels: () -> Unit, entry: MediaEntry? = null, events: List<EpgItem> = emptyList()","onChannels: () -> Unit, entry: MediaEntry? = null, events: List<EpgItem> = emptyList(), onResync: (() -> Unit)? = null")
 s=once(s,'            V1100Tile("Weiter ▶", Modifier.weight(1f).height(54.dp), onClick = onNext)','            V1100Tile("Weiter ▶", Modifier.weight(1f).height(54.dp), onClick = onNext)\n            if(onResync!=null)V1100Tile("Neu verbinden",Modifier.weight(1f).height(54.dp),onClick=onResync)')
 p.write_text(s)
-p=java/"EpiMediaHubApp.kt";p.write_text(once(p.read_text(),"Screen.Home -> if (simple) V1100SimpleHome(","Screen.Home -> if (simple) V1100SimpleHome(vm,"))
+p=java/"EpiMediaHubApp.kt";s=p.read_text()
+s=once(s,"onSettings = { vm.navigate(Screen.Settings) }\n                ) else HomeScreen", "onSettings = { vm.navigate(Screen.Settings) }, playlists = u.playlists, active = u.active, onSelect = vm::selectPlaylist\n                ) else HomeScreen")
+p.write_text(s)
 p=java/"ui/PlayerScreen.kt";s=p.read_text()
 for channels in ("channelList","episodeList"):
     a="{ switchLiveBy(1) }, { vm.openLiveChannels(item, "+channels+") }, item, u.epg[item.id].orEmpty())"
@@ -49,7 +51,7 @@ s=once(s,'''                v1102PlaylistEpg(item,priority)
     }
 
     private fun v1102PlaylistEpg''','''                v1102PlaylistEpg(item,priority)
-                if(priority && profile.type==PlaylistType.XTREAM && V1103PlaylistTrust.enabled(getApplication<Application>(),profile)){
+                if(profile.type==PlaylistType.XTREAM && V1103PlaylistTrust.enabled(getApplication<Application>(),profile)){
                     val direct=try {
                         kotlinx.coroutines.withTimeoutOrNull(6000L){withContext(Dispatchers.IO){
                             currentCoroutineContext().ensureActive()
