@@ -19,9 +19,9 @@ p=java/"EpiMediaHubApp.kt";s=p.read_text()
 s=once(s,"onSettings = { vm.navigate(Screen.Settings) }\n                ) else HomeScreen", "onSettings = { vm.navigate(Screen.Settings) }, playlists = u.playlists, active = u.active, onSelect = vm::selectPlaylist\n                ) else HomeScreen")
 p.write_text(s)
 p=java/"ui/PlayerScreen.kt";s=p.read_text()
-for channels in ("channelList","episodeList"):
-    a="{ switchLiveBy(1) }, { vm.openLiveChannels(item, "+channels+") }, item, u.epg[item.id].orEmpty())"
-    s=once(s,a,a[:-1]+", { player.stop(); player.prepare(); player.play() })")
+# Only the primary Media3 player owns a local player instance.
+a="{ switchLiveBy(1) }, { vm.openLiveChannels(item, episodeList) }, item, u.epg[item.id].orEmpty())"
+s=once(s,a,a[:-1]+", { player.stop(); player.prepare(); player.play() })")
 p.write_text(s)
 p=java/"ui/V1100StreamPolicy.kt";s=p.read_text();p.write_text(once(s,"|HDR10|HDR|BACKUP)","|HDR10|HDR|BACKUP|VIP)"))
 p=java/"ui/V1102Match.kt";s=p.read_text()
