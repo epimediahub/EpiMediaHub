@@ -1,0 +1,15 @@
+<section id="epi-epg-status" class="reseller-panel" aria-label="EpiSmart EPG" style="margin:18px 0;padding:20px">
+  <header><div><span class="eyebrow">EPISMART EPG</span><h2>Programmqualität</h2><p>Live-Status der serverseitigen EPG-Prüfung.</p></div></header>
+  {% if epi_epg_status %}
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:12px;margin:12px 0">
+    {% for label,value in [('Sender',epi_epg_status.total),('Bestätigt',epi_epg_status.verified),('Konflikte',epi_epg_status.conflict),('Sonstige',epi_epg_status.other),('Feeds mit Daten',epi_epg_status.feeds)] %}
+    <div style="border:1px solid currentColor;border-radius:12px;padding:12px"><small>{{ label }}</small><div style="font-size:24px;font-weight:700">{{ value }}</div></div>
+    {% endfor %}
+  </div>
+  <p>Letzter Feed-Abruf: {{ epi_epg_status.last_refresh }} (Berlin) · {{ epi_epg_status.configured }} konfigurierte Feeds</p>
+  <details><summary>Länderübersicht</summary><table style="width:100%;margin-top:8px"><thead><tr><th>Land</th><th>Bestätigt</th><th>Konflikte</th></tr></thead><tbody>
+  {% for country, row in epi_epg_status.countries.items() %}<tr><td>{{ country|upper }}</td><td>{{ row.get('verified',0) }}</td><td>{{ row.get('conflict',0) }}</td></tr>{% endfor %}
+  </tbody></table></details>
+  <p>Bestätigt bedeutet Übereinstimmung der Anbieter, nicht unabhängig nachgewiesene Richtigkeit. Konflikte sperren On-Demand-Vorschläge.</p>
+  {% else %}<p>EPG-Status nicht verfügbar oder veraltet. Die übrigen Dashboard-Funktionen bleiben verfügbar.</p>{% endif %}
+</section>
