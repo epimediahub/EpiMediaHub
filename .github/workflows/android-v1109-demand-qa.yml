@@ -173,7 +173,7 @@ jobs:
         run: python3 .ci-v164-overlay/android/v1.1.8/patch_v1108.py
       - name: Apply durable per-playlist 24h catalogue cache
         run: python3 .ci-v164-overlay/android/v1.1.8/patch_v1108_cache.py
-      - name: Apply language-first matching and per-programme diagnosis
+      - name: Apply language-first matching, cache migration and normal-mode Smart overlays
         run: python3 .ci-v164-overlay/android/v1.1.9/patch_v1109.py
       - name: Install approved Interstellar V6 intro without transcoding
         run: |

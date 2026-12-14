@@ -36,7 +36,12 @@ s=s[:a]+'''        val wanted=(language(event.title)?:preferredLanguage).upperca
         if(choices.size>1 && !(ids.size==1 && choices.all{id(it)==ids[0]}) &&
             !(years.size==1 && choices.all{yearOf(it)==years[0]})){
             val levels=choices.map{quality(it.name)}
-            if(levels.any{it==0} || levels.distinct().size!=levels.size)tentative=true
+            if(levels.any{it==0} || levels.distinct().size!=levels.size){
+                // Without even an explicit language tag, identical names and quality
+                // do not provide enough evidence to suggest a specific copy.
+                if(sameLanguage.isEmpty())return Result(null,"ambiguous_variants")
+                tentative=true
+            }
         }
 '''+s[b:]
 s=once(s,'return Result(best,if(ids.isNotEmpty())"match_metadata" else if(years.isNotEmpty())"match_year" else "match_title")','return Result(best,if(tentative)"match_candidate" else if(ids.isNotEmpty())"match_metadata" else if(years.isNotEmpty())"match_year" else "match_title")')
@@ -165,3 +170,35 @@ s=s[:a]+'''    @Test fun efeCountryAndSeparatedYear()=runBlocking{
 '''+s[a:]
 p.write_text(s)
 print("EFE TV parenthesized country labels, separated release years and local re-key migration applied")
+
+# Normal mode uses one shared, skin-aware player card. The senior layouts
+# and all playback callbacks / remote key behavior remain on their old paths.
+p=java/"ui/PlayerScreen.kt";s=p.read_text()
+s=once(s,"V1102OfferHost(vm,item,player,covered,v187SportOffer){","V1102OfferHost(vm,item,player,covered,v187SportOffer,accent){")
+s=once(s,"if (v187SportOffer && !covered && route != null && vm.v1100Current(route)) V187SportModeOffer(",
+    "if (v187SportOffer && !covered && route != null && vm.v1100Current(route)) V187SportModeOffer(\n        accent = accent,")
+p.write_text(s)
+p=java/"ui/V1102Ui.kt";s=p.read_text()
+s=once(s,"sportOffer:Boolean,onZap:(Int)->Unit){","sportOffer:Boolean,accent:Color,onZap:(Int)->Unit){")
+s=once(s,"onDismiss:()->Unit,onZap:(Int)->Unit){","onDismiss:()->Unit,onZap:(Int)->Unit,accent:Color){\n    if(!V1100SimplePreferences.observe().enabled){\n        V1109PlayerOfferCard(\n            accent=accent, eyebrow=\"EPIMEDIAHUB · SMART ON DEMAND\", title=offer.programme.title,\n            detail=if(offer.source.contains(\"möglicher Titel-Treffer\"))\"Möglicher Treffer · Bitte den Videothektitel prüfen.\" else \"In \"+offer.source+\" verfügbar. Von Anfang an ansehen?\",\n            footnote=\"Videothek: \"+offer.media.name,\n            positive=\"Von Anfang an ansehen\", negative=\"Weiter Live-TV\",\n            tag=\"smart-ondemand\", acceptTag=\"smart-accept\", declineTag=\"smart-decline\",\n            onAccept=onAccept,onDismiss=onDismiss,onZap=onZap)\n        return\n    }")
+s=once(s,"{d->offer=null;onZap(d)})","{d->offer=null;onZap(d)},accent)")
+p.write_text(s)
+p=java/"ui/V187SportModeOffer.kt";s=p.read_text()
+s=once(s,"verified: Boolean = true, onZap: (Int) -> Unit\n) {",'''verified: Boolean = true, onZap: (Int) -> Unit, accent: Color
+) {
+    if(!V1100SimplePreferences.observe().enabled){
+        V1109PlayerOfferCard(
+            accent=accent, eyebrow="EPIMEDIAHUB · SMART SPORT",
+            title=if(verified)"50 fps verfügbar" else "Sportvariante gefunden",
+            detail=if(verified)"Dieser Sender läuft mit 25 fps. Eine flüssigere 50-fps-Variante ist verfügbar."
+                else "Eine passende Alternative ist vorhanden. Ihre Bildrate wird erst beim Wechsel geprüft.",
+            footnote=if(verified)"25 fps → 50 fps · Flüssigere Bewegungen"
+                else "Bei Fehlern, 25 fps oder Zeitüberschreitung kehrt die App zum ursprünglichen Sender zurück.",
+            positive=if(verified)"50 fps nutzen" else "Variante testen",negative="Sender behalten",
+            tag="sportmode-offer",acceptTag="sportmode-confirm",declineTag="sportmode-decline",
+            onAccept=onYes,onDismiss=onNo,onZap=onZap)
+        return
+    }''')
+p.write_text(s)
+shutil.copy2(here/"V1109PlayerOfferCard.kt",java/"ui")
+print("Normal mode: shared skin-aware sport and on-demand overlays; original senior layouts retained")
