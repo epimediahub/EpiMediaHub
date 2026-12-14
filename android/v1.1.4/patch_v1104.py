@@ -10,7 +10,7 @@ def once(s,a,b):
 for name in ("V1104MovieIndex.kt","V1104DemandDiagnostics.kt"):shutil.copy2(here/name,java/"ui")
 p=java/"ui/V1100StreamPolicy.kt";s=p.read_text()
 s=once(s,"|HDR10|HDR|BACKUP|VIP)","|HDR10|HDR|BACKUP|VIP|RAW)")
-s=once(s,"    fun groups(items: List<Variant>): List<Group> {",'''    private val delayed = Regex("""+"\"\"\"(?i)\\\\s*\\\\+\\\\s*1(?:\\\\s*(?:h|hr|hour|std|stunde))?\\\\s*$\"\"\""+''')
+s=once(s,"    fun groups(items: List<Variant>): List<Group> {",r'''    private val delayed = Regex("""(?i)\s*\+\s*1(?:\s*(?:h|hr|hour|std|stunde))?\s*$""")
     fun isTimeShifted(name:String):Boolean = delayed.containsMatchIn(displayName(name))
     fun groups(items: List<Variant>): List<Group> {''')
 p.write_text(s)
