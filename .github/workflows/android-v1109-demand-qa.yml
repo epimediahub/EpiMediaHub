@@ -286,7 +286,7 @@ jobs:
           cache = [s for s in suites if "V1108CatalogueCacheTest" in s.attrib["name"]]
           assert len(cache)==1 and int(cache[0].attrib["tests"])>=2 and not int(cache[0].attrib["skipped"])
           identity = [s for s in suites if "V1109DemandPolicyTest" in s.attrib["name"]]
-          assert len(identity)==1 and int(identity[0].attrib["tests"])>=3 and not int(identity[0].attrib["skipped"])
+          assert len(identity)==1 and int(identity[0].attrib["tests"])>=4 and not int(identity[0].attrib["skipped"])
           print("Android tests", sum(int(s.attrib["tests"]) for s in suites), "including 1.1.0 tests", sum(int(s.attrib["tests"]) for s in new))
           PY
       - name: Configure official signing from repository secret

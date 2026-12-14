@@ -98,3 +98,70 @@ s=once(s,"versionCode = 1108","versionCode = 1109")
 s=once(s,'versionName = "1.1.8"','versionName = "1.1.9"')
 p.write_text(s)
 print("Language-first matching and local programme diagnostics installed")
+
+# EFE TV and other provider labels: bracketed language markers, followed by
+# optional quality and a separated release year. Keep sequel numbers intact.
+p=java/"ui/V1104MovieIndex.kt";s=p.read_text()
+a=s.index("        private val country=Regex(");b=s.index("\n",a)
+s=s[:a]+r'''        private val country=Regex("""(?i)^\s*(?:\(\s*(DEU|DE|GER|ITA|IT|ENG|EN|UK|US|TR|PL|ES|PT|AL|XK|GR)\s*[-:|]?\s*\)|\[\s*(DEU|DE|GER|ITA|IT|ENG|EN|UK|US|TR|PL|ES|PT|AL|XK|GR)\s*[-:|]?\s*\]|\|?(DEU|DE|GER|ITA|IT|ENG|EN|UK|US|TR|PL|ES|PT|AL|XK|GR)\s*[:|\-–—])\s*""")'''+s[b:]
+a=s.index("        private val yearEnd=Regex(");b=s.index("\n",a)
+s=s[:a]+r'''        private val yearEnd=Regex("""(?:\s*\((19\d{2}|20\d{2})\)|\s*\[(19\d{2}|20\d{2})\]|(?<=\S)\s+(?:[-–—:|]\s*)?(19\d{2}|20\d{2}))\s*$""")'''+s[b:]
+s=once(s,'        private fun language(raw:String):String?{','        internal fun language(raw:String):String?{')
+s=once(s,'"GER"->"DE";"ITA"->"IT"','"GER","DEU"->"DE";"ITA"->"IT"')
+p.write_text(s)
+# Apply the very same language parser to the current station and category.
+p=java/"ui/V1106DemandPolicy.kt";s=p.read_text()
+s=once(s,'        explicit(station)?:explicit(category)?:device.uppercase(Locale.ROOT)',
+    '        V1104MovieIndex.language(station)?:V1104MovieIndex.language(category)?:device.uppercase(Locale.ROOT)')
+p.write_text(s)
+# Re-key existing on-disk rows locally, preserving their last successful update.
+# No provider request, deletion, or 24h wait is necessary after the app update.
+p=java/"ui/V1108CatalogueCache.kt";s=p.read_text()
+s=once(s,'''            execSQL("CREATE TABLE IF NOT EXISTS meta (p TEXT NOT NULL,k TEXT NOT NULL,profile TEXT NOT NULL,updated INTEGER NOT NULL,PRIMARY KEY(p,k))")
+        }''','''            execSQL("CREATE TABLE IF NOT EXISTS meta (p TEXT NOT NULL,k TEXT NOT NULL,profile TEXT NOT NULL,updated INTEGER NOT NULL,PRIMARY KEY(p,k))")
+            if(version<2){
+                beginTransactionNonExclusive()
+                try{
+                    var last=0L
+                    while(true){
+                        val batch=rawQuery("SELECT rowid,n FROM catalog WHERE rowid>? ORDER BY rowid LIMIT 512",arrayOf(last.toString())).use{c->
+                            buildList<Pair<Long,String>>{while(c.moveToNext())add(c.getLong(0) to c.getString(1))}
+                        }
+                        if(batch.isEmpty())break
+                        compileStatement("UPDATE catalog SET t=? WHERE rowid=? AND t<>?").use{stmt->
+                            for((id,name) in batch){
+                                val key=V1104MovieIndex.key(name)
+                                stmt.bindString(1,key);stmt.bindLong(2,id);stmt.bindString(3,key)
+                                stmt.executeUpdateDelete()
+                            }
+                        }
+                        last=batch.last().first
+                    }
+                    version=2
+                    setTransactionSuccessful()
+                }finally{endTransaction()}
+            }
+        }''')
+p.write_text(s)
+# Additional regression coverage for the exact provider spelling.
+p=root/"app/src/test/java/de/epimediahub/app/ui/V1109DemandPolicyTest.kt"
+s=p.read_text()
+a=s.rindex("}")
+s=s[:a]+'''    @Test fun efeCountryAndSeparatedYear()=runBlocking{
+        val title="(DE-) Scary Movie 3 - 2003"
+        assertEquals("scary movie 3",V1104MovieIndex.key(title))
+        assertEquals("DE",V1104MovieIndex.language(title))
+        assertEquals("DE",V1106DemandPolicy.language("(DE-) Sky Cinema","", "it"))
+        val index=V1104MovieIndex.build(listOf(
+            movie("a",title),movie("b","(IT-) Scary Movie 3 - 2003 UHD"),
+            movie("c","[DE-] Scary Movie 4 - 2006"),movie("d","DE - Scary Movie 2 - 2001")))
+        assertEquals("a",index.match(event("Scary Movie 3"),"DE").media?.id)
+        assertEquals("a",index.match(event("Scary Movie 3 (2003)"),"DE").media?.id)
+        assertEquals("b",index.match(event("Scary Movie 3"),"IT").media?.id)
+        assertNull(index.match(event("Scary Movie 3 (2006)"),"DE").media)
+        assertEquals("c",index.match(event("Scary Movie 4"),"DE").media?.id)
+        assertEquals("d",index.match(event("Scary Movie 2"),"DE").media?.id)
+    }
+'''+s[a:]
+p.write_text(s)
+print("EFE TV parenthesized country labels, separated release years and local re-key migration applied")
