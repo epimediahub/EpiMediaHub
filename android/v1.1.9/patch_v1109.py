@@ -184,7 +184,7 @@ s=once(s,"onDismiss:()->Unit,onZap:(Int)->Unit){","onDismiss:()->Unit,onZap:(Int
 s=once(s,"{d->offer=null;onZap(d)})","{d->offer=null;onZap(d)},accent)")
 p.write_text(s)
 p=java/"ui/V187SportModeOffer.kt";s=p.read_text()
-s=once(s,"verified: Boolean = true, onZap: (Int) -> Unit\n) {",'''verified: Boolean = true, onZap: (Int) -> Unit, accent: Color
+s=once(s,"verified: Boolean = true, onZap: (Int) -> Unit\n) {",'''verified: Boolean = true, onZap: (Int) -> Unit, accent: Color = Color(0xFF397792)
 ) {
     if(!V1100SimplePreferences.observe().enabled){
         V1109PlayerOfferCard(
@@ -202,3 +202,31 @@ s=once(s,"verified: Boolean = true, onZap: (Int) -> Unit\n) {",'''verified: Bool
 p.write_text(s)
 shutil.copy2(here/"V1109PlayerOfferCard.kt",java/"ui")
 print("Normal mode: shared skin-aware sport and on-demand overlays; original senior layouts retained")
+
+# Keep the existing remote-navigation regression test and exercise both
+# presentations explicitly with the new skin accent.
+p=root/"app/src/test/java/de/epimediahub/app/ui/V1100IntegrationTest.kt"
+s=p.read_text()
+s=once(s,'    @Test fun sportDialogForwardsChannelKeysWithoutChoosingAnAnswer() {','''    @Test fun sportDialogForwardsChannelKeysWithoutChoosingAnAnswer() =
+        verifySportDialogChannelKeys(false)
+
+    @Test fun seniorSportDialogForwardsChannelKeysWithoutChoosingAnAnswer() =
+        verifySportDialogChannelKeys(true)
+
+    private fun verifySportDialogChannelKeys(senior: Boolean) {
+        val ctx = ApplicationProvider.getApplicationContext<Context>()
+        val store = V1100SimplePreferences
+        val prefs = ctx.getSharedPreferences("epimedia_simple_mode", Context.MODE_PRIVATE)
+        prefs.edit().clear().commit()
+        store.setEnabled(ctx, senior)
+        try {''')
+s=once(s,'                V187SportModeOffer({ answers++ }, { answers++ }, onZap = { direction = it })',
+    '                V187SportModeOffer({ answers++ }, { answers++ }, onZap = { direction = it }, accent = androidx.compose.ui.graphics.Color(0xFF397792))')
+s=once(s,'        compose.runOnIdle { assertEquals(1, direction); assertEquals(0, answers) }\n    }',
+    '''        compose.runOnIdle { assertEquals(1, direction); assertEquals(0, answers) }
+        } finally {
+            prefs.edit().clear().commit()
+        }
+    }''')
+p.write_text(s)
+print("Sport popup signature compatible; remote navigation tested separately in normal and senior modes")
