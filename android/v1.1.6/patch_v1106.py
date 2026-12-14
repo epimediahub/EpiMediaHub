@@ -77,6 +77,75 @@ p.write_text(s)
 p=java/"ui/V1104DemandDiagnostics.kt";s=p.read_text()
 s=once(s,'        "error"->"Abruffehler";','        "no_offer"->"Kein bestätigter Inhalt";"error"->"Abruffehler";')
 p.write_text(s)
+# Restore an exact-title fallback even if the EPG carries a release year
+# but the VOD entry does not. Known conflicting years/IDs still block a match.
+p=java/"ui/V1104MovieIndex.kt";s=p.read_text()
+s=once(s,r'private val country=Regex("""(?i)^\s*(?:\[(DE|GER|IT|ITA|EN|ENG|UK|US|TR|PL|ES|PT|AL|XK|GR)\]|(DE|GER|IT|ITA|EN|ENG|UK|US|TR|PL|ES|PT|AL|XK|GR)\s*[:|])\s*""")',
+    r'private val country=Regex("""(?i)^\s*(?:\[(DE|GER|IT|ITA|EN|ENG|UK|US|TR|PL|ES|PT|AL|XK|GR)\]|\|?(DE|GER|IT|ITA|EN|ENG|UK|US|TR|PL|ES|PT|AL|XK|GR)\s*[:|\-])\s*""")')
+s=once(s,r'private val yearEnd=Regex("""\s*(?:\((19\d{2}|20\d{2})\)|\[(19\d{2}|20\d{2})\])\s*$""")',
+    r'private val yearEnd=Regex("""(?:\s*\((19\d{2}|20\d{2})\)|\s*\[(19\d{2}|20\d{2})\]|(?<=\S)\s+(19\d{2}|20\d{2}))\s*$""")')
+s=once(s,r'private val yearText=Regex("""(?i)\b(?:jahr|release|erschienen|anno|year)\s*[: ]\s*(19\d{2}|20\d{2})\b""")',
+    r'private val yearText=Regex("""(?i)\b(?:jahr|release|erschienen|anno|year|produktionsjahr)\s*[: ]\s*(19\d{2}|20\d{2})\b""")')
+s=once(s,'''        val eligible=matches.filter{targetYear==null || yearOf(it)==targetYear}
+        if(eligible.isEmpty())return Result(null,"year_mismatch")''','''        val knownYear=matches.filter{targetYear!=null && yearOf(it)==targetYear}
+        val unknownYear=matches.filter{yearOf(it)==null}
+        val eligible=when{
+            targetYear==null->matches
+            knownYear.isNotEmpty()->knownYear
+            unknownYear.isNotEmpty()->unknownYear
+            else->emptyList()
+        }
+        if(eligible.isEmpty())return Result(null,"year_mismatch")''')
+# Explicit quality variants can be offered with a user confirmation, but don't
+# merge arbitrary duplicate titles with no evidence that they are variants.
+s=once(s,'''        if(eligible.size>1 && !(ids.size==1 && eligible.all{id(it)==ids[0]}) &&
+            !(years.size==1 && eligible.all{yearOf(it)==years[0]}))return Result(null,"ambiguous_variants")''',
+    '''        if(eligible.size>1 && !(ids.size==1 && eligible.all{id(it)==ids[0]}) &&
+            !(years.size==1 && eligible.all{yearOf(it)==years[0]})){
+            // Require distinct, explicit quality markers for metadata-free copies;
+            // otherwise the same title might identify unrelated productions.
+            val levels=eligible.map{quality(it.name)}
+            if(levels.any{it==0} || levels.distinct().size!=levels.size)
+                return Result(null,"ambiguous_variants")
+        }''')
+p.write_text(s)
+# Guide refresh changes metadata/expiry without necessarily changing the programme.
+# Revalidate the actual programme instead of comparing entire response objects.
+p=java/"MainViewModel.kt";s=p.read_text()
+s=once(s,'''        return guide.events.singleOrNull{it.start<=now && now<it.end}==offer.programme''',
+    '''        return V1106DemandPolicy.sameProgramme(guide.events.singleOrNull{it.start<=now && now<it.end},offer.programme)''')
+s=once(s,'''        if(current!=guide)return null
+        val now=System.currentTimeMillis()/1000
+        val event=guide.events.singleOrNull{it.start<=now && now<it.end}?:return null''',
+    '''        val now=System.currentTimeMillis()/1000
+        val event=guide.events.singleOrNull{it.start<=now && now<it.end}?:return null
+        if(!V1106DemandPolicy.sameProgramme(current.events.singleOrNull{it.start<=now && now<it.end},event))return null''')
+s=once(s,'''            if(result==null)V1104DemandDiagnostics.record(key,"no_offer")
+            return result?.takeIf{v1102CanOffer(live,it)}''',
+    '''            return result?.takeIf{v1102CanOffer(live,it)}.also{
+                if(result!=null && it==null)V1104DemandDiagnostics.record(key,"offer_rejected")
+            }''')
+# A fresh complete current provider guide already visible in the UI is usable
+# as a fallback only for an explicitly trusted playlist, and never on conflict.
+s=once(s,'''        val direct=v1103DirectGuides[key]
+        return safe(direct).also{if(it==null)V1104DemandDiagnostics.record(key,if(direct!=null && direct.expires>now)"boundary" else "guide_missing")}''',
+    '''        val direct=v1103DirectGuides[key]
+        if(direct!=null && direct.expires>now)
+            return safe(direct).also{if(it==null)V1104DemandDiagnostics.record(key,"boundary")}
+        val visible=_ui.value.epg[item.id].orEmpty()
+        val event=visible.singleOrNull{it.start<=now && now<it.end}
+        val fallback=event?.let{V1102Guide("playlist-trusted",visible,minOf(it.end,now+60))}
+        return safe(fallback).also{if(it==null)V1104DemandDiagnostics.record(key,if(event!=null)"boundary" else "guide_missing")}''')
+p.write_text(s)
+p=java/"ui/V1104DemandDiagnostics.kt";s=p.read_text()
+s=once(s,'        "no_offer"->"Kein bestätigter Inhalt";','        "offer_rejected"->"Treffer nicht mehr aktuell";')
+p.write_text(s)
+# Existing tests distinguish the deliberately expanded matching rule from
+# arbitrary title duplicates and retain strict remake checks.
+p=root/"app/src/test/java/de/epimediahub/app/ui/V1104PolicyTest.kt";s=p.read_text()
+s=once(s,'assertEquals("ambiguous_variants",index.match(event("Alien"),"de").reason)',
+    'assertEquals("b",index.match(event("Alien"),"de").media?.id)')
+p.write_text(s)
 shutil.copy2(here/"V1106DemandPolicy.kt",java/"ui")
 shutil.copy2(here/"V1106DemandPolicyTest.kt",root/"app/src/test/java/de/epimediahub/app/ui")
 p=root/"app/build.gradle.kts";s=p.read_text()
