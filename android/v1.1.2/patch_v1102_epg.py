@@ -52,7 +52,7 @@ addition='''    private val v1102VerifiedGuides = java.util.concurrent.Concurren
             if(v1102RequestedKey!=key || _ui.value.active?.let{catalogueKey(it,MediaKind.LIVE)}!=catalogueKey(profile,MediaKind.LIVE))return@launch
             val time=System.currentTimeMillis()/1000
             if(result!=null && (result.verified(time) || result.status=="conflict")){
-                if(key !in v1102VerifiedGuides)v1102FallbackGuides[key]=_ui.value.epg[item.id].orEmpty()
+                if(!v1102VerifiedGuides.containsKey(key))v1102FallbackGuides[key]=_ui.value.epg[item.id].orEmpty()
                 v1102VerifiedGuides[key]=result
                 while(v1102VerifiedGuides.size>64){
                     val oldest=v1102VerifiedGuides.keys.first()
