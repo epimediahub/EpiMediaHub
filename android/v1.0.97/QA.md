@@ -1,0 +1,5 @@
+# EpiMediaHub 1.0.97
+
+Full-width catalogue shelves with a compact top preview; no side preview. TV poster height is bounded by the available catalogue height, reserving 104 dp for controls, headings, row spacing and focus. On smaller screens the top panel is artwork-only because YouTube requires a 200 x 200 viewport. On larger screens automatic previews use the official embed with sound enabled by default, no additional clipping/graphics layer, and a stalled playback timeout. Fullscreen remains available via the remote and an external YouTube fallback. Existing PIN gating and lifecycle cleanup retained. No EpiScene/live/VPN/intro source changes.
+
+Device QA remains required: Fire TV Stick 4K/4K Max, GalaBox, 720p and 1080p layouts, complete selected poster and title, right/left row navigation, automatic trailer picture/audio, fullscreen/back, stop on leaving, PIN-locked titles. WebView hardware/compositing changes are a candidate fix; advancing playback time does not establish that video frames are visible. No licensed native trailer stream provider has been integrated.
