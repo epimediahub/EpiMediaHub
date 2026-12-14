@@ -1,5 +1,7 @@
 import unittest
-from smart_epg import resolve,parse,stamp,MAX_AGE
+from smart_epg import resolve,parse,stamp,MAX_AGE,xmltv_bytes
+from unittest.mock import patch
+import gzip, io, smart_epg
 class Tests(unittest.TestCase):
     def setUp(self):
         self.now=2000000000
@@ -28,4 +30,18 @@ class Tests(unittest.TestCase):
         now=stamp("20261214120000 +0000")
         xml=b'<tv><programme channel="a" start="20261214110000 +0000" stop="20261214130000 +0000"><title>WWE NXT</title></programme><programme channel="b" start="20261214110000 +0000" stop="20261214130000 +0000"><title>Alien: Romulus</title></programme></tv>'
         self.assertEqual(["WWE NXT"],[e["title"] for e in parse(xml,{"a"},now)["a"]])
+    def test_allowed_xmltv_dtd(self):
+        for d in (b'<!DOCTYPE tv>',b'<!DOCTYPE tv SYSTEM "xmltv.dtd">',b"<!DOCTYPE tv SYSTEM 'https://example.invalid/xmltv.dtd'>"):
+            self.assertEqual({"a":[]},parse(d+b'<tv/>',{"a"},self.now))
+    def test_forbidden_declarations(self):
+        for raw in (b'<!DOCTYPE html><html/>',b'<!DOCTYPE tv [<!ENTITY x "x">]><tv/>',b'<!DOCTYPE tv SYSTEM "x" [ ]><tv/>',b'<!DOCTYPE tv><!DOCTYPE tv><tv/>',b'<html/>',b'\x00<tv/>'):
+            with self.subTest(raw=raw):
+                with self.assertRaises((ValueError,smart_epg.ET.ParseError)):
+                    parse(raw,{"a"},self.now)
+    def test_decompressed_limit(self):
+        class Response(io.BytesIO):
+            def geturl(self):return "https://example.invalid/feed"
+        with patch.object(smart_epg,"LIMIT",1024),patch.object(smart_epg.urllib.request,"urlopen",return_value=Response(gzip.compress(b"x"*2048))):
+            with self.assertRaisesRegex(ValueError,"Decompressed"):
+                smart_epg.fetch("https://example.invalid/feed")
 if __name__=="__main__":unittest.main()

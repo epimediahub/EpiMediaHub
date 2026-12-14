@@ -4,7 +4,7 @@ After=network-online.target
 [Service]
 User=epimedia-epg
 Group=epimedia-epg
-ExecStart=/usr/bin/python3 /opt/epimediahub/smart-epg/smart_epg.py serve
+ExecStart=/usr/bin/python3 /opt/epimediahub/smart-epg/smart_epg.py serve --port 8793
 StateDirectory=epimediahub-smart-epg
 NoNewPrivileges=true
 PrivateTmp=true

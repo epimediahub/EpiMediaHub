@@ -4,17 +4,29 @@ import argparse, datetime, gzip, io, json, os, re, tempfile, time
 import urllib.parse, urllib.request, xml.etree.ElementTree as ET
 from pathlib import Path
 from http.server import BaseHTTPRequestHandler, HTTPServer
-LIMIT=48*1024*1024
+LIMIT=128*1024*1024
 MAX_AGE=9*3600
 def key(s): return " ".join(str(s).casefold().split())
 def stamp(s):
     if not re.fullmatch(r"\d{14} [+-]\d{4}",s or ""): raise ValueError("Missing timezone")
     return int(datetime.datetime.strptime(s,"%Y%m%d%H%M%S %z").timestamp())
+# Accept only a simple XMLTV document type. Remove it before parsing;
+# no external DTD is fetched and internal subsets/entities remain forbidden.
+XMLTV_DTD=re.compile(rb"""<!DOCTYPE\s+tv(?:\s+SYSTEM\s+(?:"[^"<>\[\]]{1,512}"|'[^'<>\[\]]{1,512}')|\s+PUBLIC\s+(?:"[^"<>\[\]]{1,512}"|'[^'<>\[\]]{1,512}')\s+(?:"[^"<>\[\]]{1,512}"|'[^'<>\[\]]{1,512}'))?\s*>""")
+UNSAFE_XML=re.compile(rb"<!\s*(?:DOCTYPE|ENTITY)\b",re.IGNORECASE)
+def xmltv_bytes(raw):
+    if len(raw)>LIMIT or b"\x00" in raw:raise ValueError("Unsafe XML or size limit")
+    declaration=XMLTV_DTD.search(raw,0,min(len(raw),4096))
+    if declaration:
+        raw=raw[:declaration.start()]+raw[declaration.end():]
+    if UNSAFE_XML.search(raw):raise ValueError("Unsafe XML declaration")
+    return raw
 def parse(raw,channels,now):
-    if len(raw)>LIMIT or b"<!DOCTYPE" in raw.upper() or b"<!ENTITY" in raw.upper(): raise ValueError("Unsafe XML")
+    raw=xmltv_bytes(raw)
     rows={c:[] for c in channels}
     parser=ET.iterparse(io.BytesIO(raw),events=("start","end"))
     _,root=next(parser)
+    if root.tag!='tv':raise ValueError('Not XMLTV')
     for action,e in parser:
         if action!="end" or e.tag not in ("channel","programme"):continue
         if e.tag=="programme" and e.get("channel") in rows:
@@ -35,6 +47,7 @@ def fetch(url):
     if len(raw)>LIMIT:raise ValueError("Feed too large")
     if raw.startswith(b"\x1f\x8b"):
         with gzip.GzipFile(fileobj=io.BytesIO(raw)) as z:raw=z.read(LIMIT+1)
+    if len(raw)>LIMIT:raise ValueError('Decompressed feed too large')
     return raw
 def current(rows,now):
     hits=[e for e in rows if e["start"]<=now<e["end"]]
@@ -102,9 +115,9 @@ def serve(path,port):
 if __name__=="__main__":
     p=argparse.ArgumentParser()
     p.add_argument("command",choices=["refresh","serve"])
-    p.add_argument("--config",type=Path,default=Path("/etc/epimediahub/smart-epg.json"))
+    p.add_argument("--config",type=Path,default=Path("/etc/epimediahub-smart-epg/config.json"))
     p.add_argument("--snapshot",type=Path,default=Path("/var/lib/epimediahub-smart-epg/snapshot.json"))
-    p.add_argument("--port",type=int,default=8792)
+    p.add_argument("--port",type=int,default=8793)
     a=p.parse_args()
     if a.command=="refresh":atomic(a.snapshot,refresh(json.loads(a.config.read_text())))
     else:serve(a.snapshot,a.port)
