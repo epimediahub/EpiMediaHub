@@ -9,6 +9,13 @@ class V1105SmartStreamTest {
     private fun ch(id: String, name: String, profile: String = "home") =
         MediaEntry(id, name, MediaKind.LIVE, sourceProfileId = profile)
 
+    @Test fun onDemandDefaultsAreIndependentOfSkin() {
+        assertTrue(V1102Options.defaultEnabled("ondemand", false))
+        assertTrue(V1102Options.defaultEnabled("ondemand", true))
+        assertFalse(V1102Options.defaultEnabled("sport", false))
+        assertTrue(V1102Options.defaultEnabled("sport", true))
+    }
+
     @Test fun groupedBrowserKeepsAllOriginalVariantsForFailover() {
         val raw = listOf(ch("a", "RTL 4K"), ch("b", "RTL HD RAW"),
             ch("c", "RTL SD"), ch("d", "RTL +1 HD"), ch("e", "ZDF FHD"))

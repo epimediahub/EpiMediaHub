@@ -83,6 +83,27 @@ class V1100IntegrationTest {
         assertFalse(store.smartEnabled(ctx))
     }
 
+    @Test fun onDemandExplicitChoiceSurvivesSkinChanges() {
+        val ctx = ApplicationProvider.getApplicationContext<Context>()
+        val store = V1100SimplePreferences
+        ctx.getSharedPreferences("epimedia_simple_mode", Context.MODE_PRIVATE).edit().clear().commit()
+        val prefs = ctx.getSharedPreferences("epimedia_smart_v1102", Context.MODE_PRIVATE)
+        prefs.edit().clear().commit()
+        try {
+            assertFalse(store.enabled(ctx))
+            assertTrue(V1102Options.enabled(ctx, "ondemand"))
+            V1102Options.set(ctx, "ondemand", false)
+            store.setEnabled(ctx, true)
+            assertFalse(V1102Options.enabled(ctx, "ondemand"))
+            V1102Options.set(ctx, "ondemand", true)
+            store.setEnabled(ctx, false)
+            assertTrue(V1102Options.enabled(ctx, "ondemand"))
+        } finally {
+            prefs.edit().clear().commit()
+            store.setEnabled(ctx, false)
+        }
+    }
+
     @Test fun pairedModeReportsActualPreferenceAndRejectsLateOrUnpairedUpdates() {
         val ctx = ApplicationProvider.getApplicationContext<Context>()
         val store = V1100SimplePreferences

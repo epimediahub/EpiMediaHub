@@ -58,6 +58,59 @@ s=once(s,"""    val channels = remember(u.catalogRows, selectedCategory?.id) {
         }.value
     } else rawChannels""")
 p.write_text(s)
+# Smart On Demand is default-on independently of senior skin; explicit user
+# choices remain authoritative. Do not change the existing Smart Sport default.
+p=java/"ui/V1102Options.kt";s=p.read_text()
+s=once(s,'prefs(c).getBoolean(key,V1100SimplePreferences.enabled(c))',
+    'prefs(c).getBoolean(key,defaultEnabled(key,V1100SimplePreferences.enabled(c)))')
+s=once(s,'    fun enabled(c:Context,key:String)=',
+    '    internal fun defaultEnabled(key:String,senior:Boolean)=key=="ondemand" || senior\n    fun enabled(c:Context,key:String)=')
+s=once(s,'        return override?:senior','        return override?:defaultEnabled(key,senior)')
+p.write_text(s)
+# The normal player can have a Smart Sport offer open. Do not cancel the
+# On Demand lookup or mark the programme seen until its own dialog is eligible.
+p=java/"ui/V1102Ui.kt";s=p.read_text()
+s=once(s,'    val enabled=V1102Options.observe("ondemand")',
+    '    val enabled=V1102Options.observe("ondemand")\n    val sportVisible by rememberUpdatedState(sportOffer)')
+s=once(s,'LaunchedEffect(player,item.resumeKey,covered,sportOffer,enabled)',
+    'LaunchedEffect(player,item.resumeKey,covered,enabled)')
+s=once(s,'        if(!enabled || covered || sportOffer || item.kind!=MediaKind.LIVE)return@LaunchedEffect',
+    '''        if(covered || item.kind!=MediaKind.LIVE)return@LaunchedEffect
+        if(!enabled){
+            V1104DemandDiagnostics.record(item.resumeKey,"disabled")
+            return@LaunchedEffect
+        }''')
+s=once(s,'''            if(candidate!=null && player.isPlaying && vm.v1102CanOffer(item,candidate) && vm.v1102RememberOffer(candidate.key)){
+                V1104DemandDiagnostics.record(candidate.key,"offer_shown")''',
+    '''            if(candidate!=null && sportVisible){
+                V1104DemandDiagnostics.record(candidate.key,"sport_pending")
+                while(sportVisible && player.isPlaying && vm.v1102CanOffer(item,candidate)){
+                    delay(500L)
+                }
+            }
+            if(candidate!=null && !sportVisible && player.isPlaying &&
+                lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED) &&
+                vm.v1102CanOffer(item,candidate) && vm.v1102RememberOffer(candidate.key)){
+                V1104DemandDiagnostics.record(candidate.key,"offer_shown")''')
+p.write_text(s)
+p=java/"ui/V1104DemandDiagnostics.kt";s=p.read_text()
+s=once(s,'        "error"->"Abruffehler";','        "disabled"->"Smart On Demand aus";"sport_pending"->"Sportdialog aktiv";\n        "error"->"Abruffehler";')
+p.write_text(s)
+p=java/"MainViewModel.kt";s=p.read_text()
+s=once(s,'''        val playing = _ui.value.screen as? Screen.Player ?: return null
+        val route = v1100Route ?: return null
+        if(playing.item.resumeKey!=item.resumeKey || playing.item.sourceProfileId!=item.sourceProfileId || !v1100Current(route))return null''',
+    '''        val playing = _ui.value.screen as? Screen.Player ?: return null
+        val route = v1100Route
+        if(route==null || playing.item.resumeKey!=item.resumeKey ||
+            playing.item.sourceProfileId!=item.sourceProfileId || !v1100Current(route)){
+            V1104DemandDiagnostics.record(item.resumeKey,"route_pending")
+            return null
+        }''')
+p.write_text(s)
+p=java/"ui/V1104DemandDiagnostics.kt";s=p.read_text()
+s=once(s,'        "disabled"->"Smart On Demand aus";','        "route_pending"->"Wiedergabe noch nicht bestätigt";"disabled"->"Smart On Demand aus";')
+p.write_text(s)
 shutil.copy2(here/"V1105SmartStreamTest.kt",root/"app/src/test/java/de/epimediahub/app/ui")
 p=root/"app/build.gradle.kts";s=p.read_text()
 s=once(s,"versionCode = 1104","versionCode = 1105")
