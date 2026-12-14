@@ -1,4 +1,4 @@
-name: EpiMediaHub 1.1.8 · Smart On Demand latency QA
+name: EpiMediaHub 1.1.8 · Smart On Demand 24h SQLite cache QA
 on:
   push:
     branches: [fix-v1108-demand-latency]
@@ -171,6 +171,8 @@ jobs:
         run: python3 .ci-v164-overlay/android/v1.1.7/patch_v1107.py
       - name: Apply 1.1.8 independent demand index
         run: python3 .ci-v164-overlay/android/v1.1.8/patch_v1108.py
+      - name: Apply durable per-playlist 24h catalogue cache
+        run: python3 .ci-v164-overlay/android/v1.1.8/patch_v1108_cache.py
       - name: Install approved Interstellar V6 intro without transcoding
         run: |
           cp '.ci-v164-overlay/android/v1.1.7/EpiMediaHub_Interstellar_Intro_V6.mp4' "$PROJECT_ROOT/app/src/main/res/raw/epimedia_intro_v5.mp4"
@@ -279,6 +281,8 @@ jobs:
           assert len(epg)==1 and int(epg[0].attrib["tests"])>=3 and not int(epg[0].attrib["skipped"])
           latency = [s for s in suites if "V1108DemandPolicyTest" in s.attrib["name"]]
           assert len(latency)==1 and int(latency[0].attrib["tests"])>=3 and not int(latency[0].attrib["skipped"])
+          cache = [s for s in suites if "V1108CatalogueCacheTest" in s.attrib["name"]]
+          assert len(cache)==1 and int(cache[0].attrib["tests"])>=2 and not int(cache[0].attrib["skipped"])
           print("Android tests", sum(int(s.attrib["tests"]) for s in suites), "including 1.1.0 tests", sum(int(s.attrib["tests"]) for s in new))
           PY
       - name: Configure official signing from repository secret
