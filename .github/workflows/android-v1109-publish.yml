@@ -1,0 +1,30 @@
+name: EpiMediaHub 1.1.9 · Publish verified APKs
+on:
+  push:
+    branches: [fix-v1109-demand-identity]
+    paths:
+      - '.github/workflows/android-v1109-publish.yml'
+      - '.github/scripts/publish-v1109.py'
+permissions:
+  contents: write
+  actions: read
+jobs:
+  publish:
+    if: github.repository == 'epimediahub/EpiMediaHub' && github.ref == 'refs/heads/fix-v1109-demand-identity'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    concurrency:
+      group: epimediahub-android-stable-publish
+      cancel-in-progress: false
+    env:
+      GH_REPO: epimediahub/EpiMediaHub
+      GH_TOKEN: ${{ github.token }}
+      BUILD_SHA: 'ff23220f53fe51f06e0e98130e5bcef34df1fab4'
+      BUILD_RUN: '49362795946'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - run: python3 -u .github/scripts/publish-v1109.py publish
+      - run: python3 -u .github/scripts/publish-v1109.py probe
