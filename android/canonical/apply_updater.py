@@ -127,9 +127,18 @@ s=s[:a]+'''    private fun eligible(info: AppUpdateInfo) =
                     }
                     ctx.ensureActive()
                     require(declared < 0 || total == declared) { "Update-Download ist unvollständig." }
-                    verifyApk(context,info,partial)
+                    require(sha256(partial).equals(info.sha256, ignoreCase = true)) { "Sicherheitsprüfung fehlgeschlagen: SHA-256 stimmt nicht." }
                     ctx.ensureActive()
                     require(partial.renameTo(target)) { "Update-Datei konnte nicht gespeichert werden." }
+                    // Older Android archive parsers may reject a non-.apk suffix.
+                    // A final filename is not a trust marker: every cache hit revalidates.
+                    try {
+                        verifyApk(context,info,target)
+                        ctx.ensureActive()
+                    } catch (e: Exception) {
+                        target.delete()
+                        throw e
+                    }
                     android.util.Log.i("EpiUpdater","verified download build="+info.versionCode+" bytes="+total)
                     target
                 } finally { conn.disconnect() }
@@ -192,6 +201,13 @@ s=once(s,'''        return runCatching {
             Result.success()
         } catch(c: kotlinx.coroutines.CancellationException) { throw c }
           catch(_: Exception) { Result.retry() }''')
+p.write_text(s)
+# Clean obsolete private verified APKs at the same startup maintenance point.
+p=root/"data/V133UpdateStorage.kt"
+s=p.read_text()
+s=once(s,"        cleanupDirectory(context.getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS), BuildConfig.VERSION_NAME)",'''        val old = cleanupDirectory(context.getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS), BuildConfig.VERSION_NAME)
+        val privateFiles = cleanupDirectory(File(context.filesDir, "verified_updates"), BuildConfig.VERSION_NAME)
+        V133CleanupResult(old.files+privateFiles.files, old.bytes+privateFiles.bytes, old.failures+privateFiles.failures)''')
 p.write_text(s)
 # Restrict FileProvider to the new private directory, keep existing external mapping for legacy compatibility.
 p=project/"app/src/main/res/xml/epimediahub_file_paths.xml"
