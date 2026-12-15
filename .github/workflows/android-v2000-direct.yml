@@ -66,6 +66,8 @@ jobs:
         run: python3 android/canonical/apply_library_performance.py "$PROJECT_ROOT"
       - name: Apply verified updater policy
         run: python3 android/canonical/apply_updater.py "$PROJECT_ROOT"
+      - name: Apply skin-aware EpiGuide and exit confirmation
+        run: python3 android/canonical/apply_themed_dialogs.py "$PROJECT_ROOT"
       - uses: actions/setup-java@v5
         with:
           distribution: temurin
