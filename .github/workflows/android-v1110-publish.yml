@@ -1,0 +1,61 @@
+name: EpiMediaHub 1.1.10 · Publish verified APKs
+on:
+  push:
+    branches: [fix-v1110-all-playlists]
+    paths:
+      - '.github/workflows/android-v1110-publish.yml'
+      - '.github/scripts/publish-v1110.py'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  await-qa:
+    if: github.repository == 'epimediahub/EpiMediaHub' && github.ref == 'refs/heads/fix-v1110-all-playlists'
+    runs-on: ubuntu-latest
+    timeout-minutes: 130
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: epimediahub/EpiMediaHub
+      BUILD_SHA: '41c6633ff3529c9f88848f63010d1477f5962142'
+      BUILD_RUN: '49517856319'
+    steps:
+      - name: Require exact Android QA run to complete successfully
+        shell: bash
+        run: |
+          set -euo pipefail
+          for i in $(seq 1 240); do
+            result=$(gh api "repos/$GH_REPO/actions/runs/$BUILD_RUN")
+            jq -e --arg sha "$BUILD_SHA" '.head_sha == $sha and .head_branch == "fix-v1110-all-playlists" and .path == ".github/workflows/android-v1110-demand-qa.yml"' <<< "$result" >/dev/null
+            status=$(jq -r '.status' <<< "$result")
+            if [ "$status" = completed ]; then
+              jq -e '.conclusion == "success"' <<< "$result" >/dev/null
+              echo "Exact QA build passed."
+              exit 0
+            fi
+            sleep 30
+          done
+          echo "QA did not finish within bounded wait; publication blocked."
+          exit 1
+  publish:
+    needs: await-qa
+    if: github.repository == 'epimediahub/EpiMediaHub' && github.ref == 'refs/heads/fix-v1110-all-playlists'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    permissions:
+      contents: write
+      actions: read
+    concurrency:
+      group: epimediahub-android-stable-publish
+      cancel-in-progress: false
+    env:
+      GH_REPO: epimediahub/EpiMediaHub
+      GH_TOKEN: ${{ github.token }}
+      BUILD_SHA: '41c6633ff3529c9f88848f63010d1477f5962142'
+      BUILD_RUN: '49517856319'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - run: python3 -u .github/scripts/publish-v1110.py publish
+      - run: python3 -u .github/scripts/publish-v1110.py probe
