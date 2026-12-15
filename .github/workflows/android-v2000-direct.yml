@@ -11,7 +11,7 @@ permissions:
   actions: read
 concurrency:
   group: epimediahub-v2000-direct
-  cancel-in-progress: true
+  cancel-in-progress: false
 jobs:
   direct-compile-test:
     runs-on: ubuntu-22.04
@@ -68,6 +68,8 @@ jobs:
         run: python3 android/canonical/apply_updater.py "$PROJECT_ROOT"
       - name: Apply skin-aware EpiGuide and exit confirmation
         run: python3 android/canonical/apply_themed_dialogs.py "$PROJECT_ROOT"
+      - name: Apply startup and artwork resource limits
+        run: python3 android/canonical/apply_startup_resources.py "$PROJECT_ROOT"
       - uses: actions/setup-java@v5
         with:
           distribution: temurin
@@ -218,6 +220,16 @@ jobs:
           suites=[ET.parse(p).getroot() for p in glob.glob("TEST-*.xml")]
           new=[s for s in suites if "V2000UpdatePolicyTest" in s.attrib["name"]]
           assert len(new)==1 and int(new[0].attrib["tests"])>=4
+          assert not any(int(new[0].attrib[k]) for k in ("failures","errors","skipped"))
+          PY
+      - name: Assert resource policy regression tests
+        run: |
+          cd "$PROJECT_ROOT/app/build/test-results/testDebugUnitTest"
+          python3 - <<'PY'
+          import glob, xml.etree.ElementTree as ET
+          suites=[ET.parse(p).getroot() for p in glob.glob("TEST-*.xml")]
+          new=[s for s in suites if "V2000ResourcePolicyTest" in s.attrib["name"]]
+          assert len(new)==1 and int(new[0].attrib["tests"])>=3
           assert not any(int(new[0].attrib[k]) for k in ("failures","errors","skipped"))
           PY
       - name: Summarize all direct-build tests
