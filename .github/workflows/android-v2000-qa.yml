@@ -5,6 +5,7 @@ on:
     paths:
       - 'android/v2.0.0/**'
       - '.github/workflows/android-v2000-qa.yml'
+      - 'server/epimediahub_provisioning/**'
 concurrency:
   group: epimediahub-v2000-qa
   cancel-in-progress: true
@@ -183,6 +184,18 @@ jobs:
         run: |
           cp '.ci-v164-overlay/android/v1.1.7/EpiMediaHub_Interstellar_Intro_V6.mp4' "$PROJECT_ROOT/app/src/main/res/raw/epimedia_intro_v5.mp4"
           printf '%s  %s\n' 'a1b650aedcad538d2c116a11f86b3738a0f524365bb7801ed81aac06b29d8878' "$PROJECT_ROOT/app/src/main/res/raw/epimedia_intro_v5.mp4" | sha256sum --check
+      - name: Export directly editable project snapshot before build
+        run: |
+          set -euo pipefail
+          mkdir -p canonical-review
+          tar -czf canonical-review/project-source-2.0-candidate.tar.gz --exclude=.git --exclude=build --exclude=.gradle --exclude=local.properties --exclude='*.jks' --exclude='*.keystore' --exclude='.env*' -C "$PROJECT_ROOT" .
+          sha256sum canonical-review/project-source-2.0-candidate.tar.gz > canonical-review/SHA256SUMS.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: EpiMediaHub-v2000-canonical-source-candidate
+          path: canonical-review/
+          retention-days: 7
+          if-no-files-found: error
       - uses: actions/setup-java@v5
         with:
           distribution: temurin
@@ -302,7 +315,7 @@ jobs:
           import glob, xml.etree.ElementTree as ET
           suites=[ET.parse(p).getroot() for p in glob.glob("TEST-*.xml")]
           new=[s for s in suites if "V2000LanguageTest" in s.attrib["name"]]
-          assert len(new)==1 and int(new[0].attrib["tests"])>=3
+          assert len(new)==1 and int(new[0].attrib["tests"])>=6
           assert not any(int(new[0].attrib[k]) for k in ("failures","errors","skipped"))
           PY
       - name: Export reconstructed app source for canonical baseline review
@@ -319,3 +332,16 @@ jobs:
             ${{ env.PROJECT_ROOT }}/app/build/test-results/testDebugUnitTest/
           retention-days: 7
           if-no-files-found: error
+
+  server-regression:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: |
+          python -m pip install -r server/epimediahub_provisioning/requirements.txt
+          python -m unittest discover -s server/epimediahub_provisioning/tests -v
+      - run: cd server/simple_mode_v1100 && python -m unittest discover -v
+      - run: cd server/smart_epg_v1102 && python -m unittest discover -v

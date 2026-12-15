@@ -29,4 +29,28 @@ class V2000LanguageTest {
         assertEquals("de",index.match(EpgItem("Scary Movie 3","",1,1000),language).media?.id)
         assertNull(index.match(EpgItem("Scary Movie 4","",1,1000),language).media)
     }
+    @Test fun foreignExactYearDoesNotEliminateGermanUnknownYear()=runBlocking{
+        val rows=listOf(
+            MediaEntry("de","(DE-) King Kong",MediaKind.MOVIE,streamUrl="https://example.invalid/de"),
+            MediaEntry("it","(IT-) King Kong - 2005",MediaKind.MOVIE,streamUrl="https://example.invalid/it"))
+        val result=V1104MovieIndex.build(rows).match(EpgItem("King Kong (2005)","",1,1000),"DE")
+        assertEquals("de",result.media?.id)
+        assertEquals("match_candidate",result.reason)
+    }
+    @Test fun titleNumbersAreNotReleaseYears()=runBlocking{
+        assertEquals("blade runner 2049",V1104MovieIndex.key("DE: Blade Runner 2049 - 2017 UHD"))
+        assertEquals("1917",V1104MovieIndex.key("(DE-) 1917 - 2019"))
+        assertEquals("alien",V1104MovieIndex.keyWithYear("Alien 1979 HD","1979"))
+        assertEquals("scary movie 3",V1104MovieIndex.key("(DE-) Scary Movie 3 - 2003"))
+        val rows=listOf(MediaEntry("a","Blade Runner 2049 - 2017",MediaKind.MOVIE,streamUrl="https://example.invalid/a"))
+        val index=V1104MovieIndex.build(rows)
+        assertEquals("a",index.match(EpgItem("Blade Runner 2049","",1,1000),"DE").media?.id)
+        assertNull(index.match(EpgItem("Blade Runner","",1,1000),"DE").media)
+    }
+    @Test fun categoryAndEventHints(){
+        assertEquals("DE",V2000Language.mediaLanguage("Alien","DE Filme"))
+        assertEquals("IT",V2000Language.mediaLanguage("IT: Alien","DE Filme"))
+        assertEquals("DE",V1108DemandPolicy.eventLanguage("Film: (DE-) Alien"))
+        assertEquals("alien",V1108DemandPolicy.eventKey(EpgItem("Film: Alien 1979","Jahr: 1979",1,1000)))
+    }
 }

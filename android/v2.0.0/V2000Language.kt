@@ -11,6 +11,8 @@ internal object V2000Language {
     private val bare=Regex("""^\s*([A-Z]{2,3})(?=\s+\S)""")
     private fun stationCode(s:String):String? =
         V1104MovieIndex.language(s)?:bare.find(s)?.groupValues?.get(1)?.let{codes[it]}
+    fun mediaLanguage(title:String,category:String):String? =
+        V1104MovieIndex.language(title)?:stationCode(category)
     fun resolve(station:String,category:String,device:String):Hint {
         stationCode(station)?.let{return Hint(it,"Sender")}
         stationCode(category)?.let{return Hint(it,"Kategorie")}

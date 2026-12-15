@@ -79,6 +79,16 @@ def claim_activation(row,device_id,platform):
 
 @app.get("/health")
 def health(): return jsonify(status="ok",service="epimediahub-provisioning")
+@app.get("/ready")
+def readiness():
+    # Keep /health compatible; /ready checks the actual database, without exposing details.
+    from ops_v2000 import verify
+    try:
+        verify(DB_PATH, thorough=False)
+    except (OSError, sqlite3.Error, ValueError):
+        return jsonify(status="unavailable"), 503
+    return jsonify(status="ok")
+
 @app.route("/admin/login",methods=["GET","POST"])
 def login():
     error=None
