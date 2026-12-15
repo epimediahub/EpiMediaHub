@@ -62,6 +62,8 @@ jobs:
           python3 android/canonical/prepare_tv_launcher.py "$PROJECT_ROOT"
       - name: Apply shared Smart playback priority
         run: python3 android/canonical/apply_smart_priority.py "$PROJECT_ROOT"
+      - name: Apply library performance and stale navigation protection
+        run: python3 android/canonical/apply_library_performance.py "$PROJECT_ROOT"
       - uses: actions/setup-java@v5
         with:
           distribution: temurin
@@ -192,6 +194,16 @@ jobs:
           suites=[ET.parse(p).getroot() for p in glob.glob("TEST-*.xml")]
           new=[s for s in suites if "V2000SmartPriorityTest" in s.attrib["name"]]
           assert len(new)==1 and int(new[0].attrib["tests"])>=5
+          assert not any(int(new[0].attrib[k]) for k in ("failures","errors","skipped"))
+          PY
+      - name: Assert library performance regression tests
+        run: |
+          cd "$PROJECT_ROOT/app/build/test-results/testDebugUnitTest"
+          python3 - <<'PY'
+          import glob, xml.etree.ElementTree as ET
+          suites=[ET.parse(p).getroot() for p in glob.glob("TEST-*.xml")]
+          new=[s for s in suites if "V2000LibraryPerformanceTest" in s.attrib["name"]]
+          assert len(new)==1 and int(new[0].attrib["tests"])>=3
           assert not any(int(new[0].attrib[k]) for k in ("failures","errors","skipped"))
           PY
       - name: Summarize all direct-build tests
