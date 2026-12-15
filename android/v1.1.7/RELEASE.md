@@ -1,0 +1,3 @@
+# 1.1.7 CRT audio update
+
+Upload the exact approved V6 file into this directory. SHA256: a1b650aedcad538d2c116a11f86b3738a0f524365bb7801ed81aac06b29d8878. Size: 6402811. The workflow retains every 1.1.6 recovery change and the existing Android resource ID. No transcoding. Publication is gated on successful QA, signed APK verification and the prior 1.1.6 stable release and updater hashes. The 1.1.6 workflow is not modified.
