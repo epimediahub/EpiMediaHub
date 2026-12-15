@@ -1,8 +1,20 @@
 #!/usr/bin/env python3
 """Assert packaged default launcher icon pixels, not just asset presence."""
-import argparse,io,re,subprocess,zipfile
+import argparse,hashlib,io,re,subprocess,zipfile
 from pathlib import Path
 from PIL import Image,ImageChops
+# Hash the decoded pixels of the retired 128px icon, independent of AAPT file names.
+OLD_ICON_RGBA = "761cc27066fcdd59cb5e5f1afe0ddcc9b51cedee054959946291b171ca4f388e"
+
+def reject_old_icon(archive):
+    for entry in archive.namelist():
+        if not entry.startswith("res/") or not entry.endswith((".png", ".webp")):
+            continue
+        with archive.open(entry) as stream, Image.open(stream) as im:
+            if im.size == (128, 128):
+                digest = hashlib.sha256(im.convert("RGBA").tobytes()).hexdigest()
+                assert digest != OLD_ICON_RGBA, f"Retired transparent launcher icon in {entry}"
+
 p=argparse.ArgumentParser()
 p.add_argument("--aapt",required=True)
 p.add_argument("--reference",required=True,type=Path)
@@ -19,8 +31,10 @@ for apk in apks:
     paths={match.group(1)}
     paths.update(re.findall(r"^application-icon-\d+:'([^']+)'",badging,re.M))
     with zipfile.ZipFile(apk) as z:
+        reject_old_icon(z)
         for path in paths:
             with Image.open(io.BytesIO(z.read(path))) as im:
+                assert im.convert("RGBA").getchannel("A").getextrema()==(255,255), (apk.name,path)
                 got=im.convert("RGB")
                 assert got.size==expected.size and ImageChops.difference(got,expected).getbbox() is None, (apk.name,path)
     print(apk.name,"default launcher icon pixel-verified",flush=True)
