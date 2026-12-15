@@ -343,5 +343,12 @@ jobs:
       - run: |
           python -m pip install -r server/epimediahub_provisioning/requirements.txt
           python -m unittest discover -s server/epimediahub_provisioning/tests -v
-      - run: cd server/simple_mode_v1100 && python -m unittest discover -v
+      - uses: actions/checkout@v4
+        with:
+          ref: 503f89e912020685f4c99753992af177b403aefa
+          path: control-center
+          sparse-checkout: server/epimediahub_provisioning
+          persist-credentials: false
+      - run: python3 -m pip install -r control-center/server/epimediahub_provisioning/requirements.txt cryptography requests
+      - run: bash server/simple_mode_v1100/check.sh control-center/server/epimediahub_provisioning
       - run: cd server/smart_epg_v1102 && python -m unittest discover -v
