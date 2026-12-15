@@ -12,7 +12,7 @@ from pathlib import Path
 
 BASE = "https://download.epimediahub.com/android/"
 ABIS = ("armeabi-v7a", "arm64-v8a", "universal")
-PACKAGE = "de.epimediahub.app.vpnbeta"
+PACKAGE = "de.epimediahub.app"
 MAX_APK = 1024**3
 
 def require(condition, message):
@@ -52,6 +52,10 @@ def get(url):
 def output(cmd):
     return subprocess.check_output(cmd,text=True,stderr=subprocess.STDOUT)
 
+def validate_identity(badging, version, code, abi):
+    m = re.search(r"^package: name='([^']+)' versionCode='([^']+)' versionName='([^']+)'",badging,re.M)
+    require(m is not None and m.groups() == (PACKAGE,str(code),version),"APK identity mismatch: "+abi)
+
 def inspect(abi, item, path, args):
     digest=hashlib.sha256()
     size=0
@@ -65,8 +69,7 @@ def inspect(abi, item, path, args):
     require(size == item["size"] and digest.hexdigest() == item["sha256"].lower(),
             "download length or SHA mismatch: "+abi)
     badging = output([args.aapt,"dump","badging",str(path)])
-    m = re.search(r"^package: name='([^']+)' versionCode='([^']+)' versionName='([^']+)'",badging,re.M)
-    require(m is not None and m.groups() == (PACKAGE,str(args.code),args.version),"APK identity mismatch: "+abi)
+    validate_identity(badging,args.version,args.code,abi)
     native = re.search(r"^native-code:(.*)$",badging,re.M)
     expected = {"armeabi-v7a","arm64-v8a"} if abi=="universal" else {abi}
     require(native is not None and set(re.findall(r"'([^']+)'",native[1])) == expected,"native ABI mismatch: "+abi)

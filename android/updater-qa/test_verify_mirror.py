@@ -1,6 +1,6 @@
 import copy
 import unittest
-from verify_mirror import ABIS, validate
+from verify_mirror import ABIS, validate, validate_identity
 
 class ManifestTest(unittest.TestCase):
     def setUp(self):
@@ -24,6 +24,20 @@ class ManifestTest(unittest.TestCase):
     def test_invalid_code(self):
         self.doc["versionCode"]="1110"
         with self.assertRaises(ValueError): validate(self.doc,"1.1.10",1110)
+
+class ApkIdentityTest(unittest.TestCase):
+    def test_published_package_all_abis(self):
+        for abi in ABIS:
+            validate_identity("package: name='de.epimediahub.app' versionCode='1110' versionName='1.1.10'","1.1.10",1110,abi)
+    def test_reject_old_beta_package(self):
+        with self.assertRaises(ValueError):
+            validate_identity("package: name='de.epimediahub.app.vpnbeta' versionCode='1110' versionName='1.1.10'","1.1.10",1110,"armeabi-v7a")
+    def test_reject_wrong_version_code(self):
+        with self.assertRaises(ValueError):
+            validate_identity("package: name='de.epimediahub.app' versionCode='1109' versionName='1.1.10'","1.1.10",1110,"arm64-v8a")
+    def test_reject_wrong_version_name(self):
+        with self.assertRaises(ValueError):
+            validate_identity("package: name='de.epimediahub.app' versionCode='1110' versionName='1.1.9'","1.1.10",1110,"universal")
 
 if __name__=="__main__":
     unittest.main()
