@@ -76,6 +76,8 @@ jobs:
           python3 media/intro-v7/install.py "$PROJECT_ROOT" "$RUNNER_TEMP/intro-v7.mp4"
           python3 -m pip install --disable-pip-version-check Pillow==11.3.0
           python3 android/canonical/prepare_tv_launcher.py "$PROJECT_ROOT"
+      - name: Use approved white launcher icon on Fire TV and Android
+        run: python3 android/signed-qa/apply_white_icon.py "$PROJECT_ROOT"
       - name: Apply shared Smart playback priority
         run: python3 android/canonical/apply_smart_priority.py "$PROJECT_ROOT"
       - name: Apply library performance and stale navigation protection
@@ -88,6 +90,8 @@ jobs:
         run: python3 android/canonical/apply_startup_resources.py "$PROJECT_ROOT"
       - name: Restore independent catalogue startup and cache scheduling
         run: python3 android/signed-qa/apply_catalogue_startup.py "$PROJECT_ROOT"
+      - name: Apply exact EFE TV station and German catalogue aliases
+        run: python3 android/signed-qa/apply_efe_identity.py "$PROJECT_ROOT"
       - uses: actions/setup-java@v5
         with:
           distribution: temurin
@@ -260,6 +264,16 @@ jobs:
           assert len(new)==1 and int(new[0].attrib["tests"])>=5
           assert not any(int(new[0].attrib[k]) for k in ("failures","errors","skipped"))
           CHECK
+      - name: Assert EFE identity and exact title regression tests
+        run: |
+          cd "$PROJECT_ROOT/app/build/test-results/testDebugUnitTest"
+          python3 - <<'CHECK'
+          import glob, xml.etree.ElementTree as ET
+          suites=[ET.parse(p).getroot() for p in glob.glob("TEST-*.xml")]
+          new=[s for s in suites if "V2002EfeIdentityTest" in s.attrib["name"]]
+          assert len(new)==1 and int(new[0].attrib["tests"])>=4
+          assert not any(int(new[0].attrib[k]) for k in ("failures","errors","skipped"))
+          CHECK
       - name: Summarize all direct-build tests
         run: |
           python3 - <<'PY'
@@ -302,6 +316,7 @@ jobs:
           set -euo pipefail
           sdk="$ANDROID_HOME/build-tools/35.0.0"
           python3 android/signed-qa/verify_candidate.py --source "$PROJECT_ROOT/app/build/outputs/apk/release" --output signed-candidate --aapt "$sdk/aapt" --apksigner "$sdk/apksigner"
+          python3 android/signed-qa/verify_white_icon.py --aapt "$sdk/aapt" --reference "$PROJECT_ROOT/app/src/main/res/drawable-nodpi/epimediahub_white_launcher_v2000.png" --apks signed-candidate
           cp android/signed-qa/Install-EpiMediaHub-2.0-FireTV.ps1 signed-candidate/
       - name: Remove temporary signing material
         if: always()
