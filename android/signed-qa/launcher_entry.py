@@ -101,7 +101,7 @@ def parse_manifest(data):
 def verify(data):
     root=parse_manifest(data)
     assert root[0]=="manifest"
-    assert (root[1]["package"],root[1]["versionCode"],root[1]["versionName"])==(PACKAGE,2001,"2.0.0")
+    assert (root[1]["package"],root[1]["versionCode"],root[1]["versionName"])==(PACKAGE,2002,"2.0.0")
     app,=[node for node in root[2] if node[0]=="application"]
     target,=[node for node in app[2] if node[0]=="activity" and node[1].get("name")==PACKAGE+TARGET]
     alias,=[node for node in app[2] if node[0]=="activity-alias" and node[1].get("name")==PACKAGE+ALIAS]

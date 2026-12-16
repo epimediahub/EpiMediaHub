@@ -5,6 +5,7 @@ import shutil
 import sys
 from PIL import Image
 from launcher_entry import apply as apply_launcher_alias
+from tv_launcher_art import apply as apply_tv_art
 project=Path(sys.argv[1])
 res=project/"app/src/main/res"
 approved=res/"drawable-television-nodpi/app_icon.png"
@@ -30,6 +31,7 @@ for density in ("xhdpi", "xxhdpi", "xxxhdpi"):
     shutil.copy2(source,source.with_name("tv_launcher_banner.png"))
 old_banner.unlink()
 shutil.copy2(res/"drawable-xhdpi/tv_white_launcher_banner.png",res/"drawable-nodpi/tv_banner.png")
+apply_tv_art(res)
 manifest=project/"app/src/main/AndroidManifest.xml"
 s=manifest.read_text()
 old='android:icon="@drawable/app_icon"'
