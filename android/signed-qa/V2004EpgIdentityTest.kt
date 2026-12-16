@@ -13,6 +13,7 @@ class V2004EpgIdentityTest {
             assertTrue(V2004EpgIdentity.accepts(q,"de:RTL.de"))
             assertFalse(V2004EpgIdentity.accepts(q,"de:ProSiebenMAXX.de"))
         }
+        assertEquals("de:RTLZWEI.de",V2004EpgIdentity.queries("DE RTL II HD","").single().station)
         val q=V2004EpgIdentity.queries("Pro7 Maxx UHD","DE | Entertainment").single()
         assertEquals("de:ProSiebenMAXX.de",q.station)
     }
@@ -78,6 +79,15 @@ class V2004EpgIdentityTest {
             V1102Guide("conflict")
         }
         assertEquals(listOf("SkyCinemaPremiere.de"),requested)
+    }
+    @Test fun expiredCorrectionNeverRestoresKnownWrongProvider() {
+        val wrong=listOf(EpgItem("Falsch","",now-300,now+600))
+        val right=listOf(EpgItem("Richtig","",now-300,now+600))
+        val recentlyExpired=V1102Guide("verified",right,now-1)
+        assertEquals(right,V2004EpgDisplay.effective(recentlyExpired,wrong,now))
+        assertFalse(V1102EpgPolicy.safeForOffer(recentlyExpired,now))
+        val tooOld=recentlyExpired.copy(expires=now-901)
+        assertTrue(V2004EpgDisplay.effective(tooOld,wrong,now).isEmpty())
     }
     @Test fun conflictDoesNotRelabelWrongDirectAsVerified() {
         val direct=listOf(EpgItem("Falsch","",now-300,now+600))

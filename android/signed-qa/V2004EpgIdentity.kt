@@ -49,6 +49,7 @@ internal object V2004EpgIdentity {
             for(n in names) {val k=norm(n);put(k,get(k).orEmpty()+Alias(c,id))}
         }
         add("DE","de:RTL.de","RTL","RTL Deutschland")
+        add("DE","de:RTLZWEI.de","RTLZWEI","RTL Zwei","RTL 2","RTL II")
         add("DE","de:ProSiebenMAXX.de","ProSieben MAXX","Pro7 Maxx","Pro 7 Maxx")
         add("DE","de:ProSieben.de","ProSieben","Pro7","Pro 7")
         add("DE","de:DasErste.de","Das Erste","ARD","Das Erste ARD")
@@ -65,7 +66,7 @@ internal object V2004EpgIdentity {
         val c=country(name,category,configured)
         val label=if(c=="DE")wow.replace(n.label,"") else n.label
         if(label.length<2 || shift.containsMatchIn(label))return emptyList()
-        val known=aliases[norm(label)].orEmpty().filter{c==null || it.country==c}.singleOrNull()
+        val known=aliases[norm(label)].orEmpty().filter{c==null || it.country==c}.distinct().singleOrNull()
         if(known!=null && (c!=null || !ambiguous.containsMatchIn(label) || norm(label)=="rtl")){
             val q=if(known.id=="pl:SkyAction.pl")"DE Sky Cinema Action" else known.id
             return listOf(Query(q,known.country,known.id))

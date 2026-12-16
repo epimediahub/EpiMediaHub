@@ -77,11 +77,28 @@ section("ui/V1102EpgClient.kt","internal object V1102EpgClient {","internal obje
 }
 ''')
 edit("ui/V1102EpgClient.kt","import kotlinx.coroutines.sync.Mutex","import kotlinx.coroutines.ensureActive")
+edit("ui/V1102EpgClient.kt","internal object V1102EpgPolicy {",'''internal object V2004EpgDisplay {
+    fun controls(guide:V1102Guide?)=guide?.status=="verified" || guide?.status=="conflict"
+    fun effective(guide:V1102Guide?,fallback:List<EpgItem>,now:Long):List<EpgItem> {
+        if(guide==null)return fallback
+        if(guide.status=="conflict")return emptyList()
+        if(guide.status=="verified") {
+            // A previously established station identity must not be overwritten
+            // by the provider's wrong EPG during a short refresh interruption.
+            // Expired data never qualifies an On Demand offer.
+            return if(guide.expires+900L>=now &&
+                guide.events.count{it.start<=now && now<it.end}==1)guide.events else emptyList()
+        }
+        return fallback
+    }
+}
+internal object V1102EpgPolicy {''')
 # Use one bounded background correction queue and a separate playing-channel
 # job. Raw provider response cannot preempt verified results.
 edit("MainViewModel.kt","    private val v163EpgQueue = V163EpgQueue(viewModelScope)",
      """    private val v163EpgQueue = V163EpgQueue(viewModelScope)
-    private val v2004EpgQueue = V163EpgQueue(viewModelScope,maxBackground=16,retryAfterMs=45_000L)""")
+    private val v2004EpgQueue = V163EpgQueue(viewModelScope,maxBackground=16,retryAfterMs=45_000L)
+    private val v2004EpgChecked = linkedMapOf<String,Long>()""")
 edit("MainViewModel.kt","""            v163EpgRevision++
             v163EpgQueue.clear()
         }
@@ -105,8 +122,24 @@ edit("MainViewModel.kt","""        v1102VerifiedGuides.clear()
         v2004EpgQueue.clear()
         v2004EpgChecked.clear()
         // The global""")
-edit("MainViewModel.kt","    private var v1102LastRequest = 0L","""    private var v1102LastRequest = 0L
-    private val v2004EpgChecked = linkedMapOf<String,Long>()""")
+# Hold the independent station identity through a refresh failure, without
+# converting stale guide data into an On Demand confirmation.
+edit("MainViewModel.kt",'''if(key.startsWith(prefix) && (guide.verified(now) || guide.status=="conflict")){
+                        val id=key.removePrefix(prefix)
+                        filtered[id]=V1102EpgPolicy.effective(guide,emptyList(),now)''','''if(key.startsWith(prefix) && V2004EpgDisplay.controls(guide)){
+                        val id=key.removePrefix(prefix)
+                        filtered[id]=V2004EpgDisplay.effective(guide,emptyList(),now)''')
+edit("MainViewModel.kt",'''if(key.startsWith(prefix) && (guide.verified(now) || guide.status=="conflict")){
+                    val id=key.removePrefix(prefix)
+                    val effective=V1102EpgPolicy.effective(guide,emptyList(),now)''','''if(key.startsWith(prefix) && V2004EpgDisplay.controls(guide)){
+                    val id=key.removePrefix(prefix)
+                    val effective=V2004EpgDisplay.effective(guide,emptyList(),now)''')
+edit("MainViewModel.kt",'''        if(external?.verified(now)==true){
+            return safe(external).also{if(it==null)V1104DemandDiagnostics.record(key,"boundary")}
+        }''','''        if(external?.status=="verified"){
+            if(!external.verified(now))return null
+            return safe(external).also{if(it==null)V1104DemandDiagnostics.record(key,"boundary")}
+        }''')
 # Update the initial batch window as well as focused and playing channels,
 # independent of whether the raw provider supplies existing NOW rows.
 edit("MainViewModel.kt","""        if (entries.isEmpty()) return
@@ -130,7 +163,7 @@ section("MainViewModel.kt","    fun ensureEpg(item: MediaEntry, priority: Boolea
         val now=android.os.SystemClock.elapsedRealtime()
         val instant=System.currentTimeMillis()/1000
         val cached=v1102VerifiedGuides[key]
-        if(cached?.verified(instant)!=true && cached?.status!="conflict")v1102PlaylistEpg(item,primary)
+        if(!V2004EpgDisplay.controls(cached))v1102PlaylistEpg(item,primary)
         if(cached?.verified(instant)==true &&
            now-(v2004EpgChecked[key]?:0L)<45_000L)return
         val last=v2004EpgChecked[key]
@@ -188,14 +221,12 @@ section("MainViewModel.kt","    fun ensureEpg(item: MediaEntry, priority: Boolea
                 v2004EpgChecked.remove(oldest)
                 removed.add(oldest.substringAfterLast("|"))
             }
-            val effective=V1102EpgPolicy.effective(result,v1102FallbackGuides[key].orEmpty(),instant)
+            val effective=V2004EpgDisplay.effective(result,v1102FallbackGuides[key].orEmpty(),instant)
             set{it.copy(epg=(it.epg-removed.toSet())+(item.id to effective))}
-        } else if(previous?.verified(instant)!=true && previous?.status!="conflict") {
-            val oldGuide=v1102VerifiedGuides.remove(key)
-            val fallback=v1102FallbackGuides.remove(key).orEmpty()
-            if(oldGuide!=null)set{it.copy(epg=it.epg+(item.id to fallback))}
-            v1102PlaylistEpg(item,false)
-        }
+        } else if(V2004EpgDisplay.controls(previous)) {
+            val display=V2004EpgDisplay.effective(previous,emptyList(),instant)
+            set{it.copy(epg=it.epg+(item.id to display))}
+        } else v1102PlaylistEpg(item,false)
     }
 
     // Grid, normal and senior modes all share the resolved current/future guide.
@@ -206,14 +237,14 @@ section("MainViewModel.kt","    fun ensureEpg(item: MediaEntry, priority: Boolea
         if(item.sourceProfileId.ifBlank{p.id}!=p.id)return emptyList()
         val guide=v1102VerifiedGuides[v1102GuideKey(p,item)]
         val now=System.currentTimeMillis()/1000
-        if(guide?.status=="conflict")return emptyList()
-        if(guide?.verified(now)==true) {
+        if(V2004EpgDisplay.controls(guide)) {
+            val external=V2004EpgDisplay.effective(guide,emptyList(),now)
+            val correct=external.singleOrNull{it.start<=now && now<it.end}?:return emptyList()
             val direct=provider.singleOrNull{it.start<=now && now<it.end}
-            val correct=guide.events.single{it.start<=now && now<it.end}
             val past=if(direct!=null && direct.title.equals(correct.title,true) &&
                 kotlin.math.abs(direct.start-correct.start)<=180L && kotlin.math.abs(direct.end-correct.end)<=180L)
                 provider.filter{it.end<=correct.start} else emptyList()
-            return (past+guide.events.filter{it.end>now}).distinctBy{it.start to it.title}.sortedBy{it.start}
+            return (past+external.filter{it.end>now}).distinctBy{it.start to it.title}.sortedBy{it.start}
         }
         return provider.ifEmpty{state.epg[item.id].orEmpty()}
     }
@@ -229,6 +260,9 @@ edit("MainViewModel.kt","""                val guideKey = v1102GuideKey(p,item)
                     while(v1103DirectGuides.size>32)v1103DirectGuides.remove(v1103DirectGuides.keys.first())
                 }
                 val guide = v1102VerifiedGuides[guideKey]""")
+edit("MainViewModel.kt",'''if(guide?.verified(now)==true || guide?.status=="conflict")
+                        state.copy(epg=merged+(item.id to V1102EpgPolicy.effective(guide,list,now)))''','''if(V2004EpgDisplay.controls(guide))
+                        state.copy(epg=merged+(item.id to V2004EpgDisplay.effective(guide,list,now)))''')
 # Legacy UI must not skip checking an already populated, but wrong EPG.
 edit("ui/V075LiveTv.kt","if (u.epg[channel.id].orEmpty().isEmpty()) vm.ensureEpg(channel)","vm.ensureEpg(channel, priority=true)")
 edit("ui/V076LiveTv.kt","selectedChannel?.let { channel -> vm.ensureEpg(channel) }",
@@ -238,7 +272,12 @@ edit("ui/V1100SimpleUi.kt","if (!vm.isContentLocked(active.first)) vm.ensureEpg(
 edit("ui/Screens.kt","val epg=u.epg[m.id].orEmpty();if(epg.isEmpty())vm.ensureEpg(m);",
      "val epg=u.epg[m.id].orEmpty();LaunchedEffect(u.active?.id,m.id){vm.ensureEpg(m)};")
 edit("ui/ParityScreens.kt","""                    if (profile?.type == PlaylistType.XTREAM) {
-                        val list""","""                    vm.ensureEpg(channel)
+                        val list""","""                    while(true) {
+                        vm.ensureEpg(channel)
+                        kotlinx.coroutines.delay(60_000L)
+                    }
+                }
+                LaunchedEffect(profile?.id,channel.id) {
                     if (profile?.type == PlaylistType.XTREAM) {
                         val list""")
 edit("ui/ParityScreens.kt","""                    } else if (u.epg[channel.id].isNullOrEmpty()) {

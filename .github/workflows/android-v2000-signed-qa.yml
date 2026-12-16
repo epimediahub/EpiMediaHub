@@ -295,7 +295,7 @@ jobs:
           import glob, xml.etree.ElementTree as ET
           suites=[ET.parse(p).getroot() for p in glob.glob("TEST-*.xml")]
           new=[s for s in suites if "V2004EpgIdentityTest" in s.attrib["name"]]
-          assert len(new)==1 and int(new[0].attrib["tests"])>=7
+          assert len(new)==1 and int(new[0].attrib["tests"])>=8
           assert not any(int(new[0].attrib[k]) for k in ("failures","errors","skipped"))
           CHECK
       - name: Summarize all direct-build tests
