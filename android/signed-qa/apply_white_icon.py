@@ -4,6 +4,7 @@ from pathlib import Path
 import shutil
 import sys
 from PIL import Image
+from launcher_entry import apply as apply_launcher_alias
 project=Path(sys.argv[1])
 res=project/"app/src/main/res"
 approved=res/"drawable-television-nodpi/app_icon.png"
@@ -42,4 +43,5 @@ assert s.count(banner)==1
 s=s.replace(a,a+'            '+new+'\n            '+banner+'\n',1)
 assert s.count(new)==2 and s.count(banner)==2
 manifest.write_text(s)
+apply_launcher_alias(manifest)
 print("White icon and TV banner set on app and activity, including legacy icon resources.")

@@ -3,6 +3,7 @@
 import argparse,hashlib,io,re,subprocess,zipfile
 from pathlib import Path
 from PIL import Image,ImageChops
+from launcher_entry import verify as verify_launcher_alias
 # Hash the decoded pixels of the retired 128px icon, independent of AAPT file names.
 OLD_ICON_RGBA = "761cc27066fcdd59cb5e5f1afe0ddcc9b51cedee054959946291b171ca4f388e"
 
@@ -31,6 +32,7 @@ for apk in apks:
     paths={match.group(1)}
     paths.update(re.findall(r"^application-icon-\d+:'([^']+)'",badging,re.M))
     with zipfile.ZipFile(apk) as z:
+        verify_launcher_alias(z.read("AndroidManifest.xml"))
         reject_old_icon(z)
         for path in paths:
             with Image.open(io.BytesIO(z.read(path))) as im:

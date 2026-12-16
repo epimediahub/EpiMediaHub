@@ -9,14 +9,16 @@ p = project / 'app/build.gradle.kts'
 s = p.read_text()
 old = 'applicationId = "de.epimediahub.app.vpnbeta"'
 new = 'applicationId = "de.epimediahub.app"'
-assert s.count('versionCode = 2000') == 1 and s.count('versionName = "2.0.0"') == 1, 'Unexpected source version'
+assert s.count('versionName = "2.0.0"') == 1, 'Unexpected source version name'
 assert s.count('namespace = "de.epimediahub.app"') == 1, 'Unexpected namespace'
 assert s.count('minSdk = 25') == 1, 'Unexpected minSdk'
 if mode == 'identity':
     assert s.count(old) == 1 and new not in s, 'Unexpected app identity'
-    p.write_text(s.replace(old, new, 1))
-    print('Official test package de.epimediahub.app; 2.0.0 / 2000; API 25')
+    assert s.count('versionCode = 2000') == 1, 'Unexpected source version code'
+    p.write_text(s.replace(old, new, 1).replace('versionCode = 2000','versionCode = 2001',1))
+    print('Official test package de.epimediahub.app; 2.0.0 / 2001; API 25')
 elif mode == 'signing':
+    assert s.count('versionCode = 2001') == 1, 'Unexpected test version code'
     assert s.count(new) == 1 and old not in s, 'Official package identity missing'
     assert 'signingConfigs {' not in s and 'signingConfig = ' not in s, 'Unexpected existing signing configuration'
     anchor = 'android {\n'
