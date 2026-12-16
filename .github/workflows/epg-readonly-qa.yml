@@ -1,0 +1,43 @@
+name: EPG read-only signed-candidate preflight
+on:
+  push:
+    branches: [qa/epimediahub-2.0-signed-rc1]
+    paths: ['.github/workflows/epg-readonly-qa.yml']
+permissions:
+  contents: read
+jobs:
+  public-guide-probe:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 5
+    steps:
+      - name: Verify live public EpiSmart EPG alias coverage, no credentials or mutations
+        run: |
+          python3 - <<'PY'
+          import urllib.request, urllib.parse, json, time
+          base="https://api.epimediahub.com/v1/smart-epg"
+          cases=[
+            ("","RTL"),("","DE RTL"),("","RTL.de"),("","de:RTL.de"),
+            ("","Das Erste"),("","DasErste.de"),("","ZDF.de"),("","ProSieben.de"),
+            ("","ProSieben MAXX"),("","ProSiebenMAXX.de"),("","Pro7Maxx.de"),
+            ("","Sat1.de"),("","VOX.de"),("","RTL2.de"),("","KabelEins.de"),
+            ("","NXT"),("","WWE NXT"),("","SkyCinemaAction.de"),("","DE Sky Cinema Action"),
+            ("","SkyAction.de"),("","SkyCinemaPremiere.de"),("","SkyCinemaTopEvent.de"),
+            ("","SkySportNews.de"),("","SkySportBundesliga1.de"),("","SkySport1.de"),
+            ("","DAZN1.de"),("","Rai1.it"),("","Rai 1"),("","SkyCinemaAction.it"),
+            ("","DE Sky Cinema Premiere"),("","IT Sky Cinema Action"),
+            ("RTL.de","ProSieben MAXX"),("ProSiebenMAXX.de","RTL"),("nonsense.invalid","RTL")
+          ]
+          for epg_id,name in cases:
+              try:
+                  q=urllib.parse.urlencode(dict(epg_id=epg_id,name=name))
+                  req=urllib.request.Request(base+"?"+q,headers={"Accept":"application/json","User-Agent":"EpiMediaHub-QA/2.0"})
+                  with urllib.request.urlopen(req,timeout=6) as res:
+                      assert res.geturl().startswith(base)
+                      d=json.loads(res.read(98304))
+                  now=int(time.time())
+                  current=[e for e in d.get("events",[]) if e.get("start",0)<=now<e.get("end",0)]
+                  print(json.dumps(dict(id=epg_id,name=name,status=d.get("status"),station=d.get("station"),verification=d.get("verification"),current=len(current),fresh=d.get("expires",0)>now),ensure_ascii=False),flush=True)
+              except Exception as e:
+                  print(json.dumps(dict(name=name,error=type(e).__name__)),flush=True)
+              time.sleep(.25)
+          PY
