@@ -32,7 +32,7 @@ $AdbPath = (Resolve-Path -LiteralPath $AdbPath).Path
 if (-not (Test-Path -LiteralPath $ArtifactDirectory -PathType Container)) { throw 'APK-Ordner fehlt' }
 $ArtifactDirectory = (Resolve-Path -LiteralPath $ArtifactDirectory).Path
 $manifest = Get-Content -Raw -LiteralPath (Join-Path $ArtifactDirectory 'candidate-manifest.json') | ConvertFrom-Json
-if ($manifest.testOnly -ne $true -or $manifest.package -cne $Package -or $manifest.version -cne '2.0.0' -or $manifest.versionCode -ne 2002 -or $manifest.minSdk -ne 25 -or $manifest.certificateSha256 -ne $ExpectedCertificate) {
+if ($manifest.testOnly -ne $true -or $manifest.package -cne $Package -or $manifest.version -cne '2.0.0' -or $manifest.versionCode -ne 2003 -or $manifest.minSdk -ne 25 -or $manifest.certificateSha256 -ne $ExpectedCertificate) {
     throw 'Ungueltige oder nicht offiziell gepruefte Test-Build-Metadaten.'
 }
 if (-not $IpAddress) { $IpAddress = Read-Host 'IP-Adresse des Fire TV Stick (Einstellungen > Mein Fire TV > Info > Netzwerk)' }
@@ -82,7 +82,7 @@ if ($installed -notmatch '(?m)^package:') { throw 'Offizielle EpiMediaHub-App ni
 $before = Invoke-Adb @('-s',$Serial,'shell','dumpsys','package',$Package)
 if ($before -notmatch '(?m)^\s*versionCode=(\d+)') { throw 'Installierte Versionsnummer nicht ermittelbar.' }
 $oldCode = [int64]$Matches[1]
-if ($oldCode -gt 2002) { throw 'Neuere Version installiert; Downgrade wird verhindert.' }
+if ($oldCode -gt 2003) { throw 'Neuere Version installiert; Downgrade wird verhindert.' }
 Write-Host "Geraet: $manufacturer $model | Architektur: $abi | installierter Code: $oldCode"
 Write-Host 'Das bestehende Paket wird aktualisiert; keine Deinstallation, kein Loeschen von Daten.'
 Write-Warning 'Testversion: Eine Rueckkehr auf 1.1.10 ist nicht ohne Weiteres moeglich. Bitte nur auf einem Testgeraet installieren.'
@@ -90,6 +90,6 @@ if ((Read-Host 'Installation bestaetigen (JA)') -cne 'JA') { Write-Host 'Abgebro
 $result = Invoke-Adb @('-s',$Serial,'install','-r',$apk)
 if ($result -notmatch '(?m)^Success\s*$') { throw "Installation nicht bestaetigt: $result" }
 $after = Invoke-Adb @('-s',$Serial,'shell','dumpsys','package',$Package)
-if ($after -notmatch '(?m)^\s*versionCode=2002(?:\s|$)' -or $after -notmatch '(?m)^\s*versionName=2\.0\.0\s*$') { throw 'Installierte Version nach dem Upgrade nicht bestaetigt.' }
+if ($after -notmatch '(?m)^\s*versionCode=2003(?:\s|$)' -or $after -notmatch '(?m)^\s*versionName=2\.0\.0\s*$') { throw 'Installierte Version nach dem Upgrade nicht bestaetigt.' }
 Write-Host "ERFOLG: EpiMediaHub 2.0.0 ($abi) installiert. Bestehende Daten wurden nicht absichtlich geloescht." -ForegroundColor Green
 Write-Host 'Starte die App am Fire TV und kontrolliere zuerst Lizenzen, Playlisten und Einstellungen.'

@@ -47,7 +47,7 @@ def check_qualifiers(found):
         assert found.get(name)=={(0,0,320),(0,0,480),(0,0,640)},(name,found.get(name))
     assert found.get("tv_banner")=={(0,0,65535)},found.get("tv_banner")
 
-def verify(archive,square,landscape):
+def verify(archive,square,television_square,landscape):
     from PIL import Image,ImageChops
     from io import BytesIO
     found={}
@@ -55,7 +55,7 @@ def verify(archive,square,landscape):
         found.setdefault(name,set()).add((ui,touch,dpi))
         with Image.open(BytesIO(archive.read(path))) as im:
             if name in (ICON_NAME,"app_icon"):
-                expected=square if ui==0 and touch==0 else landscape
+                expected=square if ui==0 and touch==0 else television_square
             elif name=="tv_banner":
                 expected=landscape
             else:
@@ -65,4 +65,4 @@ def verify(archive,square,landscape):
             assert im.convert("RGBA").getchannel("A").getextrema()==(255,255),(name,path)
             assert ImageChops.difference(im.convert("RGB"),expected).getbbox() is None,(name,path)
     check_qualifiers(found)
-    print("Verified default square icon and wide television/non-touch icons, plus every banner density.",flush=True)
+    print("Verified default square icon and undistorted television/non-touch icons, plus every banner density.",flush=True)

@@ -94,6 +94,8 @@ jobs:
         run: python3 android/signed-qa/apply_efe_identity.py "$PROJECT_ROOT"
       - name: Apply country-scoped Sky Action guide identity
         run: python3 android/signed-qa/apply_scoped_epg_country.py "$PROJECT_ROOT"
+      - name: Apply global Smart EPG station resolution and unified display
+        run: python3 android/signed-qa/apply_epg_repair.py "$PROJECT_ROOT"
       - uses: actions/setup-java@v5
         with:
           distribution: temurin
@@ -284,6 +286,16 @@ jobs:
           suites=[ET.parse(p).getroot() for p in glob.glob("TEST-*.xml")]
           new=[s for s in suites if "V2003EpgCountryTest" in s.attrib["name"]]
           assert len(new)==1 and int(new[0].attrib["tests"])>=3
+          assert not any(int(new[0].attrib[k]) for k in ("failures","errors","skipped"))
+          CHECK
+      - name: Assert global station repair tests
+        run: |
+          cd "$PROJECT_ROOT/app/build/test-results/testDebugUnitTest"
+          python3 - <<'CHECK'
+          import glob, xml.etree.ElementTree as ET
+          suites=[ET.parse(p).getroot() for p in glob.glob("TEST-*.xml")]
+          new=[s for s in suites if "V2004EpgIdentityTest" in s.attrib["name"]]
+          assert len(new)==1 and int(new[0].attrib["tests"])>=7
           assert not any(int(new[0].attrib[k]) for k in ("failures","errors","skipped"))
           CHECK
       - name: Summarize all direct-build tests

@@ -12,7 +12,7 @@ import zipfile
 
 PACKAGE = 'de.epimediahub.app'
 VERSION = '2.0.0'
-CODE = 2002
+CODE = 2003
 MIN_SDK = 25
 CERT = '7939e7ddcbaba56f03d5fb0833d8a580b7797c12c4cce378ca086c46f1b36d8e'
 INTRO_SHA = '6e45d9e082e2d29b3a882f3026d31e828a90c504dd9f759b1116455bec357c56'

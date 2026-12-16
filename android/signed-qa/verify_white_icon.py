@@ -24,7 +24,10 @@ p.add_argument("--apks",required=True,type=Path)
 a=p.parse_args()
 with Image.open(a.reference) as im: expected=im.convert("RGB")
 assert expected.size==(320,320) and expected.getpixel((0,0))==(255,255,255)
-tv_ref=a.reference.parent.parent/"drawable-television-nodpi"/a.reference.name
+tv_ref=a.reference.parent/"tv_banner.png"
+tv_square_ref=a.reference.parent.parent/"drawable-television-nodpi"/a.reference.name
+with Image.open(tv_square_ref) as im: tv_square=im.convert("RGB")
+assert tv_square.size==(640,640) and tv_square.getpixel((0,0))==(255,255,255)
 with Image.open(tv_ref) as im: tv=im.convert("RGB")
 assert tv.size==(1280,720) and tv.getpixel((0,0))==(255,255,255)
 apks=sorted(a.apks.glob("*.apk"))
@@ -38,11 +41,11 @@ for apk in apks:
     with zipfile.ZipFile(apk) as z:
         verify_launcher_alias(z.read("AndroidManifest.xml"))
         reject_old_icon(z)
-        verify_launcher_assets(z,expected,tv)
+        verify_launcher_assets(z,expected,tv_square,tv)
         for path in paths:
             with Image.open(io.BytesIO(z.read(path))) as im:
                 assert im.convert("RGBA").getchannel("A").getextrema()==(255,255), (apk.name,path)
                 got=im.convert("RGB")
-                reference=expected if got.size==expected.size else tv
+                reference=expected if got.size==expected.size else tv_square
                 assert got.size==reference.size and ImageChops.difference(got,reference).getbbox() is None, (apk.name,path)
     print(apk.name,"default launcher icon pixel-verified",flush=True)
