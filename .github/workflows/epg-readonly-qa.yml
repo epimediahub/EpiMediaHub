@@ -13,19 +13,14 @@ jobs:
       - name: Verify live public EpiSmart EPG alias coverage, no credentials or mutations
         run: |
           python3 - <<'PY'
-          import urllib.request, urllib.parse, json, time
+          import urllib.request, urllib.parse, json, time, datetime
           base="https://api.epimediahub.com/v1/smart-epg"
           cases=[
-            ("","RTL"),("","DE RTL"),("","RTL.de"),("","de:RTL.de"),
-            ("","Das Erste"),("","DasErste.de"),("","ZDF.de"),("","ProSieben.de"),
-            ("","ProSieben MAXX"),("","ProSiebenMAXX.de"),("","Pro7Maxx.de"),
-            ("","Sat1.de"),("","VOX.de"),("","RTL2.de"),("","KabelEins.de"),
-            ("","NXT"),("","WWE NXT"),("","SkyCinemaAction.de"),("","DE Sky Cinema Action"),
-            ("","SkyAction.de"),("","SkyCinemaPremiere.de"),("","SkyCinemaTopEvent.de"),
-            ("","SkySportNews.de"),("","SkySportBundesliga1.de"),("","SkySport1.de"),
-            ("","DAZN1.de"),("","Rai1.it"),("","Rai 1"),("","SkyCinemaAction.it"),
-            ("","DE Sky Cinema Premiere"),("","IT Sky Cinema Action"),
-            ("RTL.de","ProSieben MAXX"),("ProSiebenMAXX.de","RTL"),("nonsense.invalid","RTL")
+            ("","de:DasErste.de"),("","de:ZDF.de"),("","de:SkyCinemaPremiere.de"),
+            ("","de:RTL.de"),("","de:RTLZWEI.de"),("","pl:SkyAction.pl"),
+            ("","DasErste.de"),("","ZDF.de"),("","DE Sky Cinema Premieren"),
+            ("","DE Sky Cinema Action"),("","DE Das Erste"),("","DE ZDF"),
+            ("","RTL VIP"),("","RTL Zwei")
           ]
           for epg_id,name in cases:
               try:
@@ -36,7 +31,7 @@ jobs:
                       d=json.loads(res.read(98304))
                   now=int(time.time())
                   current=[e for e in d.get("events",[]) if e.get("start",0)<=now<e.get("end",0)]
-                  print(json.dumps(dict(id=epg_id,name=name,status=d.get("status"),station=d.get("station"),verification=d.get("verification"),current=len(current),fresh=d.get("expires",0)>now),ensure_ascii=False),flush=True)
+                  print(json.dumps(dict(id=epg_id,name=name,status=d.get("status"),station=d.get("station"),verification=d.get("verification"),current=[{k:e.get(k) for k in ("title","start","end")} for e in current],now=now,display_source=d.get("display_source"),fresh=d.get("expires",0)>now),ensure_ascii=False),flush=True)
               except Exception as e:
                   print(json.dumps(dict(name=name,error=type(e).__name__)),flush=True)
               time.sleep(.25)
