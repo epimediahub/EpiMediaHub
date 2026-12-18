@@ -1,0 +1,37 @@
+name: EpiMediaHub 2.0 RC11 · Publish verified APKs
+on:
+  push:
+    branches: [release/epimediahub-2.0-rc11]
+    paths:
+      - '.github/workflows/android-v2000-rc11-publish.yml'
+      - '.github/scripts/publish-v2000-rc11.py'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  publish:
+    if: github.repository == 'epimediahub/EpiMediaHub' && github.ref == 'refs/heads/release/epimediahub-2.0-rc11'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 55
+    permissions:
+      contents: write
+      actions: read
+    concurrency:
+      group: epimediahub-android-stable-publish
+      cancel-in-progress: false
+    env:
+      GH_REPO: epimediahub/EpiMediaHub
+      GH_TOKEN: ${{ github.token }}
+      BUILD_SHA: '8b55ee1e23bb2536cc66a708f5aec4f74d4e7ecb'
+      BUILD_RUN: '49799882585'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+          sparse-checkout: |
+            .github/scripts/publish-v2000-rc11.py
+      - name: Verify the exact signed RC11 artifact and publish official release
+        run: python3 -u .github/scripts/publish-v2000-rc11.py publish
+      - name: Verify the live In-App-Updater and all three server APKs
+        run: python3 -u .github/scripts/publish-v2000-rc11.py probe
