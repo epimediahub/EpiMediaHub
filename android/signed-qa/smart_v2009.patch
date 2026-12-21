@@ -1,0 +1,630 @@
+--- a/app/src/main/java/de/epimediahub/app/MainViewModel.kt
++++ b/app/src/main/java/de/epimediahub/app/MainViewModel.kt
+@@ -1383,8 +1383,9 @@
+     internal fun v1102Restarting(item:MediaEntry)=v1102RestartKey==item.resumeKey
+     internal fun v1102Resume(item:MediaEntry):Long=if(v1102Restarting(item))0L else resume(item)
+ 
+-    internal fun v2008FranchiseSeries(live:MediaEntry):V2008Franchise.Series? =
+-        V2008Franchise.channel(live.name,_ui.value.categories.firstOrNull{it.id==live.categoryId}?.name.orEmpty())
++    internal fun v2008FranchiseSeries(live:MediaEntry):V2009ThemedChannels.Target? =
++        V2009ThemedChannels.target(live.name,live.categoryName.ifBlank{
++            _ui.value.categories.firstOrNull{it.id==live.categoryId}?.name.orEmpty()})
+     internal fun v2008CollectionAllowed(route:V1100Route,live:MediaEntry,collection:V2008Collection):Boolean {
+         val state=_ui.value
+         val profile=state.active?:return false
+@@ -1392,34 +1393,53 @@
+             V1102Options.enabled(getApplication<Application>(),"ondemand") &&
+             !(state.parentalSettings.hasPin && state.parentalSettings.lockAdult) &&
+             profile.id==collection.profileId && V1108CatalogueCache.identity(profile)==collection.profileIdentity && v1110RouteReady(profile) &&
+-            v2008FranchiseSeries(live)==collection.series
++            v2008FranchiseSeries(live)==collection.target
+     }
+     internal suspend fun v2008FindCollection(route:V1100Route,live:MediaEntry):V2008Collection? {
+         if(!v2000OptionalReady(route,live,V1100TunePriority.OptionalWork.DEMAND))return null
+         val state=_ui.value
+         if(state.parentalSettings.hasPin && state.parentalSettings.lockAdult)return null
+         val profile=state.active?:return null
+-        val series=v2008FranchiseSeries(live)?:return null
+-        val category=state.categories.firstOrNull{it.id==live.categoryId}?.name.orEmpty()
++        val target=v2008FranchiseSeries(live)?:return null
++        val category=live.categoryName.ifBlank{state.categories.firstOrNull{it.id==live.categoryId}?.name.orEmpty()}
+         val language=V2004EpgIdentity.country(live.name,category,"AUTO")
+             ?:V2000Language.resolve(live.name,category,java.util.Locale.getDefault().language).code
+-        if(language !in setOf("DE","IT"))return null
++        if(language !in setOf("DE","IT","EN"))return null
+         val result=withContext(Dispatchers.IO){
+             val rows=if(profile.type==PlaylistType.XTREAM){
+-                v1108Cache.franchise(profile,series)?.let{cached->
+-                    val client=XtreamClient(profile)
+-                    cached.map{client.v1108CachedMovie(it)}
+-                }?:return@withContext null
+-            }else xtreamLibraryCache[catalogueKey(profile,MediaKind.MOVIE)].orEmpty()
+-            val movies=V2008Franchise.pick(series,rows.filter{it.streamUrl.isNotBlank()},language)
+-                .map{it.copy(sourceProfileId=profile.id)}
+-            if(movies.isEmpty())null else V2008Collection(series,profile.id,V1108CatalogueCache.identity(profile),language,movies)
++                if(target.known!=null)v1108Cache.franchise(profile,target.known).orEmpty()
++                else listOf(MediaKind.MOVIE,MediaKind.SERIES).flatMap{kind->
++                    v1108Cache.themed(profile,kind,target,language)
++                }
++            }else listOf(MediaKind.MOVIE,MediaKind.SERIES).flatMap{kind->
++                xtreamLibraryCache[catalogueKey(profile,kind)].orEmpty()
++            }
++            // Enrich only from already loaded metadata for this exact profile;
++            // the next scheduled daily refresh will also cache available posters.
++            val metadata=listOf(MediaKind.MOVIE,MediaKind.SERIES).flatMap{kind->
++                xtreamLibraryCache[catalogueKey(profile,kind)].orEmpty()
++            }.let{cached->
++                val wanted=rows.map{it.kind to it.id}.toHashSet()
++                cached.asSequence().filter{(it.kind to it.id) in wanted}.associateBy{it.kind to it.id}
++            }
++            val enriched=rows.map{m->
++                val info=metadata[m.kind to m.id]
++                if(info==null)m else m.copy(image=m.image.ifBlank{info.image},
++                    cast=m.cast.ifBlank{info.cast},genre=m.genre.ifBlank{info.genre})
++            }
++            val client=if(profile.type==PlaylistType.XTREAM)XtreamClient(profile) else null
++            val selected=V2009ThemedChannels.pick(target,enriched,language)
++                .map{m->if(m.kind==MediaKind.MOVIE && client!=null)client.v1108CachedMovie(m) else m.copy(sourceProfileId=profile.id)}
++                .filter{it.kind==MediaKind.SERIES || it.streamUrl.isNotBlank()}
++            if(selected.isEmpty())null else V2008Collection(target,profile.id,V1108CatalogueCache.identity(profile),language,selected)
+         }
+         return result?.takeIf{v2008CollectionAllowed(route,live,it)}
+     }
+     internal fun v2008PlayCollection(route:V1100Route,live:MediaEntry,collection:V2008Collection,movie:MediaEntry){
+         if(!v2008CollectionAllowed(route,live,collection) || movie !in collection.movies ||
+             movie.sourceProfileId!=collection.profileId || isContentLocked(movie))return
++        if(movie.kind==MediaKind.SERIES){navigate(Screen.Details(movie));return}
++        if(movie.kind!=MediaKind.MOVIE)return
+         v1102RestartKey=movie.resumeKey
+         play(movie)
+         back.removeAll{it is Screen.Player && it.item.kind==MediaKind.LIVE}
+--- a/app/src/main/java/de/epimediahub/app/ui/V1102Ui.kt
++++ b/app/src/main/java/de/epimediahub/app/ui/V1102Ui.kt
+@@ -3,6 +3,9 @@
+ import androidx.compose.foundation.BorderStroke
+ import androidx.compose.foundation.background
+ import androidx.compose.foundation.layout.*
++import androidx.compose.foundation.lazy.grid.GridCells
++import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
++import androidx.compose.foundation.lazy.grid.items
+ import androidx.compose.foundation.rememberScrollState
+ import androidx.compose.foundation.verticalScroll
+ import androidx.compose.foundation.shape.RoundedCornerShape
+@@ -101,28 +104,37 @@
+ 
+ @Composable private fun V2008CollectionDialog(collection:V2008Collection,accent:Color,onSelect:(MediaEntry)->Unit,onDismiss:()->Unit){
+     val close=remember{FocusRequester()}
++    val config=LocalConfiguration.current
++    val isTv=config.screenWidthDp>=600
++    val height=if(isTv)minOf(250.dp,config.screenHeightDp.dp*.42f) else 190.dp
++    val columns=if(isTv)if(config.screenWidthDp>=900)4 else 3 else 2
+     Dialog(onDismissRequest=onDismiss,properties=DialogProperties(usePlatformDefaultWidth=false)){
++        val window=(LocalView.current.parent as? DialogWindowProvider)?.window
++        SideEffect{window?.setDimAmount(.58f)}
+         Surface(color=Color(0xFF101923),contentColor=Color.White,
+             shape=RoundedCornerShape(18.dp),border=BorderStroke(1.dp,accent),
+-            modifier=Modifier.fillMaxWidth(.88f).widthIn(max=760.dp)){
+-            Column(Modifier.padding(20.dp),verticalArrangement=Arrangement.spacedBy(8.dp)){
+-                Text(collection.series.label,fontWeight=FontWeight.Bold,fontSize=25.sp)
+-                Text("${collection.movies.size} Filme in deiner Videothek · "+if(collection.language=="IT")"Italienisch" else "Deutsch",color=pale)
+-                Text("Film auswählen und von Anfang an ansehen.",fontSize=15.sp)
+-                Column(Modifier.heightIn(max=LocalConfiguration.current.screenHeightDp.dp*.54f)
+-                    .verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(5.dp)){
+-                    collection.movies.forEach{movie->
+-                        key(movie.id){
+-                            Button(onClick={onSelect(movie)},modifier=Modifier.fillMaxWidth().v114FocusRing(),
+-                                colors=ButtonDefaults.buttonColors(containerColor=Color(0xFF1E354B),contentColor=Color.White)){
+-                                Column(Modifier.fillMaxWidth()){
+-                                    Text(movie.name,fontSize=16.sp)
+-                                    if(V2008Franchise.language(movie)==null)Text("Sprache nicht bestätigt",fontSize=12.sp,color=pale)
+-                                }
++            modifier=Modifier.fillMaxWidth(.94f).widthIn(max=1000.dp).testTag("smart-collection-grid")){
++            Column(Modifier.padding(if(isTv)18.dp else 12.dp),verticalArrangement=Arrangement.spacedBy(8.dp)){
++                Text(collection.target.label,fontWeight=FontWeight.Bold,fontSize=if(isTv)25.sp else 20.sp)
++                val count=collection.movies.size
++                Text((if(count>=240)"Erste $count Titel" else "$count Titel")+" in deiner Videothek",color=accent,fontSize=14.sp)
++                CompositionLocalProvider(LocalV195PosterSize provides 0,LocalV196PosterHeight provides height){
++                    LazyVerticalGrid(columns=GridCells.Fixed(columns),
++                        modifier=Modifier.fillMaxWidth().heightIn(max=config.screenHeightDp.dp*.62f),
++                        contentPadding=PaddingValues(7.dp),
++                        horizontalArrangement=Arrangement.spacedBy(8.dp),
++                        verticalArrangement=Arrangement.spacedBy(10.dp)){
++                        items(collection.movies,key={it.resumeKey}){movie->
++                            Box(Modifier.fillMaxWidth(),contentAlignment=Alignment.Center){
++                                V060Poster(movie.copy(name=V2009FilmLabel.display(movie),rating=""),accent,isTv,
++                                    infoText=if(movie.kind==MediaKind.SERIES)"Serie · Episoden" else "",
++                                    onClick={onSelect(movie)})
+                             }
+                         }
+                     }
+                 }
++                if(collection.movies.any{V2009FilmLabel.language(it)==null})
++                    Text("Bei einzelnen Titeln ist die Audiosprache nicht bestätigt.",color=pale,fontSize=12.sp)
+                 EpiButton("Weiter Live-TV",Modifier.focusRequester(close),onDismiss)
+             }
+         }
+@@ -166,14 +178,15 @@
+             if(playing && clock-lastWarmAt>=3_000L){lastWarmAt=clock;vm.v1108WarmDemand(item)}
+             if(playing && clock-lastEpgAt>=10_000L){lastEpgAt=clock;vm.ensureEpg(item,priority=true)}
+             val series=vm.v2008FranchiseSeries(item)
+-            if(ready && clock-lastAttemptAt>=5_000L &&
++            if(ready && clock-lastAttemptAt>=(if(series!=null)20_000L else 5_000L) &&
+                 (if(series!=null)collection==null else offer==null)){
+                 lastAttemptAt=clock
+                 if(series!=null){
+                     collection=try{vm.v2008FindCollection(route,item)}
+                         catch(c:kotlinx.coroutines.CancellationException){throw c}
+                         catch(_:Exception){null}
+-                }else{
++                }
++                if(collection==null && offer==null){
+                     val guide=vm.v1102VerifiedGuide(item)
+                     if(guide!=null)offer=vm.v1102FindOffer(route,item,guide)
+                 }
+@@ -187,7 +200,7 @@
+             val valid=ready && (collection?.let{vm.v2008CollectionAllowed(route,item,it)}
+                 ?:offer?.let{vm.v1102CanOffer(route,item,it)}?:false)
+             updateAvailable(valid)
+-            val key=collection?.let{"franchise|"+it.profileId+"|"+item.resumeKey+"|"+it.series.name}?:offer?.key
++            val key=collection?.let{"franchise|"+it.profileId+"|"+item.resumeKey+"|"+it.target.key}?:offer?.key
+             if(valid && key!=null && shownKey!=key){
+                 shownKey=key
+                 budget=V2008VisibleBudget(if(senior)20_000L else 15_000L)
+@@ -208,10 +221,10 @@
+             if(manual)V2008CollectionDialog(saga,accent,{movie->
+                 dismiss();vm.v2008PlayCollection(route,item,saga,movie)
+             },{dismiss()})
+-            else if(auto)V1109PlayerOfferCard(accent,"SMART ON DEMAND · FILMREIHE",saga.series.label,
+-                "${saga.movies.size} Filme aus dieser Reihe sind in deiner Videothek verfügbar.",
+-                "Film frei auswählen – unabhängig vom aktuellen TV-Programm.",
+-                "Filmreihe ansehen","Weiter Live-TV","smart-franchise","smart-franchise-accept","smart-franchise-decline",
++            else if(auto)V1109PlayerOfferCard(accent,"SMART ON DEMAND",saga.target.label,
++                "${saga.movies.size} passende Titel in deiner Videothek.",
++                "Inhalt frei auswählen – unabhängig vom aktuellen TV-Programm.",
++                "Videothek öffnen","Weiter Live-TV","smart-franchise","smart-franchise-accept","smart-franchise-decline",
+                 {auto=false;manual=true;budget?.dismiss()},{dismiss()},{d->dismiss();onZap(d)})
+         }else if(shown!=null && (auto||manual) && vm.v1102CanOffer(route,item,shown)){
+             V1102OfferDialog(shown,{dismiss();vm.v1102Accept(route,item,shown)},{dismiss()},{d->dismiss();onZap(d)},accent)
+--- a/app/src/main/java/de/epimediahub/app/ui/V1108CatalogueCache.kt
++++ b/app/src/main/java/de/epimediahub/app/ui/V1108CatalogueCache.kt
+@@ -37,6 +37,34 @@
+                     setTransactionSuccessful()
+                 }finally{endTransaction()}
+             }
++            if(version<4){
++                beginTransactionNonExclusive()
++                try{
++                    for(column in listOf("poster","cast_names","genre_names","f","ck","ak","gk","lang"))
++                        execSQL("ALTER TABLE catalog ADD COLUMN $column TEXT NOT NULL DEFAULT ''")
++                    var last=0L
++                    while(true){
++                        val rows=rawQuery("SELECT rowid,n,y,cn FROM catalog WHERE rowid>? ORDER BY rowid LIMIT 512",arrayOf(last.toString())).use{c->
++                            buildList{while(c.moveToNext())add(c.getLong(0) to MediaEntry("",c.getString(1),MediaKind.MOVIE,year=c.getString(2),categoryName=c.getString(3)))}
++                        }
++                        if(rows.isEmpty())break
++                        compileStatement("UPDATE catalog SET f=?,ck=?,lang=? WHERE rowid=?").use{stmt->
++                            for((row,m) in rows){
++                                stmt.bindString(1,V2009FilmLabel.key(m))
++                                stmt.bindString(2,V2009ThemedChannels.categoryKey(m.categoryName))
++                                stmt.bindString(3,V2009FilmLabel.language(m).orEmpty())
++                                stmt.bindLong(4,row)
++                                stmt.executeUpdateDelete()
++                            }
++                        }
++                        last=rows.last().first
++                    }
++                    execSQL("CREATE INDEX IF NOT EXISTS catalog_theme_title ON catalog(p,k,f)")
++                    execSQL("CREATE INDEX IF NOT EXISTS catalog_theme_category ON catalog(p,k,ck)")
++                    version=4
++                    setTransactionSuccessful()
++                }finally{endTransaction()}
++            }
+         }
+     }
+     companion object {
+@@ -55,37 +83,56 @@
+     fun count(p:PlaylistProfile,kind:MediaKind):Int =
+         db.rawQuery("SELECT COUNT(*) FROM catalog WHERE p=? AND k=?",
+             arrayOf(identity(p),kind.name)).use{if(it.moveToFirst())it.getInt(0) else 0}
++    private val projection="id,n,y,tm,cat,cn,ext,adult,age,poster,cast_names,genre_names"
++    private fun read(p:PlaylistProfile,kind:MediaKind,sql:String,args:Array<String>):List<MediaEntry> =
++        db.rawQuery(sql,args).use{c->
++            buildList{
++                while(c.moveToNext()){
++                    val id=c.getString(0)
++                    add(MediaEntry(id,c.getString(1),kind,categoryId=c.getString(4),
++                        year=c.getString(2),tmdbId=c.getString(3),categoryName=c.getString(5),
++                        extension=c.getString(6),adult=c.getInt(7)!=0,ageRating=c.getInt(8),
++                        image=c.getString(9),cast=c.getString(10),genre=c.getString(11),
++                        seriesId=if(kind==MediaKind.SERIES)id else "",sourceProfileId=p.id))
++                }
++            }
++        }
+     /** null: no snapshot; empty list: no matching title. */
+     fun find(p:PlaylistProfile,kind:MediaKind,title:String,language:String?=null):List<MediaEntry>?{
+         if(updated(p,kind)==0L)return null
+         val keys=if(kind==MediaKind.MOVIE) V2002EfeIdentity.sqlKeys(title,language)
+             else listOf(title)
+         val slots=keys.joinToString(","){"?"}
+-        return db.rawQuery("SELECT id,n,y,tm,cat,cn,ext,adult,age FROM catalog WHERE p=? AND k=? AND t IN ("+slots+")",
+-            (listOf(identity(p),kind.name)+keys).toTypedArray()).use{c->
+-            buildList{
+-                while(c.moveToNext()){
+-                    val id=c.getString(0)
+-                    add(MediaEntry(id,c.getString(1),kind,categoryId=c.getString(4),
+-                        year=c.getString(2),tmdbId=c.getString(3),categoryName=c.getString(5),
+-                        extension=c.getString(6),adult=c.getInt(7)!=0,ageRating=c.getInt(8),
+-                        seriesId=if(kind==MediaKind.SERIES)id else "",sourceProfileId=p.id))
+-                }
+-            }
+-        }
++        return read(p,kind,"SELECT $projection FROM catalog WHERE p=? AND k=? AND t IN ($slots)",
++            (listOf(identity(p),kind.name)+keys).toTypedArray())
+     }
+     /** Exact title lookups only, batched below SQLite's parameter limit. */
+     fun franchise(p:PlaylistProfile,series:V2008Franchise.Series):List<MediaEntry>?{
+         if(updated(p,MediaKind.MOVIE)==0L)return null
+         return V2008Franchise.titleKeys(series).chunked(400).flatMap{keys->
+             val slots=keys.joinToString(","){"?"}
+-            db.rawQuery("SELECT id,n,y,tm,cat,cn,ext,adult,age FROM catalog WHERE p=? AND k=? AND t IN ("+slots+")",
+-                (listOf(identity(p),MediaKind.MOVIE.name)+keys).toTypedArray()).use{c->
+-                buildList{while(c.moveToNext())add(MediaEntry(c.getString(0),c.getString(1),MediaKind.MOVIE,
+-                    year=c.getString(2),tmdbId=c.getString(3),categoryId=c.getString(4),categoryName=c.getString(5),
+-                    extension=c.getString(6),adult=c.getInt(7)!=0,ageRating=c.getInt(8),sourceProfileId=p.id))}
+-            }
++            read(p,MediaKind.MOVIE,"SELECT $projection FROM catalog WHERE p=? AND k=? AND (t IN ($slots) OR f IN ($slots))",
++                (listOf(identity(p),MediaKind.MOVIE.name)+keys+keys).toTypedArray())
+         }.distinctBy{it.id}
++    }
++    /** Bounded metadata-only lookup. No provider calls and never another playlist. */
++    fun themed(p:PlaylistProfile,kind:MediaKind,target:V2009ThemedChannels.Target,language:String):List<MediaEntry>{
++        if(updated(p,kind)==0L)return emptyList()
++        val predicates=mutableListOf<String>()
++        val params=mutableListOf(identity(p),kind.name,language)
++        for(alias in target.aliases){
++            predicates.add("(f=? OR f LIKE ? OR ck=?)")
++            params.addAll(listOf(alias,alias+" %",alias))
++        }
++        for(g in target.genres){predicates.add("(ck=? OR instr(gk,?)>0)");params.add(g);params.add("|$g|")}
++        if(target.actors.isNotEmpty()){
++            predicates.add(target.actors.joinToString(" AND ",prefix="(",postfix=")"){"instr(ak,?)>0"})
++            params.addAll(target.actors.map{"|$it|"})
++        }
++        // Confirm exact evidence again in the Kotlin matcher. A LIKE prefix is
++        // only a bounded candidate search, not an accepted film identity.
++        return read(p,kind,"SELECT $projection FROM catalog WHERE p=? AND k=? AND adult=0 AND (lang='' OR lang=?) AND ("+
++            predicates.joinToString(" OR ")+") ORDER BY f,id LIMIT 1200",params.toTypedArray())
+     }
+     fun replace(p:PlaylistProfile,kind:MediaKind,entries:List<MediaEntry>,
+         categories:Map<String,String>,checkActive:()->Unit):Int{
+@@ -96,7 +143,7 @@
+         try{
+             database.execSQL("DELETE FROM catalog WHERE p=? AND k=?",arrayOf(key,kind.name))
+             var count=0
+-            database.compileStatement("INSERT OR REPLACE INTO catalog(p,k,id,t,n,y,tm,cat,cn,ext,adult,age) VALUES(?,?,?,?,?,?,?,?,?,?,?,?)").use{stmt->
++            database.compileStatement("INSERT OR REPLACE INTO catalog(p,k,id,t,n,y,tm,cat,cn,ext,adult,age,poster,cast_names,genre_names,f,ck,ak,gk,lang) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)").use{stmt->
+                 for(item in entries){
+                     checkActive()
+                     if(item.kind!=kind || item.id.isBlank() || item.name.isBlank() ||
+@@ -109,6 +156,14 @@
+                     values.forEachIndexed{i,v->stmt.bindString(i+1,v)}
+                     stmt.bindLong(11,if(item.adult)1L else 0L)
+                     stmt.bindLong(12,item.ageRating.toLong())
++                    val category=item.categoryName.ifBlank{categories[item.categoryId].orEmpty()}
++                    val media=item.copy(categoryName=category)
++                    val poster=item.image.takeIf{it.length<=4096 && (it.startsWith("https://",true)||it.startsWith("http://",true))}.orEmpty()
++                    val cast=item.cast.take(2048)
++                    val genre=item.genre.take(1024)
++                    listOf(poster,cast,genre,V2009FilmLabel.key(media),V2009ThemedChannels.categoryKey(category),
++                        V2009ThemedChannels.packed(cast),V2009ThemedChannels.packed(genre),V2009FilmLabel.language(media).orEmpty())
++                        .forEachIndexed{i,v->stmt.bindString(i+13,v)}
+                     stmt.executeInsert()
+                     count++
+                 }
+--- a/app/src/main/java/de/epimediahub/app/ui/V2008Franchise.kt
++++ b/app/src/main/java/de/epimediahub/app/ui/V2008Franchise.kt
+@@ -56,9 +56,9 @@
+             film(1983,"Never Say Never Again","Sag niemals nie","Mai dire mai"),
+             film(1967,"Casino Royale")),
+         Series.FAST to listOf(
+-            film(2001,"The Fast and the Furious","Fast and the Furious","Fast and Furious","Fast & Furious 1"),
+-            film(2003,"2 Fast 2 Furious","Fast & Furious 2"),
+-            film(2006,"The Fast and the Furious Tokyo Drift","Fast & Furious Tokyo Drift","Fast & Furious 3"),
++            film(2001,"The Fast and the Furious","Fast and the Furious","Fast and Furious","Fast e Furious","Fast & Furious 1"),
++            film(2003,"2 Fast 2 Furious","Fast & Furious 2","Fast and the Furious 2","Fast e Furious 2"),
++            film(2006,"The Fast and the Furious Tokyo Drift","Fast & Furious Tokyo Drift","Fast and Furious Tokyo Drift","Fast e Furious Tokyo Drift","Fast & Furious 3","Fast & Furious 3 Tokyo Drift","Fast and Furious 3 Tokyo Drift"),
+             film(2009,"Fast & Furious Neues Modell Originalteile","Fast & Furious Solo parti originali","Fast & Furious","Fast & Furious 4"),
+             film(2011,"Fast Five","Fast & Furious 5"),
+             film(2013,"Fast & Furious 6"),
+@@ -108,7 +108,7 @@
+         val found=Series.entries.filter { s -> when(s){
+             Series.POTTER->Regex("""\bharry\s*potter\b""").containsMatchIn(n)
+             Series.BOND->Regex("""\b(?:007|james\s*bond)\b""").containsMatchIn(n)
+-            Series.FAST->Regex("""\bfast\s*(?:and\s*)?furious\b|\bfast\s+saga\b""").containsMatchIn(n)
++            Series.FAST->Regex("""\bfast\s*(?:and\s*(?:the\s*)?|e\s*)?furious\b|\bfast\s+saga\b""").containsMatchIn(n)
+             Series.RINGS->Regex("""\b(?:herr der ringe|signore degli anelli|lord of the rings)\b""").containsMatchIn(n)
+             Series.HOBBIT->Regex("""\bhobbit\b""").containsMatchIn(n)
+             Series.JURASSIC->Regex("""\bjurassic (?:park|world)\b""").containsMatchIn(n)
+@@ -116,36 +116,36 @@
+             Series.MATRIX->Regex("""\bmatrix\b""").containsMatchIn(n)
+             Series.PIRATES->Regex("""\b(?:fluch der karibik|pirati dei caraibi|pirates of the caribbean)\b""").containsMatchIn(n)
+         }}
+-        return found.singleOrNull()?.takeIf{themed || n in setOf("harry potter","james bond","007","fast and furious","fast furious","fast saga","der herr der ringe","il signore degli anelli","the lord of the rings","der hobbit","lo hobbit","the hobbit","jurassic park","jurassic world","john wick","matrix","fluch der karibik","pirati dei caraibi","pirates of the caribbean")}
++        return found.singleOrNull()?.takeIf{themed || n in setOf("harry potter","james bond","007","fast and furious","fast and the furious","the fast and the furious","fast e furious","fast furious","fast saga","der herr der ringe","il signore degli anelli","the lord of the rings","der hobbit","lo hobbit","the hobbit","jurassic park","jurassic world","john wick","matrix","fluch der karibik","pirati dei caraibi","pirates of the caribbean")}
+     }
+     fun titleKeys(series:Series):List<String>{
+         return films.getValue(series).flatMap{film->
+-            val base=film.titles
++            val base=if(series==Series.FAST)film.titles.flatMap{t->listOf(t,t.replace("fast and furious","fast and the furious"),t.replace("fast and furious","fast e furious"),t.replace("fast and furious","fast furious"))}.distinct() else film.titles
+             val qualified=if(series==Series.BOND)base+base.flatMap{listOf("007 $it","james bond $it","james bond 007 $it","007 james bond $it","agente 007 $it")} else base
+             qualified.flatMap{listOf(it,"$it ${film.year}")}.flatMap{listOf(it,"de $it","deu $it","ger $it","it $it","ita $it")}
+         }.distinct()
+     }
+     fun pick(series:Series,entries:List<MediaEntry>,wanted:String):List<MediaEntry>{
+-        if(wanted !in setOf("DE","IT"))return emptyList()
++        if(wanted !in setOf("DE","IT","EN"))return emptyList()
+         val byFilm=linkedMapOf<Int,MutableList<MediaEntry>>()
+         val catalogue=films.getValue(series)
+         for(m in entries){
+             if(m.kind!=MediaKind.MOVIE || m.id.isBlank() || m.adult)continue
+-            val tagged=language(m)
++            val tagged=V2009FilmLabel.language(m)
+             if(tagged!=null && tagged!=wanted)continue
+-            val normalized=normal(m.name,m.year)
++            val normalized=normal(V2009FilmLabel.display(m),m.year).let{if(series==Series.FAST)it.replace("fast and the furious","fast and furious").replace("fast e furious","fast and furious").replace("fast furious","fast and furious") else it}
+             val year=m.year.takeIf{it.matches(Regex("""(?:19|20)\d{2}"""))}
+                 ?:V1104MovieIndex.eventYear(de.epimediahub.app.model.EpgItem(title=m.name,description="",start=0,end=0))
+                 ?:numberYear.find(normalized)?.groupValues?.get(1)
+             val key=normalized.replace(numberYear,"").let{if(series==Series.BOND)it.replace(bondPrefix,"") else it}
+             val matches=catalogue.indices.filter{idx->
+-                (key in catalogue[idx].titles || normalized in catalogue[idx].titles) &&
++                (key in catalogue[idx].titles || normalized in catalogue[idx].titles || (series==Series.FAST && catalogue[idx].titles.any{it.replace("fast and the furious","fast and furious").replace("fast e furious","fast and furious").replace("fast furious","fast and furious")==key})) &&
+                     (year==null || year==catalogue[idx].year)}
+             val idx=matches.singleOrNull()?:continue // ambiguous remake or unnumbered Fast & Furious
+             byFilm.getOrPut(idx){mutableListOf()}.add(m)
+         }
+         return byFilm.toSortedMap().values.map { choices ->
+-            choices.sortedWith(compareByDescending<MediaEntry>{language(it)==wanted}
++            choices.sortedWith(compareByDescending<MediaEntry>{V2009FilmLabel.language(it)==wanted}
+                 .thenByDescending{Regex("""(?i)\b(?:4k|uhd|2160p)\b""").containsMatchIn(it.name)}
+                 .thenByDescending{Regex("""(?i)\b(?:fhd|1080p)\b""").containsMatchIn(it.name)}
+                 .thenBy{it.id}).first()
+@@ -159,4 +159,4 @@
+         }
+     }
+ }
+-internal data class V2008Collection(val series:V2008Franchise.Series,val profileId:String,val profileIdentity:String,val language:String,val movies:List<MediaEntry>)
++internal data class V2008Collection(val target:V2009ThemedChannels.Target,val profileId:String,val profileIdentity:String,val language:String,val movies:List<MediaEntry>)
+--- /dev/null
++++ b/app/src/main/java/de/epimediahub/app/ui/V2009ThemedChannels.kt
+@@ -0,0 +1,154 @@
++package de.epimediahub.app.ui
++
++import de.epimediahub.app.model.MediaEntry
++import de.epimediahub.app.model.MediaKind
++import java.text.Normalizer
++import java.util.Locale
++
++/** Clean presentation titles separately from stream IDs and the EPG matcher. */
++internal object V2009FilmLabel {
++    private val prefix=Regex("""^\s*(?:[\[({|]\s*)?([A-Z]{2,3})(?:\s*[-:|_\])}]\s*|\s+)(?:[\])}|]\s*)?(?=\S)""")
++    private val codes=mapOf("DE" to "DE","DEU" to "DE","GER" to "DE","IT" to "IT","ITA" to "IT","EN" to "EN","ENG" to "EN","UK" to "EN","US" to "EN","FR" to "FR","FRA" to "FR","ES" to "ES","SPA" to "ES","TR" to "TR","PL" to "PL","PT" to "PT","AL" to "AL","GR" to "GR")
++    private val explicitPrefix=Regex("""(?i)^\s*(?:[\[({|]\s*)?(?:DEU|DE|GER|ITA|IT|ENG|EN|UK|US|FR|FRA|ES|SPA|TR|PL|PT|AL|GR)(?:\s*[-:|_–—]\s*|\s*[\])}]\s*)(?:[\])}|]\s*)?""")
++    private val format=Regex("""(?i)(?:\s+|\s*[-|_:\[(]+\s*)(?:4K|8K|UHD|FHD\+?|FULL HD|HD|SD|2160P|1080P|720P|HEVC|H\.?26[45]|X26[45]|REMUX|BLURAY|WEB[- ]?DL|HDR10?\+?|DOLBY VISION|MULTI(?:LANG)?|DUAL(?: AUDIO)?|ITA|DEU|GER|ENG|AAC|AC3|EAC3|DDP?5[.]1)\s*[\])]*\s*$""")
++    private val taggedLanguage=Regex("""(?i)\s*(?:\[|\(|[-|:]\s*)(DE|DEU|GER|IT|ITA|EN|ENG|FR|FRA|ES|SPA|TR|PL|PT)\s*[\])]?\s*$""")
++    private val yearEnd=Regex("""\s*(?:\((19\d{2}|20\d{2})\)|\[(19\d{2}|20\d{2})\]|[-–—|:]\s*(19\d{2}|20\d{2}))\s*$""")
++    private val extension=Regex("""(?i)\.(?:mp4|mkv|avi|m4v|ts)$""")
++    private fun prefixMatch(s:String)=prefix.find(s)?.takeIf{it.groupValues[1] in codes}
++    fun language(m:MediaEntry):String? =
++        V1104MovieIndex.language(m.name)?:prefixMatch(m.name)?.let{codes[it.groupValues[1]]}
++        ?:taggedLanguage.find(m.name)?.let{codes[it.groupValues[1].uppercase(Locale.ROOT)]}
++        ?:V2000Language.categoryLanguage(m.categoryName)
++    fun releaseYear(m:MediaEntry):String =
++        m.year.takeIf{it.matches(Regex("""(?:19|20)\d{2}"""))}.orEmpty().ifBlank{
++            V1104MovieIndex.eventYear(de.epimediahub.app.model.EpgItem(m.name,"",0,0)).orEmpty()
++        }
++    fun display(raw:String,year:String=""):String {
++        var s=raw.trim()
++        repeat(3){s=explicitPrefix.replace(s,"").trim();prefixMatch(s)?.let{s=s.substring(it.range.last+1).trim()}}
++        repeat(12){
++            val old=s
++            s=extension.replace(s,"").trim()
++            s=taggedLanguage.replace(s,"").trim()
++            s=format.replace(s,"").trim()
++            s=yearEnd.replace(s,"").trim()
++            // Do not strip meaningful title numbers such as Blade Runner 2049.
++            if(year.matches(Regex("""(?:19|20)\d{2}""")))
++                s=s.replace(Regex("""\s+"""+year+"""$"""),"").trim()
++            s=s.trimEnd(' ','-','|',':','_')
++            if(s==old)return s.ifBlank{raw.trim()}
++        }
++        return s.ifBlank{raw.trim()}
++    }
++    fun display(m:MediaEntry)=display(m.name,releaseYear(m))
++    fun key(raw:String):String=Normalizer.normalize(raw,Normalizer.Form.NFKD)
++        .replace(Regex("""\p{M}+"""),"").lowercase(Locale.ROOT).replace("&"," and ")
++        .replace(Regex("""[^\p{L}\p{N}]+""")," ").trim()
++    fun key(m:MediaEntry)=key(display(m))
++}
++
++/** A themed live channel is an invitation to browse the current playlist,
++ * not a claim about what is on air. No fabricated or cross-playlist VOD. */
++internal object V2009ThemedChannels {
++    data class Target(val label:String,val key:String,val known:V2008Franchise.Series?=null,
++        val genres:Set<String> = emptySet(),val actors:List<String> = emptyList(),
++        val aliases:Set<String> = setOf(key),val franchisePrefix:Boolean=false)
++    private val aroundClock=Regex("""(?i)\b(?:24\s*[/x×:_-]\s*7|7\s*[/x×:_-]\s*24|24\s*7|7\s*24|24\s*(?:h|hours|ore|stunden)|non[- ]?stop|marathon|maratona)\b""")
++    private val brand=Regex("""(?i)^\s*(?:eagle\s+(?:cinema|kino|sinema)|(?:cinema|kino|sinema)\s+eagle)\b[\s:|_\-]*""")
++    private val categoryGeneric=Regex("""(?i)^(?:all|alle|tutti|film|filme|movies|series|serien|serie|cinema|kino|sinema|tv|channels|sender|kanale|kanäle|live|eagle|collection|collezione|filmreihe)(?:\s|$)""")
++    private val decorations=Regex("""(?i)^(?:cinema|kino|sinema|filmreihe|collection|collezione|saga|tv series|serie tv|serien|series|serie|filme|movies|film)\b[\s:|_\-]+""")
++    private val aliasesByFamily=listOf(
++        setOf("star wars","krieg der sterne","guerre stellari"),
++        setOf("spider man","spiderman","uomo ragno","l uomo ragno"),
++        setOf("batman","the dark knight","der dunkle ritter","il cavaliere oscuro"),
++        setOf("superman"),setOf("rocky","creed"),setOf("rambo"),
++        setOf("transformers"),setOf("mission impossible"),setOf("indiana jones"),
++        setOf("terminator"),setOf("alien","aliens","alien covenant","alien romulus","alien resurrection","alien die wiedergeburt","alien la clonazione","prometheus"),setOf("predator","predators","the predator","predator upgrade","predator badlands","prey"),
++        setOf("resident evil"),setOf("scream","scream 2","scream 3","scream 4","scream vi"),setOf("saw","saw ii","saw iii","saw iv","saw v","saw vi","saw 3d","saw x","jigsaw","spiral"),
++        setOf("shrek"),setOf("ice age","eiszeit","l era glaciale","era glaciale"),
++        setOf("kung fu panda"),setOf("madagascar"),setOf("despicable me","ich einfach unverbesserlich","cattivissimo me"),
++        setOf("finding nemo","findet nemo","alla ricerca di nemo","finding dory","findet dorie","alla ricerca di dory"),
++        setOf("toy story"),setOf("cars","cars 2","cars 3"),setOf("the hunger games","die tribute von panem","hunger games"),
++        setOf("twilight"),setOf("the avengers","avengers","i vendicatori"),
++        setOf("iron man"),setOf("captain america"),setOf("thor","thor the dark world","thor ragnarok","thor love and thunder"),setOf("guardians of the galaxy","guardiani della galassia"),
++        setOf("die hard","stirb langsam","trappola di cristallo"),
++        setOf("home alone","kevin allein zu haus","mamma ho perso l aereo","mamma ho riperso l aereo"),
++        setOf("back to the future","zuruck in die zukunft","ritorno al futuro"),
++        setOf("the walking dead"),setOf("breaking bad"),setOf("game of thrones","il trono di spade","das lied von eis und feuer"),
++        setOf("money heist","haus des geldes","la casa di carta","la casa de papel")
++    )
++    private val genreGroups=listOf(
++        setOf("horror","orrore","grusel"),setOf("action","azione"),
++        setOf("komodie","komodien","comedy","comedies","commedia","commedie"),
++        setOf("science fiction","sci fi","fantascienza"),setOf("thriller"),
++        setOf("drama","dramma","drammatico"),setOf("western"),
++        setOf("krimi","crime","poliziesco"),setOf("animation","animazione","zeichentrick"),
++        setOf("romantik","romance","romantico"),setOf("abenteuer","adventure","avventura"),
++        setOf("fantasy","fantastico"),setOf("dokumentation","documentary","documentari")
++    )
++    private val categoryWords=Regex("""^(?:(?:de|deu|ger|it|ita|en|eng|uk|us|fr|es|tr|pl|pt|al|gr)\s+)?(?:(?:film|filme|movies|serie|serien|series|cinema|kino|collection|collezione|saga|vod)\s+)*""")
++    fun categoryKey(raw:String):String=V2009FilmLabel.key(V2009FilmLabel.display(raw)).replace(categoryWords,"").trim()
++    fun tokens(raw:String):Set<String> = raw.split(Regex("""[,;|/]""")).map{V2009FilmLabel.key(it)}.filter{it.isNotBlank()}.toSet()
++    fun packed(raw:String):String=tokens(raw).joinToString("|",prefix="|",postfix="|")
++    fun target(name:String,category:String):Target?{
++        val n=V2009FilmLabel.display(V2004EpgIdentity.clean(name).label).replace(Regex("""(?i)\s*[\[(]?(?:VIP|RAW|FHD\+?|QHD|HEVC|H\.?26[45])[\])]?\s*$"""),"").trim()
++        val decorated=aroundClock.containsMatchIn(name)||aroundClock.containsMatchIn(n)||aroundClock.containsMatchIn(category)||brand.containsMatchIn(n)||brand.containsMatchIn(V2004EpgIdentity.clean(category).label)
++        val known=V2008Franchise.channel(name,category)
++        if(known!=null)return Target(known.label,"known:"+known.name,known)
++        if(!decorated)return null
++        var label=aroundClock.replace(n," ").trim(' ','-',':','|','_','(',')','[',']')
++        repeat(3){label=decorations.replace(brand.replace(label,""),"").trim(' ','-',':','|','_','(',')','[',']')}
++        label=label.replace(Regex("""(?i)\s+(?:cinema|kino|sinema|24h|channel|sender|tv|collection|collezione)$"""),"").trim()
++        val key=V2009FilmLabel.key(label)
++        if(key.length<2 || key in setOf("24 7","7 24","24","eagle cinema","eagle kino","film","filme","movies","series","serien","serie","cinema","kino","tv","alle filme","all movies","tutti i film","live","24 7 cinema") ||
++            (categoryGeneric.matches(key)))return null
++        val genres=genreGroups.firstOrNull{key in it}.orEmpty()
++        val family=aliasesByFamily.firstOrNull{key in it}
++        // Actor evidence is an exact cast name (or exact collection category),
++        // never a title containing an actor's surname.
++        val people=key.split(" and "," e "," und ").takeIf{parts->parts.all{it.split(" ").size in 2..5 && it.none(Char::isDigit)}}.orEmpty()
++        return Target(label,key,genres=genres,actors=people,aliases=family?:setOf(key),franchisePrefix=family!=null && family.none{it in setOf("alien","predator","saw","cars","thor","scream")})
++    }
++    fun titleMatch(target:Target,m:MediaEntry):Boolean{
++        val key=V2009FilmLabel.key(m)
++        if(key in target.aliases)return true
++        if(m.kind!=MediaKind.MOVIE)return false
++        val alias=target.aliases.sortedByDescending{it.length}.firstOrNull{key.startsWith(it+" ")}?:return false
++        val rest=key.removePrefix(alias+" ")
++        if(target.franchisePrefix && !Regex("""\b(?:documentary|dokumentation|doku|documentario|parody|parodie|parodia|making of|behind the scenes|trailer|review|recensione|fan film)\b""").containsMatchIn(rest))return true
++        return Regex("""^(?:\d{1,2}|ii|iii|iv|v|vi|vii|viii|ix|x)(?:\s|$)""").containsMatchIn(rest) ||
++            Regex("""^(?:teil|part|parte|chapter|kapitel|capitolo)\s+(?:\d{1,2}|i|ii|iii|iv|v|vi|vii|viii|ix|x)(?:\s|$)""").containsMatchIn(rest)
++    }
++    fun matches(target:Target,m:MediaEntry):Boolean{
++        if(titleMatch(target,m))return true
++        val category=categoryKey(m.categoryName)
++        if(category in target.aliases)return true
++        if(target.genres.isNotEmpty() && (category in target.genres || tokens(m.genre).any{it in target.genres}))return true
++        return target.actors.isNotEmpty() && tokens(m.cast).containsAll(target.actors)
++    }
++    private fun quality(m:MediaEntry)=when{
++        Regex("""(?i)\b(?:4k|uhd|2160p)\b""").containsMatchIn(m.name)->3
++        Regex("""(?i)\b(?:fhd|1080p)\b""").containsMatchIn(m.name)->2
++        Regex("""(?i)\b(?:hd|720p)\b""").containsMatchIn(m.name)->1
++        else->0
++    }
++    fun pick(target:Target,rows:List<MediaEntry>,language:String,limit:Int=240):List<MediaEntry>{
++        if(language !in setOf("DE","IT","EN"))return emptyList()
++        val usable=rows.filter{it.kind in setOf(MediaKind.MOVIE,MediaKind.SERIES) && it.id.isNotBlank() &&
++            !it.adult && V2009FilmLabel.language(it).let{tag->tag==null||tag==language}}
++        target.known?.let{known->return V2008Franchise.pick(known,usable,language)}
++        val sorted=usable.filter{matches(target,it)}.sortedWith(
++            compareByDescending<MediaEntry>{V2009FilmLabel.language(it)==language}
++                .thenByDescending{titleMatch(target,it)}.thenByDescending{quality(it)}
++                .thenByDescending{it.image.isNotBlank()}.thenBy{it.id})
++        val knownIds=mutableSetOf<String>()
++        val titles=mutableSetOf<String>()
++        return sorted.filter{m->
++            val id=m.tmdbId.takeIf{it.matches(Regex("""[1-9]\d{0,9}"""))}?.let{m.kind.name+":"+it}
++            val title=m.kind.name+":"+V2009FilmLabel.key(m)+":"+V2009FilmLabel.releaseYear(m)
++            if((id!=null && id in knownIds) || title in titles)false
++            else{if(id!=null)knownIds.add(id);titles.add(title);true}
++        }.sortedWith(compareBy<MediaEntry>{!titleMatch(target,it)}.thenBy{V2009FilmLabel.key(it)}.thenBy{V2009FilmLabel.releaseYear(it)})
++            .take(limit)
++    }
++}
+--- /dev/null
++++ b/app/src/test/java/de/epimediahub/app/ui/V2009ThemedChannelsTest.kt
+@@ -0,0 +1,73 @@
++package de.epimediahub.app.ui
++
++import de.epimediahub.app.model.*
++import org.junit.Assert.*
++import org.junit.Test
++
++class V2009ThemedChannelsTest {
++    private fun movie(id:String,name:String,year:String="",category:String="",cast:String="",genre:String="",tmdb:String="") =
++        MediaEntry(id,name,MediaKind.MOVIE,year=year,categoryName=category,cast=cast,genre=genre,tmdbId=tmdb)
++    @Test fun italianFastAndFuriousVariations(){
++        val f=V2008Franchise
++        for(name in listOf("IT: Eagle Cinema Fast and Furious","IT: Fast and the Furious 24/7","IT Fast e Furious 7/24")){
++            assertEquals(V2008Franchise.Series.FAST,f.channel(name,""))
++        }
++        val rows=listOf(movie("one","IT: Fast and Furious","2001"),movie("two","IT: Fast e Furious 2","2003"),
++            movie("four","IT: Fast & Furious (2009) UHD"),movie("nine","IT: Fast and the Furious 9","2021"),
++            movie("de","DE: Fast & Furious 5","2011"))
++        assertEquals(listOf("one","two","four","nine"),f.pick(V2008Franchise.Series.FAST,rows,"IT").map{it.id})
++    }
++    @Test fun genericChannelRequiresThemingEvidence(){
++        val t=V2009ThemedChannels
++        assertEquals("breaking bad",t.target("DE: Breaking Bad 24/7 HEVC","")!!.key)
++        assertEquals("bruce willis",t.target("IT: Eagle Cinema Bruce Willis","")!!.key)
++        assertEquals("bud spencer and terence hill",t.target("DE: Bud Spencer & Terence Hill","24/7")!!.key)
++        assertNull(t.target("DE: Sky Cinema Premieren HD","DE Cinema"))
++        assertNull(t.target("DE: RTL FHD","Deutsche Sender"))
++    }
++    @Test fun unknownFilmSeriesOnlyMatchesExactOrNumberedInstallments(){
++        val t=V2009ThemedChannels.target("DE: Ocean Adventure 24/7","")!!
++        val rows=listOf(movie("1","DE: Ocean Adventure HD"),movie("2","DE: Ocean Adventure 2 FHD"),
++            movie("no","DE: Ocean Adventure Documentary"),movie("foreign","IT: Ocean Adventure 3"))
++        assertEquals(listOf("1","2"),V2009ThemedChannels.pick(t,rows,"DE").map{it.id})
++    }
++    @Test fun castUsesExactNamesAndBothMembersOfDuo(){
++        val t=V2009ThemedChannels.target("IT: Eagle Cinema Bud Spencer e Terence Hill","")!!
++        val rows=listOf(movie("a","IT: Pari e dispari",cast="Bud Spencer, Terence Hill"),
++            movie("b","IT: Banana Joe",cast="Bud Spencer"),movie("c","IT: A film",cast="Bud Spencer Jr, Terence Hill"))
++        assertEquals(listOf("a"),V2009ThemedChannels.pick(t,rows,"IT").map{it.id})
++    }
++    @Test fun genreMatchesRealMetadataOrCategory(){
++        val t=V2009ThemedChannels.target("IT: Cinema Horror 24H","")!!
++        val rows=listOf(movie("ok","IT: A",genre="Azione, Orrore"),
++            movie("cat","IT: B",category="IT: Film Horror"),movie("wrong","IT: Horror Story",genre="Commedia"))
++        assertEquals(setOf("ok","cat"),V2009ThemedChannels.pick(t,rows,"IT").map{it.id}.toSet())
++    }
++    @Test fun seriesReturnCorrectKind(){
++        val t=V2009ThemedChannels.target("IT: La casa di carta 7/24","")!!
++        val rows=listOf(MediaEntry("ser","IT: Haus des Geldes",MediaKind.SERIES,seriesId="ser"),
++            MediaEntry("other","IT: Casa di carta documentario",MediaKind.SERIES))
++        assertEquals(listOf("ser"),V2009ThemedChannels.pick(t,rows,"IT").map{it.id})
++    }
++    @Test fun dedupPrefersLanguageAndQualityPreservesDistinctRemakes(){
++        val t=V2009ThemedChannels.target("DE: Testfilm 24/7","")!!
++        val rows=listOf(movie("sd","DE: Testfilm HD","2001",tmdb="1"),
++            movie("hd","DE: Testfilm 4K","2001",tmdb="1"),movie("other","DE: Testfilm","2010",tmdb="2"),
++            movie("it","IT: Testfilm 4K","2001",tmdb="1"))
++        assertEquals(setOf("hd","other"),V2009ThemedChannels.pick(t,rows,"DE").map{it.id}.toSet())
++    }
++    @Test fun labelsRemoveProviderMetadataButPreserveRealTitleNumbers(){
++        val d=V2009FilmLabel
++        assertEquals("Fast & Furious 9",d.display("(IT-) Fast & Furious 9 - 2021 [FHD] (ITA).mkv","2021"))
++        assertEquals("Blade Runner 2049",d.display("DE: Blade Runner 2049 (2017) UHD","2017"))
++        assertEquals("2012",d.display("2012","2009"))
++        assertEquals("It",d.display("It (2017)"))
++        assertEquals("Il cavaliere oscuro",d.display("IT Il cavaliere oscuro - 2008"))
++    }
++    @Test fun localizedFamiliesMatchSubtitlesButNotDocumentaries(){
++        val t=V2009ThemedChannels.target("IT: Eagle Cinema Star Wars","")!!
++        val rows=listOf(movie("a","IT: Star Wars Una nuova speranza"),movie("b","IT: Guerre stellari"),
++            movie("c","IT: Star Wars Making Of"),movie("d","DE: Krieg der Sterne"))
++        assertEquals(setOf("a","b"),V2009ThemedChannels.pick(t,rows,"IT").map{it.id}.toSet())
++    }
++}

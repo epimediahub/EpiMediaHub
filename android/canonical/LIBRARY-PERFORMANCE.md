@@ -1,0 +1,7 @@
+# Library performance — internal 2.0 candidate
+
+Bounded top-K ranking for 36 preview / 300 detail entries uses O(K) retained ranking memory and O(N log K) worst-case ranking work, preserves the exact old result including duplicate IDs, timestamps, profile isolation, and stable ties. Local standalone Kotlin/JVM verification: 402 exact-reference comparisons (400 randomized and two on 250,000 entries) passed. Local desktop timing for three top-36 selections: old sort 555 ms, new 83 ms; not a TV benchmark or full-library latency claim.
+
+Reuse already prepared VOD category rows rather than filtering the whole catalogue repeatedly. Keep the 300-item recent page; no change to catalogue size, parental binding or profile identities. Share existing library cancellation/generation gate for item and episode loading; no stale results after navigation/profile changes. Propagate cancellation and avoid redundant copies. Log only kind, number of rows, cache reuse and elapsed milliseconds, not URLs or programme names. Existing daily durable Smart On Demand metadata cache and Smart route arbitration remain unchanged.
+
+Limitations: CI and device tests pending; provider request cancellation remains cooperative (blocking network reads may finish later), foreground catalogue loading still fetches full lists, no new artwork loader or pagination, app startup and actual RAM/latency need measurement. No public release.
