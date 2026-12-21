@@ -11,8 +11,8 @@ import subprocess
 import zipfile
 
 PACKAGE = 'de.epimediahub.app'
-VERSION = '2.0.0'
-CODE = 2005
+VERSION = '2.0.1'
+CODE = 2006
 MIN_SDK = 25
 CERT = '7939e7ddcbaba56f03d5fb0833d8a580b7797c12c4cce378ca086c46f1b36d8e'
 INTRO_SHA = '6e45d9e082e2d29b3a882f3026d31e828a90c504dd9f759b1116455bec357c56'
@@ -60,16 +60,16 @@ def main():
         signer = subprocess.check_output([args.apksigner,'verify','--min-sdk-version','25','--print-certs',str(src)], text=True)
         arches = validate_metadata(badging, signer, abi)
         validate_archive(src, abi)
-        name = f'EpiMediaHub-Android-v2.0.0-{abi}.apk'
+        name = f'EpiMediaHub-Android-v2.0.1-{abi}.apk'
         dst = args.output / name
         shutil.copyfile(src, dst)
         sha = digest(dst)
         require(sha == digest(src), 'copied APK digest mismatch')
         records[abi] = {'file':name,'sha256':sha,'bytes':dst.stat().st_size,'nativeAbis':arches}
         print(f'{abi}: package, version, API, ABI, certificate, V7 intro and SHA256 verified',flush=True)
-    manifest = {'testOnly':True,'package':PACKAGE,'version':VERSION,'versionCode':CODE,'minSdk':MIN_SDK,'certificateSha256':CERT,'introSha256':INTRO_SHA,'gitCommit':os.environ.get('GITHUB_SHA',''),'buildRun':os.environ.get('GITHUB_RUN_ID',''),'apks':records}
+    manifest = {'testOnly':False,'package':PACKAGE,'version':VERSION,'versionCode':CODE,'minSdk':MIN_SDK,'certificateSha256':CERT,'introSha256':INTRO_SHA,'gitCommit':os.environ.get('GITHUB_SHA',''),'buildRun':os.environ.get('GITHUB_RUN_ID',''),'apks':records}
     (args.output/'candidate-manifest.json').write_text(json.dumps(manifest,indent=2)+'\n')
     (args.output/'SHA256SUMS.txt').write_text(''.join(f'{r["sha256"]}  {r["file"]}\n' for r in records.values()))
-    print('Signed internal test APKs verified; no publication',flush=True)
+    print('Official signed APKs verified; awaiting publication gate',flush=True)
 
 if __name__ == '__main__': main()

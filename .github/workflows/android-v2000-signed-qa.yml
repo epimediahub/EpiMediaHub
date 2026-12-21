@@ -1,4 +1,4 @@
-name: EpiMediaHub 2.0 · Signed internal test APKs
+name: EpiMediaHub 2.0.1 · Official release
 on:
   push:
     branches: [qa/epimediahub-2.0-signed-rc1]
@@ -102,6 +102,11 @@ jobs:
         run: python3 android/signed-qa/apply_visual_guide_v2006.py "$PROJECT_ROOT"
       - name: Apply exact station aliases and VIP-first SmartStream
         run: python3 android/signed-qa/apply_smartstream_v2007.py "$PROJECT_ROOT"
+      - name: Apply SmartStream, Smart EPG and 24/7 movie collection improvements
+        run: |
+          set -euo pipefail
+          patch --dry-run --fuzz=0 --batch -p1 -d "$PROJECT_ROOT" < android/signed-qa/smart_v2008.patch
+          patch --fuzz=0 --batch -p1 -d "$PROJECT_ROOT" < android/signed-qa/smart_v2008.patch
       - uses: actions/setup-java@v5
         with:
           distribution: temurin
@@ -335,6 +340,16 @@ jobs:
           assert len(new)==1 and int(new[0].attrib["tests"])>=7
           assert not any(int(new[0].attrib[k]) for k in ("failures","errors","skipped"))
           CHECK
+      - name: Assert HDMI, film collection, language and failover regression tests
+        run: |
+          cd "$PROJECT_ROOT/app/build/test-results/testDebugUnitTest"
+          python3 - <<'CHECK'
+          import glob, xml.etree.ElementTree as ET
+          suites=[ET.parse(p).getroot() for p in glob.glob("TEST-*.xml")]
+          new=[s for s in suites if "V2008SmartRegressionTest" in s.attrib["name"]]
+          assert len(new)==1 and int(new[0].attrib["tests"])>=8
+          assert not any(int(new[0].attrib[k]) for k in ("failures","errors","skipped"))
+          CHECK
       - name: Summarize all direct-build tests
         run: |
           python3 - <<'PY'
@@ -347,7 +362,7 @@ jobs:
               print("### Direct source build — no historical patches",file=out)
               for k,v in sums.items(): print(f"- {k}: {v}",file=out)
           PY
-      - name: Configure official signing from repository secret for the approved internal build
+      - name: Configure official signing from repository secret
         env:
           ANDROID_KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_B64 }}
           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
@@ -363,7 +378,7 @@ jobs:
           echo "ANDROID_KEYSTORE_PATH=$KEYSTORE" >> "$GITHUB_ENV"
           keytool -list -keystore "$KEYSTORE" -storepass:env ANDROID_KEYSTORE_PASSWORD -alias epimediahub >/dev/null
           python3 android/signed-qa/prepare_candidate.py "$PROJECT_ROOT" signing
-      - name: Assemble officially signed internal test APKs
+      - name: Assemble officially signed release APKs
         env:
           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
         shell: bash
@@ -378,14 +393,13 @@ jobs:
           sdk="$ANDROID_HOME/build-tools/35.0.0"
           python3 android/signed-qa/verify_candidate.py --source "$PROJECT_ROOT/app/build/outputs/apk/release" --output signed-candidate --aapt "$sdk/aapt" --apksigner "$sdk/apksigner"
           python3 android/signed-qa/verify_white_icon.py --aapt "$sdk/aapt" --reference "$PROJECT_ROOT/app/src/main/res/drawable-nodpi/epimediahub_white_launcher_v2000.png" --apks signed-candidate
-          cp android/signed-qa/Install-EpiMediaHub-2.0-FireTV.ps1 signed-candidate/
       - name: Remove temporary signing material
         if: always()
         run: rm -f -- "$RUNNER_TEMP/epimediahub-release.jks"
-      - name: Upload signed test APKs and Fire TV installation script (no release publication)
+      - name: Upload verified official signed APKs for the release job
         uses: actions/upload-artifact@v4
         with:
-          name: EpiMediaHub-v2000-signed-FireTV-test
+          name: EpiMediaHub-v2001-signed-official
           path: signed-candidate/
           retention-days: 7
           if-no-files-found: error
@@ -397,3 +411,38 @@ jobs:
           retention-days: 7
           if-no-files-found: warn
 
+
+  publish-official:
+    needs: signed-test-build
+    if: github.repository == 'epimediahub/EpiMediaHub' && github.ref == 'refs/heads/qa/epimediahub-2.0-signed-rc1' && needs.signed-test-build.result == 'success'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 75
+    permissions:
+      contents: write
+      actions: read
+    concurrency:
+      group: epimediahub-android-stable-publish
+      cancel-in-progress: false
+    env:
+      GH_REPO: epimediahub/EpiMediaHub
+      GH_TOKEN: ${{ github.token }}
+      BUILD_SHA: ${{ github.sha }}
+      BUILD_RUN: ${{ github.run_id }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+          sparse-checkout: |
+            .github/scripts/publish-v2001.py
+      - name: Verify the exact successful signed build and promote the official updater
+        run: python3 -u .github/scripts/publish-v2001.py publish
+      - name: Verify live In-App-Updater and all three server APKs
+        run: python3 -u .github/scripts/publish-v2001.py probe
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: EpiMediaHub-v2001-EPG-reference-coverage
+          path: epg-coverage.json
+          if-no-files-found: warn
+          retention-days: 7
