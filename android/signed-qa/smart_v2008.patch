@@ -1,0 +1,837 @@
+--- a/app/src/main/java/de/epimediahub/app/MainViewModel.kt
++++ b/app/src/main/java/de/epimediahub/app/MainViewModel.kt
+@@ -1383,6 +1383,48 @@
+     internal fun v1102Restarting(item:MediaEntry)=v1102RestartKey==item.resumeKey
+     internal fun v1102Resume(item:MediaEntry):Long=if(v1102Restarting(item))0L else resume(item)
+ 
++    internal fun v2008FranchiseSeries(live:MediaEntry):V2008Franchise.Series? =
++        V2008Franchise.channel(live.name,_ui.value.categories.firstOrNull{it.id==live.categoryId}?.name.orEmpty())
++    internal fun v2008CollectionAllowed(route:V1100Route,live:MediaEntry,collection:V2008Collection):Boolean {
++        val state=_ui.value
++        val profile=state.active?:return false
++        return v2000OptionalReady(route,live,V1100TunePriority.OptionalWork.DEMAND) &&
++            V1102Options.enabled(getApplication<Application>(),"ondemand") &&
++            !(state.parentalSettings.hasPin && state.parentalSettings.lockAdult) &&
++            profile.id==collection.profileId && V1108CatalogueCache.identity(profile)==collection.profileIdentity && v1110RouteReady(profile) &&
++            v2008FranchiseSeries(live)==collection.series
++    }
++    internal suspend fun v2008FindCollection(route:V1100Route,live:MediaEntry):V2008Collection? {
++        if(!v2000OptionalReady(route,live,V1100TunePriority.OptionalWork.DEMAND))return null
++        val state=_ui.value
++        if(state.parentalSettings.hasPin && state.parentalSettings.lockAdult)return null
++        val profile=state.active?:return null
++        val series=v2008FranchiseSeries(live)?:return null
++        val category=state.categories.firstOrNull{it.id==live.categoryId}?.name.orEmpty()
++        val language=V2004EpgIdentity.country(live.name,category,"AUTO")
++            ?:V2000Language.resolve(live.name,category,java.util.Locale.getDefault().language).code
++        if(language !in setOf("DE","IT"))return null
++        val result=withContext(Dispatchers.IO){
++            val rows=if(profile.type==PlaylistType.XTREAM){
++                v1108Cache.franchise(profile,series)?.let{cached->
++                    val client=XtreamClient(profile)
++                    cached.map{client.v1108CachedMovie(it)}
++                }?:return@withContext null
++            }else xtreamLibraryCache[catalogueKey(profile,MediaKind.MOVIE)].orEmpty()
++            val movies=V2008Franchise.pick(series,rows.filter{it.streamUrl.isNotBlank()},language)
++                .map{it.copy(sourceProfileId=profile.id)}
++            if(movies.isEmpty())null else V2008Collection(series,profile.id,V1108CatalogueCache.identity(profile),language,movies)
++        }
++        return result?.takeIf{v2008CollectionAllowed(route,live,it)}
++    }
++    internal fun v2008PlayCollection(route:V1100Route,live:MediaEntry,collection:V2008Collection,movie:MediaEntry){
++        if(!v2008CollectionAllowed(route,live,collection) || movie !in collection.movies ||
++            movie.sourceProfileId!=collection.profileId || isContentLocked(movie))return
++        v1102RestartKey=movie.resumeKey
++        play(movie)
++        back.removeAll{it is Screen.Player && it.item.kind==MediaKind.LIVE}
++    }
++
+     internal fun v1102CanOffer(route:V1100Route,live:MediaEntry,offer:V1102Offer):Boolean {
+         if(!v2000OptionalReady(route,live,V1100TunePriority.OptionalWork.DEMAND))return false
+         if(!V1102Options.enabled(getApplication<Application>(),"ondemand"))return false
+@@ -1410,7 +1452,7 @@
+         if(!V1106DemandPolicy.sameProgramme(current.events.singleOrNull{it.start<=now && now<it.end},event))return null
+         val station=V1100StationGrouping.displayName(live.name).lowercase(java.util.Locale.ROOT)
+         val key=profile.id+"|"+station+"|"+event.start+"|"+event.title
+-        if(key in v1102SeenOffers || !v1102LookupLock.tryLock())return null
++        if(!v1102LookupLock.tryLock())return null
+         try {
+             val result=kotlinx.coroutines.withTimeoutOrNull(45_000L){
+                 withContext(Dispatchers.IO){
+--- a/app/src/main/java/de/epimediahub/app/ui/PlayerScreen.kt
++++ b/app/src/main/java/de/epimediahub/app/ui/PlayerScreen.kt
+@@ -468,7 +468,17 @@
+         }
+     }
+ 
+-    V1102OfferHost(vm,item,route,player,covered,v187SportOffer,accent){direction->vm.v1100Step(item,episodeList,direction)}
++    var demandAvailable by remember(player,item.resumeKey,route){mutableStateOf(false)}
++    var demandRequest by remember(player,item.resumeKey,route){mutableIntStateOf(0)}
++    var showSmartActions by remember(player,item.resumeKey,route){mutableStateOf(false)}
++    if(showSmartActions)AlertDialog(
++        onDismissRequest={showSmartActions=false},
++        title={Text("Wiedergabe")},
++        text={Text("Videothek öffnen oder Wiedergabe-Informationen anzeigen.")},
++        confirmButton={TextButton(onClick={showSmartActions=false;demandRequest++},modifier=Modifier.v114FocusRing()){Text("Videothek ansehen")}},
++        dismissButton={TextButton(onClick={showSmartActions=false;showPlaybackInfo=true},modifier=Modifier.v114FocusRing()){Text("Wiedergabe-Info")}})
++    V1102OfferHost(vm,item,route,player,covered||showSmartActions||showPlaybackInfo,v187SportOffer,accent,demandRequest,
++        {demandAvailable=it}){direction->vm.v1100Step(item,episodeList,direction)}
+     fun switchLiveBy(direction: Int) = vm.v1100Step(item, episodeList, direction)
+ 
+     fun leave() {
+@@ -759,7 +769,10 @@
+                     KeyEvent.KEYCODE_DPAD_UP -> if(item.kind==MediaKind.LIVE){switchLiveBy(1)}else if(isEpisode){controls=true;previousEpisode();true}else{controls=true;false}
+                     KeyEvent.KEYCODE_DPAD_DOWN -> if(item.kind==MediaKind.LIVE){switchLiveBy(-1)}else if(isEpisode){controls=true;nextEpisode();true}else{controls=false;false}
+                     KeyEvent.KEYCODE_MENU, KeyEvent.KEYCODE_INFO -> {
+-                        if (e.nativeKeyEvent.repeatCount == 0) showPlaybackInfo = true
++                        if (e.nativeKeyEvent.repeatCount == 0) {
++                            if(e.nativeKeyEvent.keyCode==KeyEvent.KEYCODE_MENU && demandAvailable)showSmartActions=true
++                            else showPlaybackInfo = true
++                        }
+                         true
+                     }
+                     KeyEvent.KEYCODE_DPAD_CENTER,
+@@ -775,6 +788,15 @@
+             .focusable()
+     ) {
+         V121VodSurface(player, isTv, Modifier.fillMaxSize())
++        if(controls && !covered && demandAvailable){
++            if(isTv)Surface(modifier=Modifier.align(Alignment.TopStart).padding(16.dp),
++                color=Color(0xED101923),shape=MaterialTheme.shapes.medium){
++                Text("Menü: Videothek & Wiedergabe-Info",color=Color.White,
++                    modifier=Modifier.padding(12.dp),fontSize=15.sp)
++            }else Button(onClick={demandRequest++},modifier=Modifier.align(Alignment.TopStart).padding(16.dp)){
++                Text("Videothek ansehen")
++            }
++        }
+         if (!isTv && item.kind == MediaKind.LIVE && !covered) TextButton(
+             onClick = { vm.openLiveChannels(item, episodeList) },
+             modifier = Modifier.align(Alignment.TopEnd).padding(16.dp)
+--- a/app/src/main/java/de/epimediahub/app/ui/V1100Monitor.kt
++++ b/app/src/main/java/de/epimediahub/app/ui/V1100Monitor.kt
+@@ -73,6 +73,7 @@
+     private fun handle(decision: V1100StreamSession.Switch?) {
+         if (decision == null || done) return
+         done = true
++        android.util.Log.i("EpiSmartStream","Failover reason=${decision.reason}, alternative=${decision.next!=null}")
+         if (decision.next != null && vm.v1100Failover(route, decision.next)) return
+         player.stop()
+         exhausted("Sender momentan nicht verfügbar. Mit OK zur Senderliste.")
+--- a/app/src/main/java/de/epimediahub/app/ui/V1100StreamPolicy.kt
++++ b/app/src/main/java/de/epimediahub/app/ui/V1100StreamPolicy.kt
+@@ -6,7 +6,7 @@
+ internal object V1100StationGrouping {
+     data class Variant(val profile: String, val id: String, val name: String)
+     data class Group(val key: String, val name: String, val variants: List<Variant>)
+-    private const val FORMAT = """(?:8K|4K|UHD\+?|FHD\+?|FULL\s*HD\+?|HD\+?|SD|(?:2160|1080|720|576|480)[pi](?:25|30|50|60)?|(?:24|25|30|50|60)\s*fps|HEVC|H\.?26[45]|AVC|HDR10|HDR|BACKUP|VIP|RAW)"""
++    private const val FORMAT = """(?:8K|4K|UHD\+?|QHD\+?|FHD\+?|FULL[\s-]*HD\+?|HD\+?|SD|(?:2160|1440|1080|720|576|480)[pi](?:25|30|50|60)?|(?:24|25|30|50|60)\s*fps|HEVC|H\.?26[45]|AVC|HDR10|HDR|BACKUP|VIP|RAW)"""
+     private val spaces = Regex("""\s+""")
+     private val suffix = Regex("""(?i)(?:\s*[-|·]\s*|\s+|\s*\[|\s*\()$FORMAT\s*[\])]?\s*$""")
+     private val prefix = Regex("""(?i)^(?:\[$FORMAT\]|\($FORMAT\)|\|$FORMAT\|)\s*""")
+@@ -27,11 +27,11 @@
+         }
+     }
+     fun displayName(name: String): String = labels(name).name
+-    fun isVip(name: String): Boolean = labels(name).vip
++    fun isVip(name: String): Boolean = labels(name).vip || scope.matchEntire(name.trim())?.groupValues?.get(5)?.let{labels(it).vip}==true
+ 
+     // Only explicit aliases of the SAME service. No fuzzy matching, no blanket
+     // punctuation removal for unknown station names, no country/region merging.
+-    private val scope = Regex("""(?i)^(?:\[([a-z]{2,3})\]|\(([a-z]{2,3})\)|\|([a-z]{2,3})\||([a-z]{2,3})(?:\s*[:|]\s*|\s+))\s*(.+)$""")
++    private val scope = Regex("""(?i)^(?:\[([a-z]{2,3})\]|\(([a-z]{2,3})\)|\|([a-z]{2,3})\||([a-z]{2,3})(?:\s*[:|_\-]\s*|\s+))\s*(.+)$""")
+     private val countryCodes = mapOf("de" to "de", "deu" to "de", "ger" to "de",
+         "it" to "it", "ita" to "it", "tr" to "tr", "pl" to "pl", "es" to "es",
+         "pt" to "pt", "al" to "al", "xk" to "xk", "gr" to "gr", "at" to "at",
+@@ -55,16 +55,45 @@
+         alias("tele 5", "tele 5", "tele 5 tv")
+         alias("das erste", "das erste", "ard", "das erste ard")
+         alias("sky cinema premiere", "sky cinema premiere", "sky cinema premieren")
++        alias("nitro", "nitro", "rtl nitro")
++        alias("rtlup", "rtlup", "rtl up")
++        alias("voxup", "voxup", "vox up")
++        alias("zdfneo", "zdfneo", "zdf neo")
++        alias("zdfinfo", "zdfinfo", "zdf info")
++        alias("super rtl", "super rtl", "superrtl")
++        alias("sky one", "sky one", "sky 1")
++        alias("sky cinema action", "sky cinema action", "sky action")
++        alias("sky cinema classics", "sky cinema classics", "sky cinema classic")
++        alias("sport1", "sport1", "sport 1")
++        alias("n-tv", "n-tv", "ntv", "n tv")
++        alias("tagesschau24", "tagesschau24", "tagesschau 24")
++
++    }
++    private val scopedAliases = mapOf(
++        "it" to mapOf("rai1" to "rai 1","raiuno" to "rai 1","rai2" to "rai 2","raidue" to "rai 2",
++            "rai3" to "rai 3","raitre" to "rai 3","canale5" to "canale 5","italia1" to "italia 1","rete4" to "rete 4",
++            "rainews24" to "rai news 24","raimovie" to "rai movie","raipremium" to "rai premium",
++            "la7" to "la7","la7d" to "la7d","cielo" to "cielo"),
++        "tr" to mapOf("trt1" to "trt 1","trt2" to "trt 2","trthaber" to "trt haber","trtspor" to "trt spor",
++            "showtv" to "show tv","startv" to "star tv","kanald" to "kanal d"),
++        "pl" to mapOf("tvp1" to "tvp 1","tvp2" to "tvp 2","tvpinfo" to "tvp info","tvn24" to "tvn 24",
++            "tvn7" to "tvn 7","polsatsport" to "polsat sport","polsatsport1" to "polsat sport 1")
++    )
++    fun canonicalLabel(base:String,country:String?):String{
++        val label=base.trim().lowercase(Locale.ROOT)
++        if('+' in label)return label
++        val compact=aliasSeparators.replace(label,"")
++        return if(country==null || country.equals("de",true))germanAliases[compact]?:label
++            else scopedAliases[country.lowercase(Locale.ROOT)]?.get(compact)?:label
+     }
+     internal fun identity(name: String): String {
+         val label = displayName(name).lowercase(Locale.ROOT)
+         val match = scope.matchEntire(label)
+         val country = match?.groupValues?.subList(1,5)?.firstOrNull { it.isNotBlank() }?.let(countryCodes::get)
+-        val base = if (country != null) match!!.groupValues[5].trim() else label
++        val base = if (country != null) displayName(match!!.groupValues[5]).trim() else label
+         // Explicit time-shift, regional suffixes and actual channel numbers
+         // remain distinct. "FHD+" is format metadata, "RTL +1" is not.
+-        val normalized = if ((country == null || country == "de") && '+' !in base)
+-            germanAliases[aliasSeparators.replace(base, "")] ?: base else base
++        val normalized = canonicalLabel(base,country)
+         return if (country != null) "$country: $normalized" else normalized
+     }
+     private val delayed = Regex("""(?i)\s*\+\s*1(?:\s*(?:h|hr|hour|std|stunde))?\s*$""")
+@@ -88,7 +117,7 @@
+ internal class V1100Failover(ids: List<String>) {
+     private val ordered = ids.filter { it.isNotBlank() }.distinct()
+     private val tried = linkedSetOf<String>()
+-    private val bufferingStarts = ArrayDeque<Long>()
++    private val bufferingStarts = ArrayDeque<Pair<Long,Long>>()
+     private var current: String? = null
+     private var startMs = 0L
+     private var firstFrame = false
+@@ -98,11 +127,17 @@
+     private var droppedWindows = 0
+     private var suspended = false
+     private var resumeGraceUntil = 0L
++    private var stableSince:Long?=null
++    private var lastStable:String?=null
++    private var retryId:String?=null
++    private var retryUsed=false
+     enum class Reason { START_TIMEOUT, BUFFERING, STALL, FRAME_DROPS, PLAYER_ERROR }
+     data class Decision(val failed: String, val next: String?, val reason: Reason)
+ 
+     fun begin(id: String, now: Long) {
+-        require(id in ordered && id !in tried)
++        require(id in ordered && (id !in tried || id==retryId))
++        retryId=null
++        stableSince=null
+         tried.add(id)
+         current = id
+         startMs = now
+@@ -116,7 +151,7 @@
+         resumeGraceUntil = now
+     }
+ 
+-    fun suspendMonitoring() { suspended = true }
++    fun suspendMonitoring() { suspended = true;stableSince=null }
+     fun resumeMonitoring(now: Long) {
+         if (!suspended) return
+         suspended = false
+@@ -130,6 +165,10 @@
+     }
+     fun renderedFrame(now: Long) {
+         if (current == null || suspended) return
++        if(!buffering){
++            if(stableSince==null || now-lastProgress>1500L)stableSince=now
++            if(now-(stableSince?:now)>=8000L)lastStable=current
++        }
+         firstFrame = true
+         lastProgress = now
+     }
+@@ -137,28 +176,34 @@
+         if (suspended || current == null) return
+         if (active && !buffering) {
+             bufferSince = now
+-            if (firstFrame) bufferingStarts.addLast(now)
+-        }
+-        if (!active && buffering) lastProgress = now
++            stableSince=null
++        }
++        if (!active && buffering) {
++            if(firstFrame)bufferingStarts.addLast(now to (now-bufferSince).coerceAtLeast(0L))
++            lastProgress = now
++        }
+         buffering = active
+     }
+     // Each sample must be a non-overlapping measured window, not nominal 25/50-fps metadata.
+     fun frameWindow(rendered: Int, dropped: Int, now: Long): Decision? {
+         if (current == null || suspended || now < resumeGraceUntil || !firstFrame || buffering) return null
+         val total = rendered.toLong() + dropped.toLong()
+-        droppedWindows = if (rendered >= 0 && dropped >= 0 && total >= 30 && dropped * 5L >= total)
++        droppedWindows = if (rendered >= 0 && dropped >= 0 && total >= 30 && dropped * 4L >= total)
+             droppedWindows + 1 else 0
+-        return if (droppedWindows >= 3) fail(Reason.FRAME_DROPS) else null
++        return if (droppedWindows >= 5) fail(Reason.FRAME_DROPS) else null
+     }
+     fun tick(now: Long): Decision? {
+         if (current == null || suspended || now < resumeGraceUntil) return null
+-        while (bufferingStarts.isNotEmpty() && now - bufferingStarts.first() > 30000L)
++        while (bufferingStarts.isNotEmpty() && now - bufferingStarts.first().first > 30000L)
+             bufferingStarts.removeFirst()
++        val currentBuffer=if(buffering)now-bufferSince else 0L
++        val repeated=bufferingStarts.size+(if(buffering)1 else 0)>=3 &&
++            bufferingStarts.sumOf{it.second}+currentBuffer>=1800L
+         return when {
+             !firstFrame && now - startMs >= 4000L -> fail(Reason.START_TIMEOUT)
+-            firstFrame && (bufferingStarts.size >= 3 || buffering && now - bufferSince >= 3000L) ->
++            firstFrame && (repeated || buffering && currentBuffer >= 3500L) ->
+                 fail(Reason.BUFFERING)
+-            firstFrame && !buffering && now - lastProgress >= 3000L -> fail(Reason.STALL)
++            firstFrame && !buffering && now - lastProgress >= 4500L -> fail(Reason.STALL)
+             else -> null
+         }
+     }
+@@ -166,6 +211,9 @@
+     private fun fail(reason: Reason): Decision? {
+         val failed = current ?: return null
+         current = null // stale callbacks cannot initiate another decision before begin()
+-        return Decision(failed, ordered.firstOrNull { it !in tried }, reason)
++        val next=ordered.firstOrNull{it !in tried} ?: lastStable?.takeIf{!retryUsed}?.also{
++            retryUsed=true;retryId=it
++        }
++        return Decision(failed,next,reason)
+     }
+ }
+--- a/app/src/main/java/de/epimediahub/app/ui/V1102Ui.kt
++++ b/app/src/main/java/de/epimediahub/app/ui/V1102Ui.kt
+@@ -86,57 +86,136 @@
+         LaunchedEffect(Unit){delay(80);runCatching{no.requestFocus()}}
+     }
+ }
++/** Monotonic presentation budget. Pauses during HDMI handshakes or backgrounding. */
++internal class V2008VisibleBudget(private val duration:Long){
++    private var remaining=duration
++    private var visibleAt:Long?=null
++    fun update(now:Long,visible:Boolean):Boolean{
++        val before=visibleAt
++        if(visible && before!=null)remaining=(remaining-(now-before).coerceIn(0L,750L)).coerceAtLeast(0)
++        visibleAt=if(visible)now else null
++        return visible && remaining>0
++    }
++    fun dismiss(){remaining=0;visibleAt=null}
++}
++
++@Composable private fun V2008CollectionDialog(collection:V2008Collection,accent:Color,onSelect:(MediaEntry)->Unit,onDismiss:()->Unit){
++    val close=remember{FocusRequester()}
++    Dialog(onDismissRequest=onDismiss,properties=DialogProperties(usePlatformDefaultWidth=false)){
++        Surface(color=Color(0xFF101923),contentColor=Color.White,
++            shape=RoundedCornerShape(18.dp),border=BorderStroke(1.dp,accent),
++            modifier=Modifier.fillMaxWidth(.88f).widthIn(max=760.dp)){
++            Column(Modifier.padding(20.dp),verticalArrangement=Arrangement.spacedBy(8.dp)){
++                Text(collection.series.label,fontWeight=FontWeight.Bold,fontSize=25.sp)
++                Text("${collection.movies.size} Filme in deiner Videothek · "+if(collection.language=="IT")"Italienisch" else "Deutsch",color=pale)
++                Text("Film auswählen und von Anfang an ansehen.",fontSize=15.sp)
++                Column(Modifier.heightIn(max=LocalConfiguration.current.screenHeightDp.dp*.54f)
++                    .verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(5.dp)){
++                    collection.movies.forEach{movie->
++                        key(movie.id){
++                            Button(onClick={onSelect(movie)},modifier=Modifier.fillMaxWidth().v114FocusRing(),
++                                colors=ButtonDefaults.buttonColors(containerColor=Color(0xFF1E354B),contentColor=Color.White)){
++                                Column(Modifier.fillMaxWidth()){
++                                    Text(movie.name,fontSize=16.sp)
++                                    if(V2008Franchise.language(movie)==null)Text("Sprache nicht bestätigt",fontSize=12.sp,color=pale)
++                                }
++                            }
++                        }
++                    }
++                }
++                EpiButton("Weiter Live-TV",Modifier.focusRequester(close),onDismiss)
++            }
++        }
++        LaunchedEffect(Unit){delay(100L);runCatching{close.requestFocus()}}
++    }
++}
++
+ @Composable internal fun V1102OfferHost(vm:MainViewModel,item:MediaEntry,route:V1100Route?,player:Player,covered:Boolean,
+-    sportOffer:Boolean,accent:Color,onZap:(Int)->Unit){
++    sportOffer:Boolean,accent:Color,manualRequest:Int,onAvailable:(Boolean)->Unit,onZap:(Int)->Unit){
+     val enabled=V1102Options.observe("ondemand")
++    val senior=V1100SimplePreferences.observe().enabled
+     val lifecycle=LocalLifecycleOwner.current.lifecycle
++    val isCovered by rememberUpdatedState(covered || sportOffer)
++    val updateAvailable by rememberUpdatedState(onAvailable)
+     var offer by remember(player,item.resumeKey,route){mutableStateOf<V1102Offer?>(null)}
+-    LaunchedEffect(player,item.resumeKey,route,covered,enabled,sportOffer){
+-        offer=null
+-        if(covered || sportOffer || route==null || item.kind!=MediaKind.LIVE)return@LaunchedEffect
+-        if(!enabled){
+-            V1104DemandDiagnostics.record(item.resumeKey,"disabled")
+-            return@LaunchedEffect
+-        }
++    var collection by remember(player,item.resumeKey,route){mutableStateOf<V2008Collection?>(null)}
++    var ready by remember(player,item.resumeKey,route){mutableStateOf(false)}
++    var auto by remember(player,item.resumeKey,route){mutableStateOf(false)}
++    var manual by remember(player,item.resumeKey,route){mutableStateOf(false)}
++    var budget by remember(player,item.resumeKey,route){mutableStateOf<V2008VisibleBudget?>(null)}
++    var shownKey by remember(player,item.resumeKey,route){mutableStateOf("")}
++    LaunchedEffect(manualRequest){if(manualRequest>0 && (offer!=null||collection!=null)){manual=true;auto=false;budget?.dismiss()}}
++    DisposableEffect(player,item.resumeKey,route){onDispose{updateAvailable(false)}}
++    LaunchedEffect(player,item.resumeKey,route,enabled){
++        offer=null;collection=null;ready=false;auto=false;manual=false;budget=null;shownKey=""
++        updateAvailable(false)
++        if(route==null || item.kind!=MediaKind.LIVE || !enabled)return@LaunchedEffect
+         var stable=0
+-        var lastAttempt=""
+         var lastAttemptAt=0L
++        var lastWarmAt=0L
++        var lastEpgAt=0L
+         while(true){
+-            delay(1000L)
+-            if(!lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)||!player.isPlaying){
+-                stable=0;offer=null;continue
+-            }
+-            if(++stable<2)continue
+-            if(stable==2 || stable%3==0)vm.v1108WarmDemand(item)
+-            if(stable==2 || stable%10==0)vm.ensureEpg(item,priority=true)
+-            if(!vm.v2000OptionalReady(route,item,V1100TunePriority.OptionalWork.DEMAND))continue
+-            val guide=vm.v1102VerifiedGuide(item)?:continue
++            delay(500L)
++            val clock=android.os.SystemClock.elapsedRealtime()
+             val now=System.currentTimeMillis()/1000
+-            val programme=guide.events.singleOrNull{it.start<=now && now<it.end}?:continue
+-            val attempt=programme.start.toString()+":"+programme.title
+-            if(attempt==lastAttempt && android.os.SystemClock.elapsedRealtime()-lastAttemptAt<5_000L)continue
+-            lastAttempt=attempt
+-            lastAttemptAt=android.os.SystemClock.elapsedRealtime()
+-            val candidate=vm.v1102FindOffer(route,item,guide)
+-            lastAttemptAt=android.os.SystemClock.elapsedRealtime()
+-            if(candidate!=null && player.isPlaying &&
++            val playing=lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)&&player.isPlaying
++            val unobstructed=playing && !isCovered && !V192LiveModeHold.presentationBlocked(clock)
++            stable=if(unobstructed)(stable+1).coerceAtMost(100) else 0
++            ready=stable>=4 && vm.v2000OptionalReady(route,item,V1100TunePriority.OptionalWork.DEMAND)
++            if(offer?.programme?.end?.let{it<=now}==true){offer=null;manual=false;budget=null;shownKey=""}
++            if(playing && clock-lastWarmAt>=3_000L){lastWarmAt=clock;vm.v1108WarmDemand(item)}
++            if(playing && clock-lastEpgAt>=10_000L){lastEpgAt=clock;vm.ensureEpg(item,priority=true)}
++            val series=vm.v2008FranchiseSeries(item)
++            if(ready && clock-lastAttemptAt>=5_000L &&
++                (if(series!=null)collection==null else offer==null)){
++                lastAttemptAt=clock
++                if(series!=null){
++                    collection=try{vm.v2008FindCollection(route,item)}
++                        catch(c:kotlinx.coroutines.CancellationException){throw c}
++                        catch(_:Exception){null}
++                }else{
++                    val guide=vm.v1102VerifiedGuide(item)
++                    if(guide!=null)offer=vm.v1102FindOffer(route,item,guide)
++                }
++                lastAttemptAt=android.os.SystemClock.elapsedRealtime()
++            }
++            // Re-evaluate after a lookup; HDMI transitions can begin while metadata is being read.
++            val tick=android.os.SystemClock.elapsedRealtime()
++            ready=ready && player.isPlaying && !isCovered &&
+                 lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED) &&
+-                vm.v1102CanOffer(route,item,candidate) && vm.v1102RememberOffer(candidate.key)){
+-                V1104DemandDiagnostics.record(candidate.key,"offer_shown")
+-                offer=candidate
+-                delay(15_000L)
+-                offer=null
++                !V192LiveModeHold.presentationBlocked(tick)
++            val valid=ready && (collection?.let{vm.v2008CollectionAllowed(route,item,it)}
++                ?:offer?.let{vm.v1102CanOffer(route,item,it)}?:false)
++            updateAvailable(valid)
++            val key=collection?.let{"franchise|"+it.profileId+"|"+item.resumeKey+"|"+it.series.name}?:offer?.key
++            if(valid && key!=null && shownKey!=key){
++                shownKey=key
++                budget=V2008VisibleBudget(if(senior)20_000L else 15_000L)
++                if(!vm.v1102RememberOffer(key))budget?.dismiss()
++                else V1104DemandDiagnostics.record(key,"offer_shown")
++            }
++            auto=budget?.update(tick,valid && !manual)==true
++            if(!valid && ready){ // A genuine programme/source change, not a temporary display interruption.
++                offer=null;collection=null;manual=false;budget=null;shownKey=""
+             }
+         }
+     }
+     val shown=offer
+-    if(shown!=null && route!=null && !covered && !sportOffer && enabled){
+-        LaunchedEffect(shown){
+-            while(true){delay(500L)
+-                if(!player.isPlaying || !lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED) || !vm.v1102CanOffer(route,item,shown)){offer=null;break}
+-            }
+-        }
+-        V1102OfferDialog(shown,{offer=null;vm.v1102Accept(route,item,shown)},{offer=null},{d->offer=null;onZap(d)},accent)
++    val saga=collection
++    fun dismiss(){auto=false;manual=false;budget?.dismiss()}
++    if(route!=null && enabled && ready && !covered && !sportOffer){
++        if(saga!=null && vm.v2008CollectionAllowed(route,item,saga)){
++            if(manual)V2008CollectionDialog(saga,accent,{movie->
++                dismiss();vm.v2008PlayCollection(route,item,saga,movie)
++            },{dismiss()})
++            else if(auto)V1109PlayerOfferCard(accent,"SMART ON DEMAND · FILMREIHE",saga.series.label,
++                "${saga.movies.size} Filme aus dieser Reihe sind in deiner Videothek verfügbar.",
++                "Film frei auswählen – unabhängig vom aktuellen TV-Programm.",
++                "Filmreihe ansehen","Weiter Live-TV","smart-franchise","smart-franchise-accept","smart-franchise-decline",
++                {auto=false;manual=true;budget?.dismiss()},{dismiss()},{d->dismiss();onZap(d)})
++        }else if(shown!=null && (auto||manual) && vm.v1102CanOffer(route,item,shown)){
++            V1102OfferDialog(shown,{dismiss();vm.v1102Accept(route,item,shown)},{dismiss()},{d->dismiss();onZap(d)},accent)
++        }
+     }
+ }
+ @Composable internal fun V1102TransitionCover(vm:MainViewModel,item:MediaEntry,player:Player){
+--- a/app/src/main/java/de/epimediahub/app/ui/V1108CatalogueCache.kt
++++ b/app/src/main/java/de/epimediahub/app/ui/V1108CatalogueCache.kt
+@@ -74,6 +74,19 @@
+             }
+         }
+     }
++    /** Exact title lookups only, batched below SQLite's parameter limit. */
++    fun franchise(p:PlaylistProfile,series:V2008Franchise.Series):List<MediaEntry>?{
++        if(updated(p,MediaKind.MOVIE)==0L)return null
++        return V2008Franchise.titleKeys(series).chunked(400).flatMap{keys->
++            val slots=keys.joinToString(","){"?"}
++            db.rawQuery("SELECT id,n,y,tm,cat,cn,ext,adult,age FROM catalog WHERE p=? AND k=? AND t IN ("+slots+")",
++                (listOf(identity(p),MediaKind.MOVIE.name)+keys).toTypedArray()).use{c->
++                buildList{while(c.moveToNext())add(MediaEntry(c.getString(0),c.getString(1),MediaKind.MOVIE,
++                    year=c.getString(2),tmdbId=c.getString(3),categoryId=c.getString(4),categoryName=c.getString(5),
++                    extension=c.getString(6),adult=c.getInt(7)!=0,ageRating=c.getInt(8),sourceProfileId=p.id))}
++            }
++        }.distinctBy{it.id}
++    }
+     fun replace(p:PlaylistProfile,kind:MediaKind,entries:List<MediaEntry>,
+         categories:Map<String,String>,checkActive:()->Unit):Int{
+         if(entries.isEmpty())return 0
+--- a/app/src/main/java/de/epimediahub/app/ui/V192LiveModeHold.kt
++++ b/app/src/main/java/de/epimediahub/app/ui/V192LiveModeHold.kt
+@@ -46,7 +46,9 @@
+     private var lease: Lease? = null
+ 
+     fun transitioning(now: Long): Boolean =
+-        lease?.lastSwitchMs?.let { it > 0L && now - it in 0L..2500L } == true
++        lease?.lastSwitchMs?.let { it > 0L && now - it in 0L..6000L } == true
++
++    fun presentationBlocked(now:Long):Boolean = lease?.pending!=null || transitioning(now)
+ 
+     fun originalPreference(host: Activity?): Int? =
+         lease?.takeIf { it.host === host }?.originalPreference
+@@ -151,8 +153,9 @@
+         val cooldown = if (state.lastSwitchMs == 0L) 0L
+             else (MIN_SWITCH_INTERVAL_MS - elapsed).coerceAtLeast(0L)
+         val task = Runnable {
+-            if (lease !== state || state.generation != generation ||
+-                state.attachments == 0 || host.isFinishing || host.isDestroyed ||
++            if (lease !== state || state.generation != generation) return@Runnable
++            state.pending = null
++            if (state.attachments == 0 || host.isFinishing || host.isDestroyed ||
+                 !surface.isAttachedToWindow || !surface.holder.surface.isValid) return@Runnable
+             val actual = surface.display?.mode ?: return@Runnable
+             if (actual.physicalWidth != target.width ||
+--- a/app/src/main/java/de/epimediahub/app/ui/V2004EpgIdentity.kt
++++ b/app/src/main/java/de/epimediahub/app/ui/V2004EpgIdentity.kt
+@@ -67,7 +67,8 @@
+         val c=country(name,category,configured)
+         val label=if(c=="DE")wow.replace(n.label,"") else n.label
+         if(label.length<2 || shift.containsMatchIn(label))return emptyList()
+-        val known=aliases[norm(label)].orEmpty().filter{c==null || it.country==c}.distinct().singleOrNull()
++        val canonical=V1100StationGrouping.canonicalLabel(label,c)
++        val known=(aliases[norm(label)].orEmpty()+aliases[norm(canonical)].orEmpty()).filter{c==null || it.country==c}.distinct().singleOrNull()
+         if(known!=null && (c!=null || !ambiguous.containsMatchIn(label) || norm(label)=="rtl")){
+             val q=if(known.id=="pl:SkyAction.pl")"DE Sky Cinema Action" else known.id
+             return listOf(Query(q,known.country,known.id))
+@@ -78,7 +79,10 @@
+         val id=compact.replace(label,"")
+         if(id.length<2)return emptyList()
+         val suffix=c.lowercase(Locale.ROOT)
+-        return listOf(Query("$id.$suffix",c),Query("$c $label",c)).distinct()
++        val aliases=if(norm(canonical)==norm(label))listOf(label) else listOf(canonical,label)
++        return aliases.flatMap{same->
++            listOf(Query("${compact.replace(same,"")}.$suffix",c),Query("$c $same",c))
++        }.distinct()
+     }
+     fun accepts(query:Query,station:String):Boolean {
+         if(station.isBlank())return false
+--- a/app/src/test/java/de/epimediahub/app/ui/V1100StreamPolicyTest.kt
++++ b/app/src/test/java/de/epimediahub/app/ui/V1100StreamPolicyTest.kt
+@@ -51,7 +51,8 @@
+         p.buffering(true, 2000)
+         p.buffering(false, 2200)
+         p.buffering(true, 3000)
+-        assertEquals(V1100Failover.Reason.BUFFERING, p.tick(3000)!!.reason)
++        assertNull(p.tick(3000))
++        assertEquals(V1100Failover.Reason.BUFFERING, p.tick(4400)!!.reason)
+     }
+ 
+     @Test fun frameProgressAndTransitionGrace() {
+@@ -63,11 +64,11 @@
+         p.resumeMonitoring(10000)
+         assertNull(p.tick(12999))
+         p.renderedFrame(13000)
+-        assertNull(p.tick(15999))
+-        assertEquals(V1100Failover.Reason.STALL, p.tick(16000)!!.reason)
++        assertNull(p.tick(17499))
++        assertEquals(V1100Failover.Reason.STALL, p.tick(17500)!!.reason)
+     }
+ 
+-    @Test fun frameDropsNeedThreeBadWindows() {
++    @Test fun frameDropsNeedFiveBadWindows() {
+         val p = V1100Failover(listOf("a", "b"))
+         p.begin("a", 0)
+         p.renderedFrame(100)
+@@ -76,7 +77,11 @@
+         assertNull(p.frameWindow(100, 0, 3000))
+         assertNull(p.frameWindow(80, 20, 4000))
+         assertNull(p.frameWindow(80, 20, 5000))
+-        assertEquals(V1100Failover.Reason.FRAME_DROPS, p.frameWindow(80, 20, 6000)!!.reason)
++        assertNull(p.frameWindow(75, 25, 6000))
++        assertNull(p.frameWindow(75, 25, 7600))
++        assertNull(p.frameWindow(75, 25, 9200))
++        assertNull(p.frameWindow(75, 25, 10800))
++        assertEquals(V1100Failover.Reason.FRAME_DROPS, p.frameWindow(75, 25, 12400)!!.reason)
+     }
+ 
+     @Test fun taggedFormatsDoNotEraseRegionLanguageAndChannelNumber() {
+--- /dev/null
++++ b/app/src/main/java/de/epimediahub/app/ui/V2008Franchise.kt
+@@ -0,0 +1,162 @@
++package de.epimediahub.app.ui
++
++import de.epimediahub.app.model.MediaEntry
++import de.epimediahub.app.model.MediaKind
++import java.util.Locale
++
++/** Explicit film identities, not fuzzy matches or an assertion about the current broadcast. */
++internal object V2008Franchise {
++    enum class Series(val label:String) { POTTER("Harry Potter"), BOND("James Bond · 007"), FAST("Fast & Furious"),
++        RINGS("Der Herr der Ringe · Il Signore degli Anelli"), HOBBIT("Der Hobbit · Lo Hobbit"),
++        JURASSIC("Jurassic Park & World"), WICK("John Wick"), MATRIX("Matrix"),
++        PIRATES("Fluch der Karibik · Pirati dei Caraibi") }
++    data class Film(val year:String,val titles:List<String>)
++    private fun film(year:Int,vararg titles:String)=Film(year.toString(),titles.flatMap{title->
++        val raw=java.text.Normalizer.normalize(title,java.text.Normalizer.Form.NFKD)
++            .replace(Regex("""\p{M}+"""),"").lowercase(Locale.ROOT).replace("&"," and ")
++            .replace(Regex("""[^\p{L}\p{N}]+""")," ").trim()
++        listOf(raw,V1104MovieIndex.key(title))
++    }.distinct())
++    private val films=mapOf(
++        Series.POTTER to listOf(
++            film(2001,"Harry Potter und der Stein der Weisen","Harry Potter e la pietra filosofale","Harry Potter and the Philosopher's Stone","Harry Potter and the Sorcerer's Stone","Harry Potter 1"),
++            film(2002,"Harry Potter und die Kammer des Schreckens","Harry Potter e la camera dei segreti","Harry Potter and the Chamber of Secrets","Harry Potter 2"),
++            film(2004,"Harry Potter und der Gefangene von Askaban","Harry Potter e il prigioniero di Azkaban","Harry Potter and the Prisoner of Azkaban","Harry Potter 3"),
++            film(2005,"Harry Potter und der Feuerkelch","Harry Potter e il calice di fuoco","Harry Potter and the Goblet of Fire","Harry Potter 4"),
++            film(2007,"Harry Potter und der Orden des Phönix","Harry Potter e l'ordine della fenice","Harry Potter and the Order of the Phoenix","Harry Potter 5"),
++            film(2009,"Harry Potter und der Halbblutprinz","Harry Potter e il principe mezzosangue","Harry Potter and the Half-Blood Prince","Harry Potter 6"),
++            film(2010,"Harry Potter und die Heiligtümer des Todes Teil 1","Harry Potter e i doni della morte Parte 1","Harry Potter and the Deathly Hallows Part 1","Harry Potter 7","Harry Potter 7.1","Harry Potter und die Heiligtümer des Todes 1","Harry Potter e i doni della morte 1"),
++            film(2011,"Harry Potter und die Heiligtümer des Todes Teil 2","Harry Potter e i doni della morte Parte 2","Harry Potter and the Deathly Hallows Part 2","Harry Potter 8","Harry Potter 7.2","Harry Potter und die Heiligtümer des Todes 2","Harry Potter e i doni della morte 2")),
++        Series.BOND to listOf(
++            film(1962,"Dr. No","James Bond jagt Dr. No","Agente 007 Licenza di uccidere","Licenza di uccidere"),
++            film(1963,"From Russia with Love","Liebesgrüße aus Moskau","Dalla Russia con amore"),
++            film(1964,"Goldfinger","Missione Goldfinger"),
++            film(1965,"Thunderball","Feuerball","Thunderball Operazione tuono","Operazione tuono"),
++            film(1967,"You Only Live Twice","Man lebt nur zweimal","Si vive solo due volte"),
++            film(1969,"On Her Majesty's Secret Service","Im Geheimdienst Ihrer Majestät","Al servizio segreto di Sua Maestà"),
++            film(1971,"Diamonds Are Forever","Diamantenfieber","Una cascata di diamanti"),
++            film(1973,"Live and Let Die","Leben und sterben lassen","Vivi e lascia morire"),
++            film(1974,"The Man with the Golden Gun","Der Mann mit dem goldenen Colt","L'uomo dalla pistola d'oro"),
++            film(1977,"The Spy Who Loved Me","Der Spion der mich liebte","La spia che mi amava"),
++            film(1979,"Moonraker","Moonraker Streng geheim","Moonraker Operazione spazio"),
++            film(1981,"For Your Eyes Only","In tödlicher Mission","Solo per i tuoi occhi"),
++            film(1983,"Octopussy","Octopussy Operazione piovra"),
++            film(1985,"A View to a Kill","Im Angesicht des Todes","Bersaglio mobile"),
++            film(1987,"The Living Daylights","Der Hauch des Todes","Zona pericolo"),
++            film(1989,"Licence to Kill","License to Kill","Lizenz zum Töten","Vendetta privata"),
++            film(1995,"GoldenEye","Golden Eye"),
++            film(1997,"Tomorrow Never Dies","Der Morgen stirbt nie","Il domani non muore mai"),
++            film(1999,"The World Is Not Enough","Die Welt ist nicht genug","Il mondo non basta"),
++            film(2002,"Die Another Day","Stirb an einem anderen Tag","La morte può attendere"),
++            film(2006,"Casino Royale"),
++            film(2008,"Quantum of Solace","Ein Quantum Trost"),
++            film(2012,"Skyfall"),
++            film(2015,"Spectre"),
++            film(2021,"No Time to Die","Keine Zeit zu sterben"),
++            film(1983,"Never Say Never Again","Sag niemals nie","Mai dire mai"),
++            film(1967,"Casino Royale")),
++        Series.FAST to listOf(
++            film(2001,"The Fast and the Furious","Fast and the Furious","Fast and Furious","Fast & Furious 1"),
++            film(2003,"2 Fast 2 Furious","Fast & Furious 2"),
++            film(2006,"The Fast and the Furious Tokyo Drift","Fast & Furious Tokyo Drift","Fast & Furious 3"),
++            film(2009,"Fast & Furious Neues Modell Originalteile","Fast & Furious Solo parti originali","Fast & Furious","Fast & Furious 4"),
++            film(2011,"Fast Five","Fast & Furious 5"),
++            film(2013,"Fast & Furious 6"),
++            film(2015,"Furious 7","Fast & Furious 7"),
++            film(2017,"The Fate of the Furious","Fast & Furious 8"),
++            film(2019,"Fast & Furious Hobbs & Shaw","Hobbs & Shaw"),
++            film(2021,"F9","Fast & Furious 9"),
++            film(2023,"Fast X","Fast & Furious 10")),
++        Series.RINGS to listOf(
++            film(2001,"Der Herr der Ringe Die Gefährten","Il Signore degli Anelli La Compagnia dell'Anello","The Lord of the Rings The Fellowship of the Ring"),
++            film(2002,"Der Herr der Ringe Die zwei Türme","Il Signore degli Anelli Le due torri","The Lord of the Rings The Two Towers"),
++            film(2003,"Der Herr der Ringe Die Rückkehr des Königs","Il Signore degli Anelli Il ritorno del re","The Lord of the Rings The Return of the King")),
++        Series.HOBBIT to listOf(
++            film(2012,"Der Hobbit Eine unerwartete Reise","Lo Hobbit Un viaggio inaspettato","The Hobbit An Unexpected Journey"),
++            film(2013,"Der Hobbit Smaugs Einöde","Lo Hobbit La desolazione di Smaug","The Hobbit The Desolation of Smaug"),
++            film(2014,"Der Hobbit Die Schlacht der fünf Heere","Lo Hobbit La battaglia delle cinque armate","The Hobbit The Battle of the Five Armies")),
++        Series.JURASSIC to listOf(
++            film(1993,"Jurassic Park"),film(1997,"Vergessene Welt Jurassic Park","Il mondo perduto Jurassic Park","The Lost World Jurassic Park","Jurassic Park 2"),
++            film(2001,"Jurassic Park III","Jurassic Park 3"),film(2015,"Jurassic World"),
++            film(2018,"Jurassic World Das gefallene Königreich","Jurassic World Il regno distrutto","Jurassic World Fallen Kingdom"),
++            film(2022,"Jurassic World Ein neues Zeitalter","Jurassic World Il dominio","Jurassic World Dominion"),
++            film(2025,"Jurassic World Die Wiedergeburt","Jurassic World La rinascita","Jurassic World Rebirth")),
++        Series.WICK to listOf(
++            film(2014,"John Wick"),film(2017,"John Wick Kapitel 2","John Wick Capitolo 2","John Wick Chapter 2","John Wick 2"),
++            film(2019,"John Wick Kapitel 3","John Wick 3 Parabellum","John Wick Chapter 3 Parabellum","John Wick 3"),
++            film(2023,"John Wick Kapitel 4","John Wick Capitolo 4","John Wick Chapter 4","John Wick 4")),
++        Series.MATRIX to listOf(
++            film(1999,"Matrix","The Matrix"),film(2003,"Matrix Reloaded","The Matrix Reloaded","Matrix 2"),
++            film(2003,"Matrix Revolutions","The Matrix Revolutions","Matrix 3"),
++            film(2021,"Matrix Resurrections","The Matrix Resurrections","Matrix 4")),
++        Series.PIRATES to listOf(
++            film(2003,"Fluch der Karibik","La maledizione della prima luna","Pirati dei Caraibi La maledizione della prima luna","Pirates of the Caribbean The Curse of the Black Pearl"),
++            film(2006,"Pirates of the Caribbean Fluch der Karibik 2","Fluch der Karibik 2","Pirati dei Caraibi La maledizione del forziere fantasma","Pirates of the Caribbean Dead Man's Chest"),
++            film(2007,"Pirates of the Caribbean Am Ende der Welt","Fluch der Karibik Am Ende der Welt","Pirati dei Caraibi Ai confini del mondo","Pirates of the Caribbean At World's End"),
++            film(2011,"Pirates of the Caribbean Fremde Gezeiten","Fluch der Karibik Fremde Gezeiten","Pirati dei Caraibi Oltre i confini del mare","Pirates of the Caribbean On Stranger Tides"),
++            film(2017,"Pirates of the Caribbean Salazars Rache","Fluch der Karibik Salazars Rache","Pirati dei Caraibi La vendetta di Salazar","Pirates of the Caribbean Dead Men Tell No Tales"))
++    )
++    private val bareLanguage=Regex("""^(?:de|deu|ger|it|ita)\s+""")
++    private val bondPrefix=Regex("""^(?:agente )?(?:james bond(?: 007)?|007(?: james bond)?)\s+""")
++    private val numberYear=Regex("""\s+((?:19|20)\d{2})$""")
++    private fun normal(raw:String,year:String=""):String =
++        V1104MovieIndex.keyWithYear(raw,year).replace(Regex("""\s+""")," ").replace(bareLanguage,"")
++    fun channel(name:String,category:String):Series? {
++        val n=normal(V2004EpgIdentity.clean(name).label)
++        val c=normal(category)
++        val themed=Regex("""\b(?:24\s*7|7\s*24|cinema|kino|sinema|eagle|marathon|filme|film|collection|collezione)\b""").containsMatchIn("$n $c")
++        val found=Series.entries.filter { s -> when(s){
++            Series.POTTER->Regex("""\bharry\s*potter\b""").containsMatchIn(n)
++            Series.BOND->Regex("""\b(?:007|james\s*bond)\b""").containsMatchIn(n)
++            Series.FAST->Regex("""\bfast\s*(?:and\s*)?furious\b|\bfast\s+saga\b""").containsMatchIn(n)
++            Series.RINGS->Regex("""\b(?:herr der ringe|signore degli anelli|lord of the rings)\b""").containsMatchIn(n)
++            Series.HOBBIT->Regex("""\bhobbit\b""").containsMatchIn(n)
++            Series.JURASSIC->Regex("""\bjurassic (?:park|world)\b""").containsMatchIn(n)
++            Series.WICK->Regex("""\bjohn wick\b""").containsMatchIn(n)
++            Series.MATRIX->Regex("""\bmatrix\b""").containsMatchIn(n)
++            Series.PIRATES->Regex("""\b(?:fluch der karibik|pirati dei caraibi|pirates of the caribbean)\b""").containsMatchIn(n)
++        }}
++        return found.singleOrNull()?.takeIf{themed || n in setOf("harry potter","james bond","007","fast and furious","fast furious","fast saga","der herr der ringe","il signore degli anelli","the lord of the rings","der hobbit","lo hobbit","the hobbit","jurassic park","jurassic world","john wick","matrix","fluch der karibik","pirati dei caraibi","pirates of the caribbean")}
++    }
++    fun titleKeys(series:Series):List<String>{
++        return films.getValue(series).flatMap{film->
++            val base=film.titles
++            val qualified=if(series==Series.BOND)base+base.flatMap{listOf("007 $it","james bond $it","james bond 007 $it","007 james bond $it","agente 007 $it")} else base
++            qualified.flatMap{listOf(it,"$it ${film.year}")}.flatMap{listOf(it,"de $it","deu $it","ger $it","it $it","ita $it")}
++        }.distinct()
++    }
++    fun pick(series:Series,entries:List<MediaEntry>,wanted:String):List<MediaEntry>{
++        if(wanted !in setOf("DE","IT"))return emptyList()
++        val byFilm=linkedMapOf<Int,MutableList<MediaEntry>>()
++        val catalogue=films.getValue(series)
++        for(m in entries){
++            if(m.kind!=MediaKind.MOVIE || m.id.isBlank() || m.adult)continue
++            val tagged=language(m)
++            if(tagged!=null && tagged!=wanted)continue
++            val normalized=normal(m.name,m.year)
++            val year=m.year.takeIf{it.matches(Regex("""(?:19|20)\d{2}"""))}
++                ?:V1104MovieIndex.eventYear(de.epimediahub.app.model.EpgItem(title=m.name,description="",start=0,end=0))
++                ?:numberYear.find(normalized)?.groupValues?.get(1)
++            val key=normalized.replace(numberYear,"").let{if(series==Series.BOND)it.replace(bondPrefix,"") else it}
++            val matches=catalogue.indices.filter{idx->
++                (key in catalogue[idx].titles || normalized in catalogue[idx].titles) &&
++                    (year==null || year==catalogue[idx].year)}
++            val idx=matches.singleOrNull()?:continue // ambiguous remake or unnumbered Fast & Furious
++            byFilm.getOrPut(idx){mutableListOf()}.add(m)
++        }
++        return byFilm.toSortedMap().values.map { choices ->
++            choices.sortedWith(compareByDescending<MediaEntry>{language(it)==wanted}
++                .thenByDescending{Regex("""(?i)\b(?:4k|uhd|2160p)\b""").containsMatchIn(it.name)}
++                .thenByDescending{Regex("""(?i)\b(?:fhd|1080p)\b""").containsMatchIn(it.name)}
++                .thenBy{it.id}).first()
++        }
++    }
++    fun language(m:MediaEntry):String? {
++        val tagged=V2000Language.mediaLanguage(m.name,m.categoryName)
++        if(tagged!=null)return tagged
++        return bareLanguage.find(m.name.lowercase(Locale.ROOT))?.value?.trim()?.let{
++            if(it=="it" || it=="ita")"IT" else "DE"
++        }
++    }
++}
++internal data class V2008Collection(val series:V2008Franchise.Series,val profileId:String,val profileIdentity:String,val language:String,val movies:List<MediaEntry>)
+--- /dev/null
++++ b/app/src/test/java/de/epimediahub/app/ui/V2008SmartRegressionTest.kt
+@@ -0,0 +1,86 @@
++package de.epimediahub.app.ui
++
++import de.epimediahub.app.model.*
++import org.junit.Assert.*
++import org.junit.Test
++
++class V2008SmartRegressionTest{
++    private fun movie(id:String,title:String,year:String="",category:String="")=
++        MediaEntry(id,title,MediaKind.MOVIE,year=year,categoryName=category)
++    @Test fun germanAndItalianFranchiseChannelsDoNotRequireEpg(){
++        val f=V2008Franchise
++        assertEquals(V2008Franchise.Series.POTTER,f.channel("DE: Eagle Cinema Harry Potter FHD",""))
++        assertEquals(V2008Franchise.Series.BOND,f.channel("IT: Cinema 007 RAW","Cinema 24/7"))
++        assertEquals(V2008Franchise.Series.FAST,f.channel("IT FAST & FURIOUS 24/7",""))
++        assertNull(f.channel("DE: Sky Cinema Premieren HD","DE Cinema"))
++        assertNull(f.channel("IT: Sky Sport 7 HD",""))
++    }
++    @Test fun potterReturnsEachInstallmentAndExcludesDifferentLanguageAndParodies(){
++        val f=V2008Franchise
++        val rows=listOf(movie("one","(DE-) Harry Potter und der Stein der Weisen - 2001"),
++            movie("one4k","DE: Harry Potter und der Stein der Weisen UHD","2001"),
++            movie("two","DE: Harry Potter und die Kammer des Schreckens","2002"),
++            movie("it","IT: Harry Potter e la camera dei segreti","2002"),
++            movie("parody","DE: Harry Potter Parodie","2002"))
++        assertEquals(listOf("one4k","two"),f.pick(V2008Franchise.Series.POTTER,rows,"DE").map{it.id})
++        assertEquals(listOf("it"),f.pick(V2008Franchise.Series.POTTER,rows,"IT").map{it.id})
++    }
++    @Test fun jamesBondMatchesLocalizedTitlesWithoutBondInTheirName(){
++        val f=V2008Franchise
++        val rows=listOf(movie("de","DE: James Bond 007 - Keine Zeit zu sterben","2021"),
++            movie("it","IT: Agente 007 - Licenza di uccidere","1962"),
++            movie("skyfall","IT: Skyfall","2012"),movie("bad","IT: Skyfall Documentary","2012"),
++            movie("wrongYear","IT: Spectre","2010"))
++        assertEquals(listOf("it","skyfall"),f.pick(V2008Franchise.Series.BOND,rows,"IT").map{it.id})
++        assertEquals(listOf("de"),f.pick(V2008Franchise.Series.BOND,rows,"DE").map{it.id})
++        assertTrue("007 james bond keine zeit zu sterben" in f.titleKeys(V2008Franchise.Series.BOND))
++    }
++    @Test fun fastRecognizesLocalAndNumberedTitlesWithoutMergingInstallments(){
++        val f=V2008Franchise
++        val rows=listOf(movie("one","IT: The Fast and the Furious","2001"),
++            movie("four","IT: Fast & Furious - Solo parti originali","2009"),
++            movie("five","IT: Fast Five","2011"),movie("seven","IT: Furious 7","2015"),
++            movie("ten","IT: Fast X","2023"),movie("bad","IT: Furious 7: Making Of","2015"))
++        assertEquals(listOf("one","four","five","seven","ten"),f.pick(V2008Franchise.Series.FAST,rows,"IT").map{it.id})
++    }
++    @Test fun otherCommonFilmSeriesAreLanguageScoped(){
++        val f=V2008Franchise
++        assertEquals(V2008Franchise.Series.RINGS,f.channel("IT Eagle Cinema Il Signore degli Anelli",""))
++        assertEquals(V2008Franchise.Series.WICK,f.channel("DE John Wick 24/7",""))
++        val entries=listOf(movie("one","IT: Il Signore degli Anelli La Compagnia dell'Anello","2001"),
++            movie("two","IT: Il Signore degli Anelli Le due torri","2002"),
++            movie("de","DE: Der Herr der Ringe Die Rückkehr des Königs","2003"))
++        assertEquals(listOf("one","two"),f.pick(V2008Franchise.Series.RINGS,entries,"IT").map{it.id})
++    }
++    @Test fun hdmiPausesOfferBudgetInsteadOfConsumingIt(){
++        val b=V2008VisibleBudget(15000)
++        assertTrue(b.update(0,true))
++        for(t in 500L..2000L step 500)assertTrue(b.update(t,true))
++        assertFalse(b.update(2500,false))
++        assertFalse(b.update(15000,false))
++        assertTrue(b.update(16000,true))
++        for(t in 16500L..28500L step 500)assertTrue(b.update(t,true))
++        assertFalse(b.update(29000,true))
++    }
++    @Test fun lastGoodVariantRetriedExactlyOnceAfterAlternatives(){
++        val p=V1100Failover(listOf("vip","fhd"))
++        p.begin("vip",0)
++        for(t in 0L..10000L step 500)p.renderedFrame(t)
++        assertEquals("fhd",p.playerError()!!.next)
++        p.begin("fhd",11000)
++        assertEquals("vip",p.playerError()!!.next)
++        p.begin("vip",12000)
++        assertNull(p.playerError()!!.next)
++    }
++    @Test fun moreExactAliasesRemainScopedAndKeepRegionalAndNumberedChannelsSeparate(){
++        val g=V1100StationGrouping
++        assertEquals(g.identity("DE: RTL Nitro FHD"),g.identity("DE: Nitro QHD"))
++        assertEquals(g.identity("IT Rai Uno HD"),g.identity("IT: Rai 1 (VIP)"))
++        assertEquals(g.identity("PL: TVP1 HD"),g.identity("PL: TVP 1 HEVC"))
++        assertNotEquals(g.identity("IT: Rai 1"),g.identity("IT: Rai 2"))
++        assertNotEquals(g.identity("DE: RTL"),g.identity("IT: RTL"))
++        assertNotEquals(g.identity("DE: WDR Köln"),g.identity("DE: WDR Bonn"))
++        assertNotEquals(g.identity("DE: RTL"),g.identity("DE: RTL +1"))
++        assertTrue(g.isVip("DE: [VIP] RTL"))
++    }
++}
