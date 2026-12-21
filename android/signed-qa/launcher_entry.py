@@ -5,7 +5,8 @@ import xml.etree.ElementTree as ET
 import re
 import sys
 
-PACKAGE="de.epimediahub.app"
+# Share the exact version/package contract with the signed APK validator.
+from verify_candidate import PACKAGE, CODE, VERSION
 ALIAS=".EpiMediaHubLauncher"
 TARGET=".MainActivity"
 NS="{http://schemas.android.com/apk/res/android}"
@@ -101,7 +102,7 @@ def parse_manifest(data):
 def verify(data):
     root=parse_manifest(data)
     assert root[0]=="manifest"
-    assert (root[1]["package"],root[1]["versionCode"],root[1]["versionName"])==(PACKAGE,2005,"2.0.0")
+    assert (root[1]["package"],root[1]["versionCode"],root[1]["versionName"])==(PACKAGE,CODE,VERSION), "Unexpected launcher manifest package/version"
     app,=[node for node in root[2] if node[0]=="application"]
     target,=[node for node in app[2] if node[0]=="activity" and node[1].get("name")==PACKAGE+TARGET]
     alias,=[node for node in app[2] if node[0]=="activity-alias" and node[1].get("name")==PACKAGE+ALIAS]
