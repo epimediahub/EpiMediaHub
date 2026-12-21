@@ -15,10 +15,10 @@ if mode == 'identity':
     assert s.count('versionName = "2.0.0"') == 1
     assert s.count(old) == 1 and new not in s, 'Unexpected app identity'
     assert s.count('versionCode = 2000') == 1, 'Unexpected source version code'
-    p.write_text(s.replace(old, new, 1).replace('versionCode = 2000','versionCode = 2006',1).replace('versionName = "2.0.0"','versionName = "2.0.1"',1))
-    print('Official test package de.epimediahub.app; 2.0.1 / 2006; API 25')
+    p.write_text(s.replace(old, new, 1).replace('versionCode = 2000','versionCode = 2007',1).replace('versionName = "2.0.0"','versionName = "2.0.2"',1))
+    print('Official test package de.epimediahub.app; 2.0.2 / 2007; API 25')
 elif mode == 'signing':
-    assert s.count('versionCode = 2006') == 1 and s.count('versionName = "2.0.1"') == 1, 'Unexpected test version code'
+    assert s.count('versionCode = 2007') == 1 and s.count('versionName = "2.0.2"') == 1, 'Unexpected test version code'
     assert s.count(new) == 1 and old not in s, 'Official package identity missing'
     assert 'signingConfigs {' not in s and 'signingConfig = ' not in s, 'Unexpected existing signing configuration'
     anchor = 'android {\n'

@@ -1,4 +1,4 @@
-name: EpiMediaHub 2.0.1 · Official release
+name: EpiMediaHub 2.0.2 · Official release
 on:
   push:
     branches: [qa/epimediahub-2.0-signed-rc1]
@@ -107,6 +107,11 @@ jobs:
           set -euo pipefail
           patch --dry-run --fuzz=0 --batch -p1 -d "$PROJECT_ROOT" < android/signed-qa/smart_v2008.patch
           patch --fuzz=0 --batch -p1 -d "$PROJECT_ROOT" < android/signed-qa/smart_v2008.patch
+      - name: Apply dynamic 24/7 collections and poster browser
+        run: |
+          set -euo pipefail
+          patch --dry-run --fuzz=0 --batch -p1 -d "$PROJECT_ROOT" < android/signed-qa/smart_v2009.patch
+          patch --fuzz=0 --batch -p1 -d "$PROJECT_ROOT" < android/signed-qa/smart_v2009.patch
       - uses: actions/setup-java@v5
         with:
           distribution: temurin
@@ -350,6 +355,16 @@ jobs:
           assert len(new)==1 and int(new[0].attrib["tests"])>=8
           assert not any(int(new[0].attrib[k]) for k in ("failures","errors","skipped"))
           CHECK
+      - name: Assert dynamic themed catalogue and clean label tests
+        run: |
+          cd "$PROJECT_ROOT/app/build/test-results/testDebugUnitTest"
+          python3 - <<'CHECK'
+          import glob, xml.etree.ElementTree as ET
+          suites=[ET.parse(p).getroot() for p in glob.glob("TEST-*.xml")]
+          new=[s for s in suites if "V2009ThemedChannelsTest" in s.attrib["name"]]
+          assert len(new)==1 and int(new[0].attrib["tests"])>=9
+          assert not any(int(new[0].attrib[k]) for k in ("failures","errors","skipped"))
+          CHECK
       - name: Summarize all direct-build tests
         run: |
           python3 - <<'PY'
@@ -399,7 +414,7 @@ jobs:
       - name: Upload verified official signed APKs for the release job
         uses: actions/upload-artifact@v4
         with:
-          name: EpiMediaHub-v2001-signed-official
+          name: EpiMediaHub-v2002-signed-official
           path: signed-candidate/
           retention-days: 7
           if-no-files-found: error
@@ -434,15 +449,15 @@ jobs:
           ref: ${{ github.sha }}
           persist-credentials: false
           sparse-checkout: |
-            .github/scripts/publish-v2001.py
+            .github/scripts/publish-v2002.py
       - name: Verify the exact successful signed build and promote the official updater
-        run: python3 -u .github/scripts/publish-v2001.py publish
+        run: python3 -u .github/scripts/publish-v2002.py publish
       - name: Verify live In-App-Updater and all three server APKs
-        run: python3 -u .github/scripts/publish-v2001.py probe
+        run: python3 -u .github/scripts/publish-v2002.py probe
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: EpiMediaHub-v2001-EPG-reference-coverage
+          name: EpiMediaHub-v2002-EPG-reference-coverage
           path: epg-coverage.json
           if-no-files-found: warn
           retention-days: 7

@@ -11,8 +11,8 @@ import subprocess
 import zipfile
 
 PACKAGE = 'de.epimediahub.app'
-VERSION = '2.0.1'
-CODE = 2006
+VERSION = '2.0.2'
+CODE = 2007
 MIN_SDK = 25
 CERT = '7939e7ddcbaba56f03d5fb0833d8a580b7797c12c4cce378ca086c46f1b36d8e'
 INTRO_SHA = '6e45d9e082e2d29b3a882f3026d31e828a90c504dd9f759b1116455bec357c56'
@@ -60,7 +60,7 @@ def main():
         signer = subprocess.check_output([args.apksigner,'verify','--min-sdk-version','25','--print-certs',str(src)], text=True)
         arches = validate_metadata(badging, signer, abi)
         validate_archive(src, abi)
-        name = f'EpiMediaHub-Android-v2.0.1-{abi}.apk'
+        name = f'EpiMediaHub-Android-v2.0.2-{abi}.apk'
         dst = args.output / name
         shutil.copyfile(src, dst)
         sha = digest(dst)
