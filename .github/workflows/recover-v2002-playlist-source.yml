@@ -189,6 +189,9 @@ jobs:
             android/canonical
             android/signed-qa
             media/intro-v7
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
       - name: Prepare release overlay environment
         run: echo "EPIMEDIAHUB_OFFICIAL_CANDIDATE=1" >> "$GITHUB_ENV"
       - name: Prepare official upgrade identity (not the beta package)
@@ -247,5 +250,17 @@ jobs:
         with:
           name: epimediahub-v2002-reconstructed-source
           path: recovered-source/
+          retention-days: 30
+          if-no-files-found: error
+      - name: Upload Kotlin startup and playlist source for diagnosis
+        uses: actions/upload-artifact@v4
+        with:
+          name: epimediahub-v2002-kotlin-startup-diagnostics
+          path: |
+            ${{ env.PROJECT_ROOT }}/app/src/main/java/de/epimediahub/app/MainViewModel.kt
+            ${{ env.PROJECT_ROOT }}/app/src/main/java/de/epimediahub/app/EpiMediaHubApp.kt
+            ${{ env.PROJECT_ROOT }}/app/src/main/java/de/epimediahub/app/ui/V070Playlists.kt
+            ${{ env.PROJECT_ROOT }}/app/src/main/java/de/epimediahub/app/data/XtreamClient.kt
+            ${{ env.PROJECT_ROOT }}/app/src/main/java/de/epimediahub/app/data/V132PlaylistExpiry.kt
           retention-days: 30
           if-no-files-found: error
