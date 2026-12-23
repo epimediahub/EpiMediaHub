@@ -1,0 +1,3 @@
+# Release 1.1.5 – approved Interstellar V5
+
+Upload the exact approved file `EpiMediaHub_Interstellar_Intro_V5.mp4` into this directory. SHA-256: `58acf699eda59c52bddb4b93d4d180ea38c17164cedfa09a9560138dce75c137` (6382249 bytes). Do not re-encode. On commit the public workflow verifies the asset, builds the three signed ABIs, runs the complete test suite and server tests, verifies the embedded file, and then promotes the release and updater manifests. The stable channel must currently be 1.1.4. No physical device QA is implied.

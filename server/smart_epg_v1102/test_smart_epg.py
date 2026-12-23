@@ -1,0 +1,31 @@
+import unittest
+from smart_epg import resolve,parse,stamp,MAX_AGE
+class Tests(unittest.TestCase):
+    def setUp(self):
+        self.now=2000000000
+        self.nxt=dict(title="WWE NXT",start=self.now-60,end=self.now+300,description="")
+        self.feed=dict(fetched=self.now,authoritative=True,independence="official",events=[self.nxt])
+        self.snapshot=dict(generated=self.now,aliases={"prosieben maxx":"pro7maxx","pro7maxx.de":"pro7maxx"},stations={"pro7maxx":dict(id="pro7maxx",feeds={"a":self.feed})})
+    def lookup(self):return resolve(self.snapshot,"pro7maxx.de","ProSieben MAXX",self.now)
+    def test_external_replacement(self):
+        self.assertEqual("verified",self.lookup()["status"])
+        self.assertEqual("WWE NXT",self.lookup()["events"][0]["title"])
+    def test_conflict(self):
+        self.snapshot["stations"]["pro7maxx"]["feeds"]["b"]={**self.feed,"events":[{**self.nxt,"title":"Alien: Romulus"}]}
+        self.assertEqual("conflict",self.lookup()["status"])
+    def test_no_guessing(self):self.assertEqual("unmapped",resolve(self.snapshot,"","ProSieben",self.now)["status"])
+    def test_stale(self):self.assertEqual("unavailable",resolve(self.snapshot,"pro7maxx.de","",self.now+MAX_AGE+1)["status"])
+    def test_independent_sources(self):
+        self.feed["authoritative"]=False
+        self.snapshot["stations"]["pro7maxx"]["feeds"]["b"]=dict(self.feed)
+        self.assertEqual("unverified",self.lookup()["status"])
+        self.snapshot["stations"]["pro7maxx"]["feeds"]["b"]["independence"]="other"
+        self.assertEqual("verified",self.lookup()["status"])
+    def test_timezone(self):
+        self.assertEqual(stamp("20261214120000 +0100"),stamp("20261214110000 +0000"))
+        with self.assertRaises(ValueError):stamp("20261214120000")
+    def test_parse(self):
+        now=stamp("20261214120000 +0000")
+        xml=b'<tv><programme channel="a" start="20261214110000 +0000" stop="20261214130000 +0000"><title>WWE NXT</title></programme><programme channel="b" start="20261214110000 +0000" stop="20261214130000 +0000"><title>Alien: Romulus</title></programme></tv>'
+        self.assertEqual(["WWE NXT"],[e["title"] for e in parse(xml,{"a"},now)["a"]])
+if __name__=="__main__":unittest.main()
