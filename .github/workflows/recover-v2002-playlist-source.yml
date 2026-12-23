@@ -1,0 +1,251 @@
+name: Recover v2.0.2 Android source for offline playlist crash
+on:
+  push:
+    branches: [hotfix/playlist-offline-recovery-20261223]
+    paths: ['.github/workflows/recover-v2002-playlist-source.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  recover:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 45
+    env:
+      EPIMEDIAHUB_OFFICIAL_CANDIDATE: '0'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 4eb73efd17b28fecbb824875137e43cede07c27f
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 855cd8e18953f5c97205c41867573c01abcf09ae
+          persist-credentials: false
+          path: .ci-v164-overlay
+      - name: Verify the exact operator-approved Interstellar V6 asset
+        run: |
+          printf '%s  %s\n' 'a1b650aedcad538d2c116a11f86b3738a0f524365bb7801ed81aac06b29d8878' '.ci-v164-overlay/android/v1.1.7/EpiMediaHub_Interstellar_Intro_V6.mp4' | sha256sum --check
+      - name: Overlay the Android patches and launch assets
+        run: |
+          cp -a .ci-v164-overlay/android/v1.0.61 android/v1.0.61
+          cp -a .ci-v164-overlay/android/v1.0.62 android/v1.0.62
+          cp -a .ci-v164-overlay/android/v1.0.63 android/v1.0.63
+          cp -a .ci-v164-overlay/android/v1.0.64 android/v1.0.64
+          cp -a .ci-v164-overlay/android/v1.0.65 android/v1.0.65
+          cp -a .ci-v164-overlay/android/v1.0.66 android/v1.0.66
+          cp -a .ci-v164-overlay/android/v1.0.67 android/v1.0.67
+          cp -a .ci-v164-overlay/android/v1.0.68 android/v1.0.68
+          cp -a .ci-v164-overlay/android/v1.0.69 android/v1.0.69
+          cp -a .ci-v164-overlay/android/v1.0.70 android/v1.0.70
+          cp -a .ci-v164-overlay/android/v1.0.71 android/v1.0.71
+          cp -a .ci-v164-overlay/android/v1.0.72 android/v1.0.72
+          cp -a .ci-v164-overlay/android/v1.0.73 android/v1.0.73
+          cp -a .ci-v164-overlay/android/v1.0.74 android/v1.0.74
+          cp -a .ci-v164-overlay/android/v1.0.75 android/v1.0.75
+          cp -a .ci-v164-overlay/android/v1.0.76 android/v1.0.76
+          cp -a .ci-v164-overlay/android/v1.0.78 android/v1.0.78
+          cp -a .ci-v164-overlay/android/v1.0.79 android/v1.0.79
+          cp -a .ci-v164-overlay/android/v1.0.80 android/v1.0.80
+          cp -a .ci-v164-overlay/android/v1.0.81 android/v1.0.81
+          cp -a .ci-v164-overlay/android/v1.0.82 android/v1.0.82
+          cp -a .ci-v164-overlay/android/v1.0.83 android/v1.0.83
+          cp -a .ci-v164-overlay/android/v1.0.84 android/v1.0.84
+          cp -a .ci-v164-overlay/android/v1.0.85 android/v1.0.85
+          cp -a .ci-v164-overlay/android/v1.0.86 android/v1.0.86
+          cp -a .ci-v164-overlay/android/v1.0.87 android/v1.0.87
+          cp -a .ci-v164-overlay/android/v1.0.88 android/v1.0.88
+          cp -a .ci-v164-overlay/android/v1.0.91 android/v1.0.91
+          cp -a .ci-v164-overlay/android/v1.0.92 android/v1.0.92
+          cp -a .ci-v164-overlay/android/v1.0.93 android/v1.0.93
+          cp -a .ci-v164-overlay/android/v1.0.94 android/v1.0.94
+          cp -a .ci-v164-overlay/android/v1.0.98 android/v1.0.98
+          cp .ci-v164-overlay/build_tools/prepare_intro_v178.py build_tools/
+          cp .ci-v164-overlay/build_tools/test_prepare_intro_v178.py build_tools/
+          cp .ci-v164-overlay/build_tools/render_intro_synced.py build_tools/
+          cp .ci-v164-overlay/build_tools/prepare_intro_synced.py build_tools/
+          cp .ci-v164-overlay/build_tools/render_intro_orchestral_preview.py build_tools/
+          cp .ci-v164-overlay/build_tools/prepare_intro_orchestral.py build_tools/
+          cp .ci-v164-overlay/build_tools/prepare_intro_v176.py build_tools/
+          cp .ci-v164-overlay/build_tools/render_intro_v180.py build_tools/
+      - name: Prepare assets required by the earlier Android patches
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m pip install --disable-pip-version-check numpy==1.26.4 scipy==1.13.1
+          command -v ffmpeg >/dev/null || { sudo apt-get update; sudo apt-get install -y ffmpeg; }
+          python3 build_tools/prepare_intro_orchestral.py
+          python3 build_tools/prepare_intro_synced.py
+          python3 build_tools/prepare_intro_v176.py
+          python3 -m unittest discover -s build_tools -p test_prepare_intro_v178.py -v
+          python3 build_tools/prepare_intro_v178.py
+          python3 build_tools/render_intro_v180.py
+          python3 android/v1.0.85/render_intro_v185.py
+      - name: Reconstruct verified source
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p .ci-android
+          cat android/source_parts/source_* | base64 -d > .ci-android/source.tar.gz
+          test "$(sha256sum .ci-android/source.tar.gz | awk '{print $1}')" = "192960b4363b3b9db132442d003717d3767f5c56e1b20b996cfb67e41656808c"
+          tar -xzf .ci-android/source.tar.gz -C .ci-android
+          PROJECT_ROOT="$(find .ci-android -maxdepth 4 -name settings.gradle.kts -printf '%h\n' | head -n1)"
+          test -n "$PROJECT_ROOT"
+          echo "PROJECT_ROOT=$PROJECT_ROOT" >> "$GITHUB_ENV"
+      - name: Pin Android toolchain
+        shell: bash
+        run: |
+          cat > "$PROJECT_ROOT/build.gradle.kts" <<'EOF'
+          plugins {
+              id("com.android.application") version "8.5.2" apply false
+              id("org.jetbrains.kotlin.android") version "1.9.24" apply false
+              id("org.jetbrains.kotlin.plugin.serialization") version "1.9.24" apply false
+          }
+          EOF
+          cat > "$PROJECT_ROOT/settings.gradle.kts" <<'EOF'
+          pluginManagement { repositories { google(); mavenCentral(); gradlePluginPortal() } }
+          dependencyResolutionManagement { repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS); repositories { google(); mavenCentral() } }
+          rootProject.name = "EpiMediaHubAndroid"
+          include(":app")
+          EOF
+      - name: Apply v149 through v163 patches
+        shell: bash
+        run: |
+          set -euo pipefail
+          bash build_tools/install_android_v1033_source.sh
+          python3 android/v1.0.34-vpn/patch_wireguard_spike.py
+          python3 android/v1.0.34-vpn/patch_playlist_routing.py
+          for v in 149 150 151 152 153 154 155 156 157 158 159 160 161 162 163; do
+            python3 "android/v1.0.$((10#$v - 100))/patch_v$v.py"
+          done
+      - name: Apply the playback patches and install the 1.0.94 intro
+        run: |
+          python3 android/v1.0.64/patch_v164.py
+          python3 android/v1.0.65/patch_v165.py
+          python3 android/v1.0.66/patch_v166.py
+          python3 android/v1.0.67/patch_v167.py
+          python3 android/v1.0.68/patch_v168.py
+          python3 android/v1.0.69/patch_v169.py
+          python3 android/v1.0.70/patch_v170.py
+          python3 android/v1.0.71/patch_v171.py
+          python3 android/v1.0.72/patch_v172.py
+          python3 android/v1.0.73/patch_v173.py
+          python3 android/v1.0.74/patch_v174.py
+          python3 android/v1.0.75/patch_v175.py
+          python3 android/v1.0.76/patch_v176.py
+          python3 android/v1.0.78/patch_v178.py
+          python3 android/v1.0.79/patch_v179.py
+          python3 android/v1.0.80/patch_v180.py
+          python3 android/v1.0.81/patch_v181.py
+          python3 android/v1.0.82/patch_v182.py
+          python3 android/v1.0.83/patch_v183.py
+          python3 android/v1.0.84/patch_v184.py
+          python3 android/v1.0.85/patch_v185.py
+          python3 android/v1.0.86/patch_v186.py
+          python3 android/v1.0.87/patch_v187.py
+          python3 android/v1.0.88/patch_v188.py
+          python3 android/v1.0.91/patch_v191.py
+          python3 android/v1.0.92/patch_v192.py
+          python3 android/v1.0.93/patch_v193.py
+          python3 android/v1.0.94/patch_v194.py
+          python3 android/v1.0.98/patch_v198.py
+      - name: Integrate 1.1.0 and verify the Galaxy CRT V4 source
+        run: python3 .ci-v164-overlay/android/v1.1.0/stage_v1100.py
+      - name: Apply 1.1.1 UI and SmartStream overlay
+        run: python3 .ci-v164-overlay/android/v1.1.1/patch_v1101.py
+      - name: Apply 1.1.2 independent EPG overlay
+        run: python3 .ci-v164-overlay/android/v1.1.2/patch_v1102_epg.py
+      - name: Apply 1.1.2 Smart On Demand and EpiGuide
+        run: python3 .ci-v164-overlay/android/v1.1.2/patch_v1102_features.py
+      - name: Apply 1.1.3 senior home and On Demand corrections
+        run: python3 .ci-v164-overlay/android/v1.1.3/patch_v1103.py
+      - name: Apply 1.1.4 indexed matching and SmartStream filter
+        run: python3 .ci-v164-overlay/android/v1.1.4/patch_v1104.py
+      - name: Apply 1.1.5 unified SmartStream fix
+        run: python3 .ci-v164-overlay/android/v1.1.5/patch_v1105.py
+      - name: Apply 1.1.6 EPG and demand repair
+        run: python3 .ci-v164-overlay/android/v1.1.6/patch_v1106.py
+      - name: Apply 1.1.7 Smart settings and updater readability
+        run: python3 .ci-v164-overlay/android/v1.1.7/patch_v1107.py
+      - name: Apply 1.1.8 independent demand index
+        run: python3 .ci-v164-overlay/android/v1.1.8/patch_v1108.py
+      - name: Apply durable per-playlist 24h catalogue cache
+        run: python3 .ci-v164-overlay/android/v1.1.8/patch_v1108_cache.py
+      - name: Apply language-first matching, cache migration and normal-mode Smart overlays
+        run: python3 .ci-v164-overlay/android/v1.1.9/patch_v1109.py
+      - name: Apply independent multi-playlist cache and cross-profile lookup
+        run: python3 .ci-v164-overlay/android/v1.1.10/patch_v1110.py
+      - name: Apply internal 2.0 candidate
+        run: python3 .ci-v164-overlay/android/v2.0.0/patch_v2000.py
+      - name: Install approved Interstellar V6 intro without transcoding
+        run: |
+          cp '.ci-v164-overlay/android/v1.1.7/EpiMediaHub_Interstellar_Intro_V6.mp4' "$PROJECT_ROOT/app/src/main/res/raw/epimedia_intro_v5.mp4"
+          printf '%s  %s\n' 'a1b650aedcad538d2c116a11f86b3738a0f524365bb7801ed81aac06b29d8878' "$PROJECT_ROOT/app/src/main/res/raw/epimedia_intro_v5.mp4" | sha256sum --check
+      - uses: actions/checkout@v4
+        with:
+          ref: 3c262a0975a12422e099847161ab37cedfc096a1
+          path: .ci-release-overlay
+          persist-credentials: false
+          sparse-checkout: |
+            android/canonical
+            android/signed-qa
+            media/intro-v7
+      - name: Prepare release overlay environment
+        run: echo "EPIMEDIAHUB_OFFICIAL_CANDIDATE=1" >> "$GITHUB_ENV"
+      - name: Prepare official upgrade identity (not the beta package)
+        run: python3 .ci-release-overlay/android/signed-qa/prepare_candidate.py "$PROJECT_ROOT" identity
+      - name: Install unchanged approved V7 intro and white television launcher artwork
+        run: |
+          set -euo pipefail
+          cat .ci-release-overlay/media/intro-v7/EpiMediaHub_Intro_V7_Master.mp4.part01 .ci-release-overlay/media/intro-v7/EpiMediaHub_Intro_V7_Master.mp4.part02 > "$RUNNER_TEMP/intro-v7.mp4"
+          python3 .ci-release-overlay/media/intro-v7/install.py "$PROJECT_ROOT" "$RUNNER_TEMP/intro-v7.mp4"
+          python3 -m pip install --disable-pip-version-check Pillow==11.3.0
+          python3 .ci-release-overlay/android/canonical/prepare_tv_launcher.py "$PROJECT_ROOT"
+      - name: Use approved white launcher icon on Fire TV and Android
+        run: python3 .ci-release-overlay/android/signed-qa/apply_white_icon.py "$PROJECT_ROOT"
+      - name: Apply shared Smart playback priority
+        run: python3 .ci-release-overlay/android/canonical/apply_smart_priority.py "$PROJECT_ROOT"
+      - name: Apply library performance and stale navigation protection
+        run: python3 .ci-release-overlay/android/canonical/apply_library_performance.py "$PROJECT_ROOT"
+      - name: Apply verified updater policy
+        run: python3 .ci-release-overlay/android/canonical/apply_updater.py "$PROJECT_ROOT"
+      - name: Apply skin-aware EpiGuide and exit confirmation
+        run: python3 .ci-release-overlay/android/canonical/apply_themed_dialogs.py "$PROJECT_ROOT"
+      - name: Apply startup and artwork resource limits
+        run: python3 .ci-release-overlay/android/canonical/apply_startup_resources.py "$PROJECT_ROOT"
+      - name: Restore independent catalogue startup and cache scheduling
+        run: python3 .ci-release-overlay/android/signed-qa/apply_catalogue_startup.py "$PROJECT_ROOT"
+      - name: Apply exact EFE TV station and German catalogue aliases
+        run: python3 .ci-release-overlay/android/signed-qa/apply_efe_identity.py "$PROJECT_ROOT"
+      - name: Apply country-scoped Sky Action guide identity
+        run: python3 .ci-release-overlay/android/signed-qa/apply_scoped_epg_country.py "$PROJECT_ROOT"
+      - name: Apply global Smart EPG station resolution and unified display
+        run: python3 .ci-release-overlay/android/signed-qa/apply_epg_repair.py "$PROJECT_ROOT"
+      - name: Apply deterministic EPG clock and display-only source provenance
+        run: python3 .ci-release-overlay/android/signed-qa/apply_epg_clock_v2005.py "$PROJECT_ROOT"
+      - name: Apply native visual EpiGuide with interactive lessons
+        run: python3 .ci-release-overlay/android/signed-qa/apply_visual_guide_v2006.py "$PROJECT_ROOT"
+      - name: Apply exact station aliases and VIP-first SmartStream
+        run: python3 .ci-release-overlay/android/signed-qa/apply_smartstream_v2007.py "$PROJECT_ROOT"
+      - name: Apply SmartStream, Smart EPG and 24/7 movie collection improvements
+        run: |
+          set -euo pipefail
+          patch --dry-run --fuzz=0 --batch -p1 -d "$PROJECT_ROOT" < .ci-release-overlay/android/signed-qa/smart_v2008.patch
+          patch --fuzz=0 --batch -p1 -d "$PROJECT_ROOT" < .ci-release-overlay/android/signed-qa/smart_v2008.patch
+      - name: Apply dynamic 24/7 collections and poster browser
+        run: |
+          set -euo pipefail
+          patch --dry-run --fuzz=0 --batch -p1 -d "$PROJECT_ROOT" < .ci-release-overlay/android/signed-qa/smart_v2009.patch
+          patch --fuzz=0 --batch -p1 -d "$PROJECT_ROOT" < .ci-release-overlay/android/signed-qa/smart_v2009.patch
+      - name: Export source-only snapshot before signing or build
+        run: |
+          set -euo pipefail
+          mkdir -p recovered-source
+          tar -czf recovered-source/android-v2002-source.tar.gz --exclude=.git --exclude=build --exclude=.gradle --exclude=local.properties --exclude='*.jks' --exclude='*.keystore' --exclude='.env*' -C "$PROJECT_ROOT" .
+          sha256sum recovered-source/android-v2002-source.tar.gz > recovered-source/SHA256SUMS.txt
+          tar -czf recovered-source/android-v2002-kotlin.tar.gz -C "$PROJECT_ROOT" app/src/main/java app/src/test/java
+      - uses: actions/upload-artifact@v4
+        with:
+          name: epimediahub-v2002-reconstructed-source
+          path: recovered-source/
+          retention-days: 30
+          if-no-files-found: error
