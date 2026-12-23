@@ -99,14 +99,15 @@ def parse_manifest(data):
     assert root and not stack
     return root
 
-def verify(data):
+def verify(data, *, identity=(PACKAGE, CODE, VERSION)):
+    package, code, version = identity
     root=parse_manifest(data)
     assert root[0]=="manifest"
-    assert (root[1]["package"],root[1]["versionCode"],root[1]["versionName"])==(PACKAGE,CODE,VERSION), "Unexpected launcher manifest package/version"
+    assert (root[1]["package"],root[1]["versionCode"],root[1]["versionName"])==(package,code,version), "Unexpected launcher manifest package/version"
     app,=[node for node in root[2] if node[0]=="application"]
-    target,=[node for node in app[2] if node[0]=="activity" and node[1].get("name")==PACKAGE+TARGET]
-    alias,=[node for node in app[2] if node[0]=="activity-alias" and node[1].get("name")==PACKAGE+ALIAS]
-    assert alias[1]["targetActivity"]==PACKAGE+TARGET
+    target,=[node for node in app[2] if node[0]=="activity" and node[1].get("name")==package+TARGET]
+    alias,=[node for node in app[2] if node[0]=="activity-alias" and node[1].get("name")==package+ALIAS]
+    assert alias[1]["targetActivity"]==package+TARGET
     assert bool(alias[1]["enabled"]) and bool(alias[1]["exported"])
     assert alias[1]["label"]=="EpiMediaHub"
     assert alias[1]["icon"]==target[1]["icon"]==app[1]["icon"]
@@ -119,7 +120,7 @@ def verify(data):
                 if name!="intent-filter":continue
                 if any(k=="action" and a.get("name")==MAIN for k,a,_ in parts) and any(k=="category" and a.get("name")==category for k,a,_ in parts):
                     components.append(attr["name"])
-        assert components==[PACKAGE+ALIAS],(category,components)
+        assert components==[package+ALIAS],(category,components)
     print("Verified the single compiled TV/mobile launcher alias, unchanged target activity, icon and banner.",flush=True)
 
 if __name__=="__main__":
