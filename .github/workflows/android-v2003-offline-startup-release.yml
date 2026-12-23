@@ -40,6 +40,36 @@ jobs:
         run: |
           python3 -m pip install --disable-pip-version-check Pillow==11.3.0
           python3 -c "from PIL import Image; print('Pillow available for launcher icon verification')"
+      - name: Preflight the launcher verifier against the pinned 2.0.3 identity
+        run: |
+          set -euo pipefail
+          python3 android/signed-qa/verify_white_icon.py --help
+          PYTHONPATH=android/signed-qa python3 - <<'PY'
+          from unittest.mock import patch
+          from verify_candidate_v2003 import PACKAGE, CODE, VERSION
+          from verify_candidate import PACKAGE as PREV_PACKAGE, CODE as PREV_CODE, VERSION as PREV_VERSION
+          from launcher_entry import verify, TARGET, ALIAS, CATEGORIES, MAIN
+          identity=(PACKAGE,CODE,VERSION)
+          previous=(PREV_PACKAGE,PREV_CODE,PREV_VERSION)
+          assert identity==("de.epimediahub.app",2008,"2.0.3") and previous!=identity
+          def node(tag, attrs, children=()):
+              return (tag,attrs,list(children))
+          target=node("activity",{"name":PACKAGE+TARGET,"icon":123,"banner":456})
+          filters=[node("intent-filter",{},[node("action",{"name":MAIN}),node("category",{"name":cat})]) for cat in CATEGORIES]
+          alias=node("activity-alias",{"name":PACKAGE+ALIAS,"targetActivity":PACKAGE+TARGET,"enabled":1,"exported":1,"label":"EpiMediaHub","icon":123},filters)
+          app=node("application",{"icon":123,"banner":456},[target,alias])
+          manifest=node("manifest",{"package":PACKAGE,"versionCode":CODE,"versionName":VERSION},[app])
+          with patch("launcher_entry.parse_manifest",return_value=manifest):
+              verify(b"",identity=identity)
+              for invalid in (previous,("wrong.package",CODE,VERSION),(PACKAGE,CODE+1,VERSION)):
+                  try:
+                      verify(b"",identity=invalid)
+                  except AssertionError as exc:
+                      assert str(exc)=="Unexpected launcher manifest package/version"
+                  else:
+                      raise AssertionError("Wrong launcher identity accepted")
+          print("PASS: new version accepted; wrong version and package rejected")
+          PY
       - name: Recover exact checksum-pinned 2.0.2 source verified in QA
         env:
           GH_TOKEN: ${{ github.token }}
@@ -382,7 +412,7 @@ jobs:
           set -euo pipefail
           sdk="$ANDROID_HOME/build-tools/35.0.0"
           python3 android/signed-qa/verify_candidate_v2003.py --source "$PROJECT_ROOT/app/build/outputs/apk/release" --output signed-candidate --aapt "$sdk/aapt" --apksigner "$sdk/apksigner"
-          python3 android/signed-qa/verify_white_icon.py --aapt "$sdk/aapt" --reference "$PROJECT_ROOT/app/src/main/res/drawable-nodpi/epimediahub_white_launcher_v2000.png" --apks signed-candidate
+          python3 android/signed-qa/verify_white_icon.py --contract verify_candidate_v2003 --aapt "$sdk/aapt" --reference "$PROJECT_ROOT/app/src/main/res/drawable-nodpi/epimediahub_white_launcher_v2000.png" --apks signed-candidate
       - name: Remove temporary signing material
         if: always()
         run: rm -f -- "$RUNNER_TEMP/epimediahub-release.jks"
