@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Assert packaged default launcher icon pixels, not just asset presence."""
-import argparse,hashlib,io,re,subprocess,zipfile
+import argparse,hashlib,importlib,io,re,subprocess,zipfile
 from pathlib import Path
 from PIL import Image,ImageChops
 from launcher_entry import verify as verify_launcher_alias
@@ -21,7 +21,11 @@ p=argparse.ArgumentParser()
 p.add_argument("--aapt",required=True)
 p.add_argument("--reference",required=True,type=Path)
 p.add_argument("--apks",required=True,type=Path)
+p.add_argument("--contract", choices=("verify_candidate", "verify_candidate_v2003"), default="verify_candidate", help="Pinned APK identity validator for this release")
 a=p.parse_args()
+contract=importlib.import_module(a.contract)
+identity=(contract.PACKAGE,contract.CODE,contract.VERSION)
+print("Launcher identity verification:",identity,flush=True)
 with Image.open(a.reference) as im: expected=im.convert("RGB")
 assert expected.size==(320,320) and expected.getpixel((0,0))==(255,255,255)
 tv_ref=a.reference.parent/"tv_banner.png"
@@ -39,7 +43,7 @@ for apk in apks:
     paths={match.group(1)}
     paths.update(re.findall(r"^application-icon-\d+:'([^']+)'",badging,re.M))
     with zipfile.ZipFile(apk) as z:
-        verify_launcher_alias(z.read("AndroidManifest.xml"))
+        verify_launcher_alias(z.read("AndroidManifest.xml"), identity=identity)
         reject_old_icon(z)
         verify_launcher_assets(z,expected,tv_square,tv)
         for path in paths:
