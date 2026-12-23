@@ -80,7 +80,9 @@ class V2003OptionalStartupRequestTest {
                 throw error
             }
             assertNull(result)
-            assertSame(error, logged)
+            // Coroutine stack-trace recovery may create an equivalent exception instance.
+            assertEquals(error.javaClass, logged?.javaClass)
+            assertEquals(error.message, logged?.message)
         }
     }
 
