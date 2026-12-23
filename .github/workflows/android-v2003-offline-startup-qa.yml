@@ -1,0 +1,162 @@
+name: EpiMediaHub 2.0.3 offline startup hotfix QA
+on:
+  push:
+    branches: [hotfix/playlist-offline-recovery-20261223]
+    paths:
+      - '.github/workflows/android-v2003-offline-startup-qa.yml'
+      - 'android/signed-qa/apply_offline_startup_v2003.py'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: epimediahub-v2003-offline-startup-qa
+  cancel-in-progress: false
+jobs:
+  verify:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 120
+    env:
+      PROJECT_ROOT: canonical-project
+      EPIMEDIAHUB_OFFICIAL_CANDIDATE: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            android/signed-qa/apply_offline_startup_v2003.py
+          sparse-checkout-cone-mode: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 4eb73efd17b28fecbb824875137e43cede07c27f
+          path: .build-support
+          persist-credentials: false
+          sparse-checkout: |
+            build_tools
+            android/v1.0.23
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Wait for and verify the exact reconstructed release source snapshot
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh run watch 51340967579 --repo epimediahub/EpiMediaHub --exit-status --interval 15
+          gh api repos/epimediahub/EpiMediaHub/actions/runs/51340967579 > recovery-run.json
+          python3 - <<'PY'
+          import json
+          r=json.load(open("recovery-run.json"))
+          assert r["conclusion"]=="success"
+          assert r["head_sha"]=="367894adecf8ab6ec3dbfd0694aa5f5caf4131b5"
+          PY
+          gh run download 51340967579 --repo epimediahub/EpiMediaHub --name epimediahub-v2002-reconstructed-source --dir recovered-source
+          sha256sum --check recovered-source/SHA256SUMS.txt
+          mkdir -p "$PROJECT_ROOT"
+          tar -xzf recovered-source/android-v2002-source.tar.gz -C "$PROJECT_ROOT"
+          grep -F 'versionName = "2.0.2"' "$PROJECT_ROOT/app/build.gradle.kts"
+          grep -F 'versionCode = 2007' "$PROJECT_ROOT/app/build.gradle.kts"
+      - name: Apply only the startup exception-isolation hotfix
+        run: python3 android/signed-qa/apply_offline_startup_v2003.py "$PROJECT_ROOT"
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Install Android SDK
+        shell: bash
+        run: |
+          set -euo pipefail
+          SDKMANAGER="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          yes | "$SDKMANAGER" --licenses >/dev/null || true
+          "$SDKMANAGER" "platform-tools" "platforms;android-35" "build-tools;35.0.0" "ndk;26.1.10909125" "cmake;3.22.1"
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.10.2'
+      - name: Restore Android audio native cache
+        id: audio-cache
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            ${{ env.PROJECT_ROOT }}/ffmpeg-audio/src/main/jni/ffmpeg/android-libs
+            ${{ env.PROJECT_ROOT }}/ffmpeg-6.1.6.tar.xz
+          key: audio-ffmpeg-6.1.6-ndk26b-api25-${{ runner.os }}-${{ hashFiles('.build-support/build_tools/build_android_audio_v123.sh', '.build-support/android/v1.0.23/upstream.json') }}
+      - name: Download pinned FFmpeg source with retries and checksum verification
+        shell: bash
+        run: |
+          set -euo pipefail
+          archive="$PROJECT_ROOT/ffmpeg-6.1.6.tar.xz"
+          checksum="d4fcb164028dd3beee5d92c0ac72e46aac6973c75ea12dc14de07bf8f407370a"
+          if test -s "$archive" && printf '%s  %s\n' "$checksum" "$archive" | sha256sum --check; then
+            echo "Verified FFmpeg source already cached."
+          else
+            rm -f "$archive" "$archive.part"
+            ok=0
+            for attempt in 1 2 3; do
+              echo "Downloading checksum-pinned FFmpeg source (attempt $attempt/3)"
+              if curl --fail --location --retry 5 --retry-all-errors --retry-delay 2 \
+                  --connect-timeout 20 --max-time 300 --user-agent EpiMediaHub-Builder/1.0.23 \
+                  https://ffmpeg.org/releases/ffmpeg-6.1.6.tar.xz --output "$archive.part" &&
+                 printf '%s  %s\n' "$checksum" "$archive.part" | sha256sum --check; then
+                mv "$archive.part" "$archive"
+                ok=1
+                break
+              fi
+              rm -f "$archive.part"
+              sleep 4
+            done
+            test "$ok" -eq 1
+          fi
+      - name: Prepare audio-only Android native dependencies
+        run: bash .build-support/build_tools/build_android_audio_v123.sh
+      - name: Keep the verified native audio build for the next run
+        if: steps.audio-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            ${{ env.PROJECT_ROOT }}/ffmpeg-audio/src/main/jni/ffmpeg/android-libs
+            ${{ env.PROJECT_ROOT }}/ffmpeg-6.1.6.tar.xz
+          key: ${{ steps.audio-cache.outputs.cache-primary-key }}
+      - name: Check Android Kotlin compilation
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$PROJECT_ROOT"
+          gradle :app:compileDebugKotlin --no-daemon --stacktrace -Dorg.gradle.workers.max=2
+      - name: Run complete Android unit tests
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$PROJECT_ROOT"
+          # The legacy V140 loopback-speed-test sometimes races with its own
+          # local server and throws IndexOutOfBoundsException during teardown.
+          # Re-run the ENTIRE unit suite once ONLY for that single known flaky
+          # test; any other failure, or a second failure, blocks publication.
+          first_log="$RUNNER_TEMP/v166-unit-first-attempt.log"
+          if gradle :app:testDebugUnitTest --no-daemon --stacktrace -Dorg.gradle.workers.max=2 2>&1 | tee "$first_log"; then
+            echo 'Complete Android test suite passed.'
+          elif grep -Eq 'V140SpeedTransferTest > .* FAILED' "$first_log" && \
+               grep -Eq '[0-9]+ tests completed, 1 failed' "$first_log"; then
+            echo '::warning::Only V140SpeedTransferTest failed (known local test-server race); repeating the COMPLETE test suite exactly once.'
+            gradle :app:testDebugUnitTest --no-daemon --stacktrace -Dorg.gradle.workers.max=2
+          else
+            echo '::error::Android unit tests failed; no publishing and no unrelated failures concealed.'
+            exit 1
+          fi
+      - name: Verify all five new startup regression tests ran and passed
+        run: |
+          python3 - <<'PY'
+          import os, glob, xml.etree.ElementTree as ET
+          suites=[ET.parse(p).getroot() for p in glob.glob(os.environ["PROJECT_ROOT"]+"/app/build/test-results/testDebugUnitTest/TEST-*.xml")]
+          new=[s for s in suites if "V2003OptionalStartupRequestTest" in s.attrib.get("name","")]
+          assert len(new)==1, "Startup regression suite missing"
+          s=new[0]
+          assert int(s.attrib["tests"])==5 and int(s.attrib["failures"])==0 and int(s.attrib["errors"])==0 and int(s.attrib["skipped"])==0
+          print("PASS: all five offline startup tests plus the complete existing Android test suite")
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: epimediahub-v2003-offline-startup-test-results
+          path: ${{ env.PROJECT_ROOT }}/app/build/test-results/testDebugUnitTest/
+          if-no-files-found: warn
+          retention-days: 30
