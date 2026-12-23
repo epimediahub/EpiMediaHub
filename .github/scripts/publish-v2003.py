@@ -12,7 +12,7 @@ BASE = f"https://github.com/{REPO}/releases/download/"
 CERT = "7939e7ddcbaba56f03d5fb0833d8a580b7797c12c4cce378ca086c46f1b36d8e"
 INTRO = "6e45d9e082e2d29b3a882f3026d31e828a90c504dd9f759b1116455bec357c56"
 PREVIOUS = {}
-NOTES = "EpiMediaHub 2.0.3: Kritischer Stabilitäts-Hotfix beim Start mit einem nicht erreichbaren Playlist-Anbieter. Fehler beim optionalen Live-TV-Vorladen während des Intros werden abgefangen; der Start soll ohne diesen Cache fortgesetzt werden. Abbrüche beim Playlistwechsel bleiben wirksam. Intro, VPN-Richtlinien und Wiedergabe bleiben unverändert. Automatische Build- und Regressionstests bestanden; physischer Gerätetest ausstehend."
+NOTES = "EpiMediaHub 2.0.3: Kritischer Stabilitäts-Hotfix beim Start mit einem nicht erreichbaren Playlist-Anbieter. Fehler beim optionalen Live-TV-Vorladen werden abgefangen. Neue Serienübersicht: Standardmodus mit klarer Staffel-Auswahl und kompakten Folgenkarten, Seniorenmodus mit durchscrollbarer Staffelleiste und großer Folgenliste. Aktive Skin-Akzentfarben und Hintergrund bleiben erhalten; wiederholte Serienposter und redundante Episodentitel werden vermieden. Wiedergabefortschritt und neue Abschlussmarkierungen werden angezeigt. Vollständige bestehende und neue automatisierte Tests sowie Signaturprüfungen müssen vor Freigabe bestehen; physischer Gerätetest ausstehend."
 def check(ok, msg):
     if not ok: raise RuntimeError(msg)
 def gh(*args):

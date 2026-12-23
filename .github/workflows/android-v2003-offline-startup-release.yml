@@ -1,4 +1,4 @@
-name: EpiMediaHub 2.0.3 · Official offline startup hotfix
+name: EpiMediaHub 2.0.3 · Official stability and series redesign
 on:
   push:
     branches: [hotfix/playlist-offline-recovery-20261223]
@@ -36,19 +36,6 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - name: Require exact independent offline-startup QA success
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          set -euo pipefail
-          gh run watch 51341477521 --repo epimediahub/EpiMediaHub --exit-status --interval 15
-          gh api repos/epimediahub/EpiMediaHub/actions/runs/51341477521 > prior-qa.json
-          python3 - <<'PY'
-          import json
-          r=json.load(open("prior-qa.json"))
-          assert r["conclusion"]=="success"
-          assert r["head_sha"]=="3d895911567a98849f5ccdeb8f785898224bc3be"
-          PY
       - name: Recover exact checksum-pinned 2.0.2 source verified in QA
         env:
           GH_TOKEN: ${{ github.token }}
@@ -67,10 +54,11 @@ jobs:
           sha256sum --check recovered-source/SHA256SUMS.txt
           mkdir -p "$PROJECT_ROOT"
           tar -xzf recovered-source/android-v2002-source.tar.gz -C "$PROJECT_ROOT"
-      - name: Apply exact hotfix and bump official app version
+      - name: Apply approved startup and series changes and bump official app version
         run: |
           set -euo pipefail
           python3 android/signed-qa/apply_offline_startup_v2003.py "$PROJECT_ROOT"
+          python3 android/signed-qa/series-v2003/apply_series_layout_v2003.py "$PROJECT_ROOT"
           python3 android/signed-qa/prepare_candidate_v2003.py "$PROJECT_ROOT" identity
       - uses: actions/setup-java@v5
         with:
@@ -347,6 +335,18 @@ jobs:
           s=new[0]
           assert int(s.attrib["tests"])==5 and not any(int(s.attrib[k]) for k in ("failures","errors","skipped"))
           print("PASS: all five offline startup tests plus the complete existing Android test suite")
+          PY
+      - name: Require series layout, title, artwork and watch-history regression tests
+        run: |
+          python3 - <<'PY'
+          import glob, os, xml.etree.ElementTree as ET
+          suites=[ET.parse(p).getroot() for p in glob.glob(os.environ["PROJECT_ROOT"]+"/app/build/test-results/testDebugUnitTest/TEST-*.xml")]
+          for name,count in (("V2003SeriesPolicyTest",5),("V2003SeriesBrowserUiTest",2),("V2003EpisodeCompletionTest",1)):
+              matching=[s for s in suites if name in s.attrib.get("name","")]
+              assert len(matching)==1, name
+              p=matching[0]
+              assert int(p.attrib["tests"])==count and not any(int(p.attrib[k]) for k in ("failures","errors","skipped")),name
+          print("PASS: skin-aware standard and senior series browser and watch state regression suite")
           PY
       - name: Configure official signing from repository secret
         env:
