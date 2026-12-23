@@ -1,0 +1,427 @@
+name: EpiMediaHub 2.0.3 · Official offline startup hotfix
+on:
+  push:
+    branches: [hotfix/playlist-offline-recovery-20261223]
+    paths:
+      - '.github/workflows/android-v2003-offline-startup-release.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: epimediahub-v2003-offline-startup-release
+  cancel-in-progress: false
+jobs:
+  signed-test-build:
+    if: github.repository == 'epimediahub/EpiMediaHub' && github.ref == 'refs/heads/hotfix/playlist-offline-recovery-20261223'
+    runs-on: ubuntu-22.04
+    timeout-minutes: 120
+    env:
+      EPIMEDIAHUB_OFFICIAL_CANDIDATE: '1'
+      PROJECT_ROOT: canonical-project
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            android/signed-qa
+      - uses: actions/checkout@v4
+        with:
+          ref: 4eb73efd17b28fecbb824875137e43cede07c27f
+          path: .build-support
+          persist-credentials: false
+          sparse-checkout: |
+            build_tools
+            android/v1.0.23
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Require exact independent offline-startup QA success
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh run watch 51341477521 --repo epimediahub/EpiMediaHub --exit-status --interval 15
+          gh api repos/epimediahub/EpiMediaHub/actions/runs/51341477521 > prior-qa.json
+          python3 - <<'PY'
+          import json
+          r=json.load(open("prior-qa.json"))
+          assert r["conclusion"]=="success"
+          assert r["head_sha"]=="3d895911567a98849f5ccdeb8f785898224bc3be"
+          PY
+      - name: Recover exact checksum-pinned 2.0.2 source verified in QA
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api repos/epimediahub/EpiMediaHub/actions/runs/51340967579 > recovery-run.json
+          python3 - <<'PY'
+          import json
+          r=json.load(open("recovery-run.json"))
+          assert r["conclusion"]=="success"
+          assert r["head_sha"]=="367894adecf8ab6ec3dbfd0694aa5f5caf4131b5"
+          PY
+          gh api repos/epimediahub/EpiMediaHub/actions/artifacts/17666081551/zip > recovered.zip
+          echo "b2d4034c1bf5444e721960077cd4282d4e226bb65d23160509705ae9f69a34a3  recovered.zip" | sha256sum --check
+          unzip -q recovered.zip -d recovered-source
+          sha256sum --check recovered-source/SHA256SUMS.txt
+          mkdir -p "$PROJECT_ROOT"
+          tar -xzf recovered-source/android-v2002-source.tar.gz -C "$PROJECT_ROOT"
+      - name: Apply exact hotfix and bump official app version
+        run: |
+          set -euo pipefail
+          python3 android/signed-qa/apply_offline_startup_v2003.py "$PROJECT_ROOT"
+          python3 android/signed-qa/prepare_candidate_v2003.py "$PROJECT_ROOT" identity
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Install Android SDK
+        shell: bash
+        run: |
+          set -euo pipefail
+          SDKMANAGER="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          yes | "$SDKMANAGER" --licenses >/dev/null || true
+          "$SDKMANAGER" "platform-tools" "platforms;android-35" "build-tools;35.0.0" "ndk;26.1.10909125" "cmake;3.22.1"
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.10.2'
+      - name: Restore Android audio native cache
+        id: audio-cache
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            ${{ env.PROJECT_ROOT }}/ffmpeg-audio/src/main/jni/ffmpeg/android-libs
+            ${{ env.PROJECT_ROOT }}/ffmpeg-6.1.6.tar.xz
+          key: audio-ffmpeg-6.1.6-ndk26b-api25-${{ runner.os }}-${{ hashFiles('.build-support/build_tools/build_android_audio_v123.sh', '.build-support/android/v1.0.23/upstream.json') }}
+      - name: Download pinned FFmpeg source with retries and checksum verification
+        shell: bash
+        run: |
+          set -euo pipefail
+          archive="$PROJECT_ROOT/ffmpeg-6.1.6.tar.xz"
+          checksum="d4fcb164028dd3beee5d92c0ac72e46aac6973c75ea12dc14de07bf8f407370a"
+          if test -s "$archive" && printf '%s  %s\n' "$checksum" "$archive" | sha256sum --check; then
+            echo "Verified FFmpeg source already cached."
+          else
+            rm -f "$archive" "$archive.part"
+            ok=0
+            for attempt in 1 2 3; do
+              echo "Downloading checksum-pinned FFmpeg source (attempt $attempt/3)"
+              if curl --fail --location --retry 5 --retry-all-errors --retry-delay 2 \
+                  --connect-timeout 20 --max-time 300 --user-agent EpiMediaHub-Builder/1.0.23 \
+                  https://ffmpeg.org/releases/ffmpeg-6.1.6.tar.xz --output "$archive.part" &&
+                 printf '%s  %s\n' "$checksum" "$archive.part" | sha256sum --check; then
+                mv "$archive.part" "$archive"
+                ok=1
+                break
+              fi
+              rm -f "$archive.part"
+              sleep 4
+            done
+            test "$ok" -eq 1
+          fi
+      - name: Prepare audio-only Android native dependencies
+        run: bash .build-support/build_tools/build_android_audio_v123.sh
+      - name: Keep the verified native audio build for the next run
+        if: steps.audio-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            ${{ env.PROJECT_ROOT }}/ffmpeg-audio/src/main/jni/ffmpeg/android-libs
+            ${{ env.PROJECT_ROOT }}/ffmpeg-6.1.6.tar.xz
+          key: ${{ steps.audio-cache.outputs.cache-primary-key }}
+      - name: Check Android Kotlin compilation
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$PROJECT_ROOT"
+          gradle :app:compileDebugKotlin --no-daemon --stacktrace -Dorg.gradle.workers.max=2
+      - name: Run complete Android unit tests
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$PROJECT_ROOT"
+          # The legacy V140 loopback-speed-test sometimes races with its own
+          # local server and throws IndexOutOfBoundsException during teardown.
+          # Re-run the ENTIRE unit suite once ONLY for that single known flaky
+          # test; any other failure, or a second failure, blocks publication.
+          first_log="$RUNNER_TEMP/v166-unit-first-attempt.log"
+          if gradle :app:testDebugUnitTest --no-daemon --stacktrace -Dorg.gradle.workers.max=2 2>&1 | tee "$first_log"; then
+            echo 'Complete Android test suite passed.'
+          elif grep -Eq 'V140SpeedTransferTest > .* FAILED' "$first_log" && \
+               grep -Eq '[0-9]+ tests completed, 1 failed' "$first_log"; then
+            echo '::warning::Only V140SpeedTransferTest failed (known local test-server race); repeating the COMPLETE test suite exactly once.'
+            gradle :app:testDebugUnitTest --no-daemon --stacktrace -Dorg.gradle.workers.max=2
+          else
+            echo '::error::Android unit tests failed; no publishing and no unrelated failures concealed.'
+            exit 1
+          fi
+      - name: Verify the integrated test results
+        run: |
+          cd "$PROJECT_ROOT/app/build/test-results/testDebugUnitTest"
+          python3 - <<'PY'
+          import glob, xml.etree.ElementTree as ET
+          suites = [ET.parse(p).getroot() for p in glob.glob("TEST-*.xml")]
+          new = [s for s in suites if "V1100" in s.attrib["name"]]
+          assert len(new) >= 8 and all(not int(s.attrib["skipped"]) for s in new)
+          smart = [s for s in suites if "V1102" in s.attrib["name"]]
+          assert len(smart) >= 2 and sum(int(s.attrib["tests"]) for s in smart) >= 8 and all(not int(s.attrib["skipped"]) for s in smart)
+          senior = [s for s in suites if "V1103PolicyTest" in s.attrib["name"]]
+          assert len(senior)==1 and int(senior[0].attrib["tests"])>=3 and not int(senior[0].attrib["skipped"])
+          demand = [s for s in suites if "V1104PolicyTest" in s.attrib["name"]]
+          assert len(demand)==1 and int(demand[0].attrib["tests"])>=4 and not int(demand[0].attrib["skipped"])
+          unified = [s for s in suites if "V1105SmartStreamTest" in s.attrib["name"]]
+          assert len(unified)==1 and int(unified[0].attrib["tests"])>=2 and not int(unified[0].attrib["skipped"])
+          epg = [s for s in suites if "V1106DemandPolicyTest" in s.attrib["name"]]
+          assert len(epg)==1 and int(epg[0].attrib["tests"])>=3 and not int(epg[0].attrib["skipped"])
+          latency = [s for s in suites if "V1108DemandPolicyTest" in s.attrib["name"]]
+          assert len(latency)==1 and int(latency[0].attrib["tests"])>=3 and not int(latency[0].attrib["skipped"])
+          cache = [s for s in suites if "V1108CatalogueCacheTest" in s.attrib["name"]]
+          assert len(cache)==1 and int(cache[0].attrib["tests"])>=2 and not int(cache[0].attrib["skipped"])
+          identity = [s for s in suites if "V1109DemandPolicyTest" in s.attrib["name"]]
+          assert len(identity)==1 and int(identity[0].attrib["tests"])>=4 and not int(identity[0].attrib["skipped"])
+          cross = [s for s in suites if "V1110CatalogueScopeTest" in s.attrib["name"]]
+          assert len(cross)==1 and int(cross[0].attrib["tests"])>=3 and not int(cross[0].attrib["skipped"])
+          print("Android tests", sum(int(s.attrib["tests"]) for s in suites), "including 1.1.0 tests", sum(int(s.attrib["tests"]) for s in new))
+          PY
+      - name: Assert 2.0 tests ran
+        run: |
+          cd "$PROJECT_ROOT/app/build/test-results/testDebugUnitTest"
+          python3 - <<'PY'
+          import glob, xml.etree.ElementTree as ET
+          suites=[ET.parse(p).getroot() for p in glob.glob("TEST-*.xml")]
+          new=[s for s in suites if "V2000LanguageTest" in s.attrib["name"]]
+          assert len(new)==1 and int(new[0].attrib["tests"])>=6
+          assert not any(int(new[0].attrib[k]) for k in ("failures","errors","skipped"))
+          PY
+      - name: Assert shared Smart priority regression tests
+        run: |
+          cd "$PROJECT_ROOT/app/build/test-results/testDebugUnitTest"
+          python3 - <<'PY'
+          import glob, xml.etree.ElementTree as ET
+          suites=[ET.parse(p).getroot() for p in glob.glob("TEST-*.xml")]
+          new=[s for s in suites if "V2000SmartPriorityTest" in s.attrib["name"]]
+          assert len(new)==1 and int(new[0].attrib["tests"])>=5
+          assert not any(int(new[0].attrib[k]) for k in ("failures","errors","skipped"))
+          PY
+      - name: Assert library performance regression tests
+        run: |
+          cd "$PROJECT_ROOT/app/build/test-results/testDebugUnitTest"
+          python3 - <<'PY'
+          import glob, xml.etree.ElementTree as ET
+          suites=[ET.parse(p).getroot() for p in glob.glob("TEST-*.xml")]
+          new=[s for s in suites if "V2000LibraryPerformanceTest" in s.attrib["name"]]
+          assert len(new)==1 and int(new[0].attrib["tests"])>=3
+          assert not any(int(new[0].attrib[k]) for k in ("failures","errors","skipped"))
+          PY
+      - name: Assert updater policy tests
+        run: |
+          cd "$PROJECT_ROOT/app/build/test-results/testDebugUnitTest"
+          python3 - <<'PY'
+          import glob, xml.etree.ElementTree as ET
+          suites=[ET.parse(p).getroot() for p in glob.glob("TEST-*.xml")]
+          new=[s for s in suites if "V2000UpdatePolicyTest" in s.attrib["name"]]
+          assert len(new)==1 and int(new[0].attrib["tests"])>=4
+          assert not any(int(new[0].attrib[k]) for k in ("failures","errors","skipped"))
+          PY
+      - name: Assert resource policy regression tests
+        run: |
+          cd "$PROJECT_ROOT/app/build/test-results/testDebugUnitTest"
+          python3 - <<'PY'
+          import glob, xml.etree.ElementTree as ET
+          suites=[ET.parse(p).getroot() for p in glob.glob("TEST-*.xml")]
+          new=[s for s in suites if "V2000ResourcePolicyTest" in s.attrib["name"]]
+          assert len(new)==1 and int(new[0].attrib["tests"])>=3
+          assert not any(int(new[0].attrib[k]) for k in ("failures","errors","skipped"))
+          PY
+      - name: Assert independent startup and catalogue scheduling tests
+        run: |
+          cd "$PROJECT_ROOT/app/build/test-results/testDebugUnitTest"
+          python3 - <<'CHECK'
+          import glob, xml.etree.ElementTree as ET
+          suites=[ET.parse(p).getroot() for p in glob.glob("TEST-*.xml")]
+          new=[s for s in suites if "V2001CatalogueStartupTest" in s.attrib["name"]]
+          assert len(new)==1 and int(new[0].attrib["tests"])>=5
+          assert not any(int(new[0].attrib[k]) for k in ("failures","errors","skipped"))
+          CHECK
+      - name: Assert EFE identity and exact title regression tests
+        run: |
+          cd "$PROJECT_ROOT/app/build/test-results/testDebugUnitTest"
+          python3 - <<'CHECK'
+          import glob, xml.etree.ElementTree as ET
+          suites=[ET.parse(p).getroot() for p in glob.glob("TEST-*.xml")]
+          new=[s for s in suites if "V2002EfeIdentityTest" in s.attrib["name"]]
+          assert len(new)==1 and int(new[0].attrib["tests"])>=4
+          assert not any(int(new[0].attrib[k]) for k in ("failures","errors","skipped"))
+          CHECK
+      - name: Assert playlist country guide isolation
+        run: |
+          cd "$PROJECT_ROOT/app/build/test-results/testDebugUnitTest"
+          python3 - <<'CHECK'
+          import glob, xml.etree.ElementTree as ET
+          suites=[ET.parse(p).getroot() for p in glob.glob("TEST-*.xml")]
+          new=[s for s in suites if "V2003EpgCountryTest" in s.attrib["name"]]
+          assert len(new)==1 and int(new[0].attrib["tests"])>=3
+          assert not any(int(new[0].attrib[k]) for k in ("failures","errors","skipped"))
+          CHECK
+      - name: Assert global station repair tests
+        run: |
+          cd "$PROJECT_ROOT/app/build/test-results/testDebugUnitTest"
+          python3 - <<'CHECK'
+          import glob, xml.etree.ElementTree as ET
+          suites=[ET.parse(p).getroot() for p in glob.glob("TEST-*.xml")]
+          new=[s for s in suites if "V2004EpgIdentityTest" in s.attrib["name"]]
+          assert len(new)==1 and int(new[0].attrib["tests"])>=8
+          assert not any(int(new[0].attrib[k]) for k in ("failures","errors","skipped"))
+          CHECK
+      - name: Assert time-window and source-provenance regression gates
+        run: |
+          cd "$PROJECT_ROOT/app/build/test-results/testDebugUnitTest"
+          python3 - <<'CHECK'
+          import glob, xml.etree.ElementTree as ET
+          suites=[ET.parse(p).getroot() for p in glob.glob("TEST-*.xml")]
+          for name,count in (("V166EpgNowTest",9),("V2004EpgIdentityTest",10)):
+              matches=[s for s in suites if name in s.attrib["name"]]
+              assert len(matches)==1 and int(matches[0].attrib["tests"])>=count
+              assert not any(int(matches[0].attrib[k]) for k in ("failures","errors","skipped"))
+          CHECK
+      - name: Assert native visual guide chapter and navigation tests
+        run: |
+          cd "$PROJECT_ROOT/app/build/test-results/testDebugUnitTest"
+          python3 - <<'CHECK'
+          import glob, xml.etree.ElementTree as ET
+          suites=[ET.parse(p).getroot() for p in glob.glob("TEST-*.xml")]
+          new=[s for s in suites if "V2006GuideContentTest" in s.attrib["name"]]
+          assert len(new)==1 and int(new[0].attrib["tests"])>=4
+          assert not any(int(new[0].attrib[k]) for k in ("failures","errors","skipped"))
+          CHECK
+      - name: Assert photographed station grouping and VIP failover regression tests
+        run: |
+          cd "$PROJECT_ROOT/app/build/test-results/testDebugUnitTest"
+          python3 - <<'CHECK'
+          import glob, xml.etree.ElementTree as ET
+          suites=[ET.parse(p).getroot() for p in glob.glob("TEST-*.xml")]
+          new=[s for s in suites if "V2007SmartStreamGroupingTest" in s.attrib["name"]]
+          assert len(new)==1 and int(new[0].attrib["tests"])>=7
+          assert not any(int(new[0].attrib[k]) for k in ("failures","errors","skipped"))
+          CHECK
+      - name: Assert HDMI, film collection, language and failover regression tests
+        run: |
+          cd "$PROJECT_ROOT/app/build/test-results/testDebugUnitTest"
+          python3 - <<'CHECK'
+          import glob, xml.etree.ElementTree as ET
+          suites=[ET.parse(p).getroot() for p in glob.glob("TEST-*.xml")]
+          new=[s for s in suites if "V2008SmartRegressionTest" in s.attrib["name"]]
+          assert len(new)==1 and int(new[0].attrib["tests"])>=8
+          assert not any(int(new[0].attrib[k]) for k in ("failures","errors","skipped"))
+          CHECK
+      - name: Assert dynamic themed catalogue and clean label tests
+        run: |
+          cd "$PROJECT_ROOT/app/build/test-results/testDebugUnitTest"
+          python3 - <<'CHECK'
+          import glob, xml.etree.ElementTree as ET
+          suites=[ET.parse(p).getroot() for p in glob.glob("TEST-*.xml")]
+          new=[s for s in suites if "V2009ThemedChannelsTest" in s.attrib["name"]]
+          assert len(new)==1 and int(new[0].attrib["tests"])>=9
+          assert not any(int(new[0].attrib[k]) for k in ("failures","errors","skipped"))
+          CHECK
+      - name: Summarize all direct-build tests
+        run: |
+          python3 - <<'PY'
+          import glob, os, xml.etree.ElementTree as ET
+          suites=[ET.parse(p).getroot() for p in glob.glob(os.environ["PROJECT_ROOT"]+"/app/build/test-results/testDebugUnitTest/TEST-*.xml")]
+          assert suites
+          sums={k:sum(int(s.get(k,"0")) for s in suites) for k in ("tests","failures","errors","skipped")}
+          assert sums["tests"]>0 and sums["failures"]==sums["errors"]==0
+          with open(os.environ["GITHUB_STEP_SUMMARY"],"a") as out:
+              print("### Direct source build — no historical patches",file=out)
+              for k,v in sums.items(): print(f"- {k}: {v}",file=out)
+          PY
+      - name: Verify that all five startup exception regression tests ran and passed
+        run: |
+          python3 - <<'PY'
+          import glob, os, xml.etree.ElementTree as ET
+          suites=[ET.parse(p).getroot() for p in glob.glob(os.environ["PROJECT_ROOT"]+"/app/build/test-results/testDebugUnitTest/TEST-*.xml")]
+          new=[s for s in suites if "V2003OptionalStartupRequestTest" in s.attrib.get("name","")]
+          assert len(new)==1
+          s=new[0]
+          assert int(s.attrib["tests"])==5 and not any(int(s.attrib[k]) for k in ("failures","errors","skipped"))
+          print("PASS: all five offline startup tests plus the complete existing Android test suite")
+          PY
+      - name: Configure official signing from repository secret
+        env:
+          ANDROID_KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_B64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          test -n "$ANDROID_KEYSTORE_B64"
+          test -n "$ANDROID_KEYSTORE_PASSWORD"
+          KEYSTORE="$RUNNER_TEMP/epimediahub-release.jks"
+          printf '%s' "$ANDROID_KEYSTORE_B64" | base64 -d > "$KEYSTORE"
+          chmod 600 "$KEYSTORE"
+          echo "ANDROID_KEYSTORE_PATH=$KEYSTORE" >> "$GITHUB_ENV"
+          keytool -list -keystore "$KEYSTORE" -storepass:env ANDROID_KEYSTORE_PASSWORD -alias epimediahub >/dev/null
+          python3 android/signed-qa/prepare_candidate_v2003.py "$PROJECT_ROOT" signing
+      - name: Assemble officially signed release APKs
+        env:
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$PROJECT_ROOT"
+          gradle :app:assembleRelease --no-daemon --stacktrace -Dorg.gradle.workers.max=2
+      - name: Verify all final APK identities, ABIs, API 25 signatures and approved V7 intro
+        shell: bash
+        run: |
+          set -euo pipefail
+          sdk="$ANDROID_HOME/build-tools/35.0.0"
+          python3 android/signed-qa/verify_candidate_v2003.py --source "$PROJECT_ROOT/app/build/outputs/apk/release" --output signed-candidate --aapt "$sdk/aapt" --apksigner "$sdk/apksigner"
+          python3 android/signed-qa/verify_white_icon.py --aapt "$sdk/aapt" --reference "$PROJECT_ROOT/app/src/main/res/drawable-nodpi/epimediahub_white_launcher_v2000.png" --apks signed-candidate
+      - name: Remove temporary signing material
+        if: always()
+        run: rm -f -- "$RUNNER_TEMP/epimediahub-release.jks"
+      - name: Upload verified official signed APKs for the release job
+        uses: actions/upload-artifact@v4
+        with:
+          name: EpiMediaHub-v2003-signed-official
+          path: signed-candidate/
+          retention-days: 7
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: EpiMediaHub-v2003-signed-test-results
+          path: canonical-project/app/build/test-results/testDebugUnitTest/
+          retention-days: 7
+          if-no-files-found: warn
+
+
+  publish-official:
+    needs: signed-test-build
+    if: github.repository == 'epimediahub/EpiMediaHub' && github.ref == 'refs/heads/hotfix/playlist-offline-recovery-20261223' && needs.signed-test-build.result == 'success'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 75
+    permissions:
+      contents: write
+      actions: read
+    concurrency:
+      group: epimediahub-android-stable-publish
+      cancel-in-progress: false
+    env:
+      GH_REPO: epimediahub/EpiMediaHub
+      GH_TOKEN: ${{ github.token }}
+      BUILD_SHA: ${{ github.sha }}
+      BUILD_RUN: ${{ github.run_id }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+          sparse-checkout: |
+            .github/scripts/publish-v2003.py
+      - name: Verify the exact successful signed build and promote the official updater
+        run: python3 -u .github/scripts/publish-v2003.py publish
+      - name: Verify live In-App-Updater and all three server APKs
+        run: python3 -u .github/scripts/publish-v2003.py probe
