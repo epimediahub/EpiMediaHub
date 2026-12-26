@@ -1,0 +1,181 @@
+name: Managed updates · isolated QA (no publication)
+on:
+  push:
+    branches: [feature/managed-app-updates-20261226]
+    paths:
+      - 'android/managed-updates/**'
+      - 'server/app-update-control/**'
+      - '.github/workflows/managed-app-updates-qa.yml'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  backend:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: server/app-update-control
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python3 -m pip install Flask==3.1.2
+      - run: |
+          cd server/app-update-control
+          python3 -m unittest -v
+  android:
+    if: github.repository == 'epimediahub/EpiMediaHub' && github.ref == 'refs/heads/feature/managed-app-updates-20261226'
+    runs-on: ubuntu-22.04
+    timeout-minutes: 120
+    env:
+      PROJECT_ROOT: canonical-project
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            android/signed-qa
+            android/managed-updates
+      - uses: actions/checkout@v4
+        with:
+          ref: 4eb73efd17b28fecbb824875137e43cede07c27f
+          path: .build-support
+          persist-credentials: false
+          sparse-checkout: |
+            build_tools
+            android/v1.0.23
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Recover exact checksum-pinned 2.0.2 source verified in QA
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api repos/epimediahub/EpiMediaHub/actions/runs/51340967579 > recovery-run.json
+          python3 - <<'PY'
+          import json
+          r=json.load(open("recovery-run.json"))
+          assert r["conclusion"]=="success"
+          assert r["head_sha"]=="367894adecf8ab6ec3dbfd0694aa5f5caf4131b5"
+          PY
+          gh api repos/epimediahub/EpiMediaHub/actions/artifacts/17666081551/zip > recovered.zip
+          echo "b2d4034c1bf5444e721960077cd4282d4e226bb65d23160509705ae9f69a34a3  recovered.zip" | sha256sum --check
+          unzip -q recovered.zip -d recovered-source
+          sha256sum --check recovered-source/SHA256SUMS.txt
+          mkdir -p "$PROJECT_ROOT"
+          tar -xzf recovered-source/android-v2002-source.tar.gz -C "$PROJECT_ROOT"
+      - name: Apply approved startup and series changes and bump official app version
+        run: |
+          set -euo pipefail
+          python3 android/signed-qa/apply_offline_startup_v2003.py "$PROJECT_ROOT"
+          python3 android/signed-qa/series-v2003/apply_series_layout_v2003.py "$PROJECT_ROOT"
+          python3 android/signed-qa/prepare_candidate_v2003.py "$PROJECT_ROOT" identity
+          python3 android/managed-updates/apply_managed_updates.py "$PROJECT_ROOT"
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Install Android SDK
+        shell: bash
+        run: |
+          set -euo pipefail
+          SDKMANAGER="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          yes | "$SDKMANAGER" --licenses >/dev/null || true
+          "$SDKMANAGER" "platform-tools" "platforms;android-35" "build-tools;35.0.0" "ndk;26.1.10909125" "cmake;3.22.1"
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.10.2'
+      - name: Restore Android audio native cache
+        id: audio-cache
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            ${{ env.PROJECT_ROOT }}/ffmpeg-audio/src/main/jni/ffmpeg/android-libs
+            ${{ env.PROJECT_ROOT }}/ffmpeg-6.1.6.tar.xz
+          key: audio-ffmpeg-6.1.6-ndk26b-api25-${{ runner.os }}-${{ hashFiles('.build-support/build_tools/build_android_audio_v123.sh', '.build-support/android/v1.0.23/upstream.json') }}
+      - name: Download pinned FFmpeg source with retries and checksum verification
+        shell: bash
+        run: |
+          set -euo pipefail
+          archive="$PROJECT_ROOT/ffmpeg-6.1.6.tar.xz"
+          checksum="d4fcb164028dd3beee5d92c0ac72e46aac6973c75ea12dc14de07bf8f407370a"
+          if test -s "$archive" && printf '%s  %s\n' "$checksum" "$archive" | sha256sum --check; then
+            echo "Verified FFmpeg source already cached."
+          else
+            rm -f "$archive" "$archive.part"
+            ok=0
+            for attempt in 1 2 3; do
+              echo "Downloading checksum-pinned FFmpeg source (attempt $attempt/3)"
+              if curl --fail --location --retry 5 --retry-all-errors --retry-delay 2 \
+                  --connect-timeout 20 --max-time 300 --user-agent EpiMediaHub-Builder/1.0.23 \
+                  https://ffmpeg.org/releases/ffmpeg-6.1.6.tar.xz --output "$archive.part" &&
+                 printf '%s  %s\n' "$checksum" "$archive.part" | sha256sum --check; then
+                mv "$archive.part" "$archive"
+                ok=1
+                break
+              fi
+              rm -f "$archive.part"
+              sleep 4
+            done
+            test "$ok" -eq 1
+          fi
+      - name: Prepare audio-only Android native dependencies
+        run: bash .build-support/build_tools/build_android_audio_v123.sh
+      - name: Keep the verified native audio build for the next run
+        if: steps.audio-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            ${{ env.PROJECT_ROOT }}/ffmpeg-audio/src/main/jni/ffmpeg/android-libs
+            ${{ env.PROJECT_ROOT }}/ffmpeg-6.1.6.tar.xz
+          key: ${{ steps.audio-cache.outputs.cache-primary-key }}
+      - name: Check Android Kotlin compilation
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$PROJECT_ROOT"
+          gradle :app:compileDebugKotlin --no-daemon --stacktrace -Dorg.gradle.workers.max=2
+      - name: Run complete Android unit tests
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$PROJECT_ROOT"
+          # The legacy V140 loopback-speed-test sometimes races with its own
+          # local server and throws IndexOutOfBoundsException during teardown.
+          # Re-run the ENTIRE unit suite once ONLY for that single known flaky
+          # test; any other failure, or a second failure, blocks publication.
+          first_log="$RUNNER_TEMP/v166-unit-first-attempt.log"
+          if gradle :app:testDebugUnitTest --no-daemon --stacktrace -Dorg.gradle.workers.max=2 2>&1 | tee "$first_log"; then
+            echo 'Complete Android test suite passed.'
+          elif grep -Eq 'V140SpeedTransferTest > .* FAILED' "$first_log" && \
+               grep -Eq '[0-9]+ tests completed, 1 failed' "$first_log"; then
+            echo '::warning::Only V140SpeedTransferTest failed (known local test-server race); repeating the COMPLETE test suite exactly once.'
+            gradle :app:testDebugUnitTest --no-daemon --stacktrace -Dorg.gradle.workers.max=2
+          else
+            echo '::error::Android unit tests failed; no publishing and no unrelated failures concealed.'
+            exit 1
+          fi
+      - name: Verify managed-update and existing release regression tests
+        run: |
+          cd "$PROJECT_ROOT/app/build/test-results/testDebugUnitTest"
+          python3 - <<'PY'
+          import glob,xml.etree.ElementTree as ET
+          suites=[ET.parse(p).getroot() for p in glob.glob("TEST-*.xml")]
+          for name,count in (("ManagedUpdatePolicyTest",4),("V2000UpdatePolicyTest",4),("V2003SeriesPolicyTest",1)):
+              matches=[s for s in suites if name in s.attrib["name"]]
+              assert len(matches)==1 and int(matches[0].attrib["tests"])>=count,name
+              assert not any(int(matches[0].attrib[k]) for k in ("failures","errors","skipped")),name
+          print("PASS: policy, updater and series tests present")
+          PY
+      - name: Upload test results only (no APK)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: managed-updates-test-results
+          path: canonical-project/app/build/test-results/testDebugUnitTest
+          if-no-files-found: warn
+          retention-days: 7
+
