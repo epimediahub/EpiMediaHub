@@ -16,7 +16,7 @@ internal data class V2110CareSubject(val kind:String,val title:String="",val pla
             val kind=when(item.kind){MediaKind.LIVE->"live";MediaKind.MOVIE->"movie";MediaKind.SERIES->"series";MediaKind.EPISODE->"episode"}
             val title=if(item.kind==MediaKind.EPISODE && item.categoryId.isNotBlank() && item.categoryId.any{it.isLetter()} && !item.name.contains(item.categoryId,true))
                 item.categoryId+" · "+item.name else item.name
-            return V2110CareSubject(kind,if(item.adult)""else clean(title,160),clean(playlist,80),item.season,item.episode)
+            return V2110CareSubject(kind,if(item.adult) "" else clean(title,160),clean(playlist,80),item.season,item.episode)
         }
     }
     fun context(scope:String,include:Boolean,issue:String,expected:String="unknown",actual:String="unknown"):JSONObject =

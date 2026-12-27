@@ -56,7 +56,7 @@
     "control_center/support_store.py": "51940db3f1c0b768a41a1167ad7e69323a1e47249b8999ca8de6a3cce1e997d9",
     "control_center/i18n.py": "98ed0ca3c7d56ae4f772758fbe6b2ae4b9dcac0c07e4122332c42462f3e1b5b1",
     "control_center/messages.py": "7bb6365fa8a77e208e74d5cb8e414472716860915d8c29ce56318d54368544ee",
-    "control_center/translations.tsv": "f6abf4e08a662a00fb8aad5c5f6bc1f79541981933cb83db663e33bce057e1ce",
+    "control_center/translations.tsv": "a0728389ba8a2fcc33fe6094b80018180b20ca0c8d81ed646b92a30ea0c6c335",
     "control_center/catalog.py": "bd2336e931fd23743d2af1ab6d70224435204186636290f4f6357a58986e7df2",
     "static/control-center.css": "fdd02463be9165d0cf9257a1b430c5dda71c8c433fc80f2b92d5c91f2e1f1682",
     "control_center/templates/overrides/epicare_dashboard.html": "2093919b98ef9ee0eff51a2ee4877edb40b3d639a6f9c626558b5c48e7464cf7",

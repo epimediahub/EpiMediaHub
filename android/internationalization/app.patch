@@ -101,6 +101,15 @@
                  leadingIcon = { Icon(Icons.Default.Search, null) },
                  singleLine = true,
                  modifier = (Modifier.fillMaxWidth().padding(
+@@ -404,7 +404,7 @@
+         )
+         if (filtered.isEmpty()) {
+             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+-                Text("Noch keine Favoriten in diesem Bereich", color = Color.White.copy(.65f), fontSize = 18.sp)
++                Text(epiText("Noch keine Favoriten in diesem Bereich"), color = Color.White.copy(.65f), fontSize = 18.sp)
+             }
+         } else {
+             LazyColumn(
 --- a/app/src/main/java/de/epimediahub/app/ui/V2006VisualGuide.kt
 +++ b/app/src/main/java/de/epimediahub/app/ui/V2006VisualGuide.kt
 @@ -44,10 +44,10 @@
@@ -239,6 +248,15 @@
      Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(8.dp)){
          Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(5.dp)){
              DemoCard("25 FPS","Standard",phase==0,ink,senior,Modifier.fillMaxWidth())
+@@ -262,7 +268,7 @@
+             FrameStrips(8,ink)
+         }
+     }
+-    DemoCard("Sportmodus · Optional",if(phase==0)"Geeignete Alternative gefunden" else "50 FPS ausgewählt",true,ink,senior,Modifier.fillMaxWidth())
++    DemoCard(epiText("Sportmodus · Optional"),if(phase==0)"Geeignete Alternative gefunden" else "50 FPS ausgewählt",true,ink,senior,Modifier.fillMaxWidth())
+ }
+ @Composable private fun FrameStrips(count:Int,ink:Color){
+     Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(3.dp)){
 @@ -272,24 +278,24 @@
  @Composable private fun DemandExample(phase:Int,ink:Color,senior:Boolean){
      if(phase==0){
@@ -253,15 +271,18 @@
 -        DemoText("Beispielfilm · Wiedergabe",senior,ink,true)
 +        DemoText(epiText("Beispielfilm · Wiedergabe"),senior,ink,true)
          Box(Modifier.fillMaxWidth().height(58.dp).background(Color(0xFF0A111B),RoundedCornerShape(8.dp)),contentAlignment=Alignment.Center){Text("▶",color=ink,fontSize=30.sp)}
-         DemoProgress(.02f,ink);DemoText("00:00  ·  Von Anfang an",senior,green,true)
+-        DemoProgress(.02f,ink);DemoText("00:00  ·  Von Anfang an",senior,green,true)
++        DemoProgress(.02f,ink);DemoText(epiText("00:00  ·  Von Anfang an"),senior,green,true)
      }
  }
  @Composable private fun VodExample(phase:Int,ink:Color,senior:Boolean){
      Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(6.dp)){
 -        HomeTile("Filme",R.drawable.icon_movies,true,ink,senior,Modifier.weight(1f));HomeTile("Serien",R.drawable.icon_series,false,ink,senior,Modifier.weight(1f));HomeTile("Mediathek",R.drawable.icon_mediathek,false,ink,senior,Modifier.weight(1f))
+-    }
+-    DemoCard("Beispiel-Film",if(phase==0)"▶  Wiedergabe" else "Ⅱ  Pause",true,ink,senior,Modifier.fillMaxWidth())
 +        HomeTile(epiText("Filme"),R.drawable.icon_movies,true,ink,senior,Modifier.weight(1f));HomeTile(epiText("Serien"),R.drawable.icon_series,false,ink,senior,Modifier.weight(1f));HomeTile(epiText("Mediathek"),R.drawable.icon_mediathek,false,ink,senior,Modifier.weight(1f))
-     }
-     DemoCard("Beispiel-Film",if(phase==0)"▶  Wiedergabe" else "Ⅱ  Pause",true,ink,senior,Modifier.fillMaxWidth())
++    }
++    DemoCard(epiText("Beispiel-Film"),if(phase==0)"▶  Wiedergabe" else "Ⅱ  Pause",true,ink,senior,Modifier.fillMaxWidth())
      DemoProgress(.35f,ink);DemoText("◀◀   ${if(phase==0)"Ⅱ" else "▶"}   ▶▶     Ton / UT",senior,pale)
  }
  @Composable private fun SceneExample(phase:Int,ink:Color,senior:Boolean){
@@ -270,7 +291,7 @@
      Box(Modifier.fillMaxWidth().height(62.dp).background(Brush.horizontalGradient(listOf(Color(0xFF294663),Color(0xFF101B2A))),RoundedCornerShape(8.dp)),contentAlignment=Alignment.Center){
          Text(if(phase==0)"Intro erkannt" else "Folge läuft",color=Color.White,fontSize=if(senior)21.sp else 18.sp,fontWeight=FontWeight.Bold)
      }
-@@ -300,10 +306,10 @@
+@@ -300,20 +306,20 @@
  }
  @Composable private fun CollectionsExample(phase:Int,ink:Color,senior:Boolean){
      DemoCard(if(phase==0)"☆  Beispiel-Sender" else "★  Beispiel-Sender",if(phase==0)"Zu Favoriten hinzufügen" else "In Favoriten gespeichert",true,ink,senior,Modifier.fillMaxWidth())
@@ -279,11 +300,13 @@
  }
  @Composable private fun PlaylistExample(phase:Int,ink:Color,senior:Boolean){
 -    DemoText("Aktive Playlist",senior,ink,true)
+-    DemoCard("Playlist A",if(phase==0)"✓ Ausgewählt · Deutsch" else "Verfügbar",phase==0,ink,senior,Modifier.fillMaxWidth())
+-    DemoCard("Playlist B",if(phase==1)"✓ Ausgewählt · Italienisch" else "Verfügbar",phase==1,ink,senior,Modifier.fillMaxWidth())
 +    DemoText(epiText("Aktive Playlist"),senior,ink,true)
-     DemoCard("Playlist A",if(phase==0)"✓ Ausgewählt · Deutsch" else "Verfügbar",phase==0,ink,senior,Modifier.fillMaxWidth())
-     DemoCard("Playlist B",if(phase==1)"✓ Ausgewählt · Italienisch" else "Verfügbar",phase==1,ink,senior,Modifier.fillMaxWidth())
++    DemoCard(epiText("Playlist A"),if(phase==0)"✓ Ausgewählt · Deutsch" else "Verfügbar",phase==0,ink,senior,Modifier.fillMaxWidth())
++    DemoCard(epiText("Playlist B"),if(phase==1)"✓ Ausgewählt · Italienisch" else "Verfügbar",phase==1,ink,senior,Modifier.fillMaxWidth())
      DemoText("EPG-Land: ${if(phase==0)"Deutschland" else "Italien"}",senior,green,true)
-@@ -311,9 +317,9 @@
+ }
  @Composable private fun SeniorExample(phase:Int,ink:Color,senior:Boolean){
      DemoText(if(phase==0)"Standardansicht" else "Seniorenmodus · große Kacheln",senior,ink,true)
      Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(6.dp)){
@@ -298,8 +321,12 @@
      val labels=listOf("Ton & Untertitel","Kindersicherung & PIN","App-Update")
 --- a/app/src/main/java/de/epimediahub/app/ui/V195LibraryPreview.kt
 +++ b/app/src/main/java/de/epimediahub/app/ui/V195LibraryPreview.kt
-@@ -117,7 +117,7 @@
-                 Text("Trailer werden von YouTube geladen; dabei werden Daten an YouTube übertragen.", fontSize = 13.sp)
+@@ -114,10 +114,10 @@
+                         Text("Fire TV: automatische Web-Vorschau: " + if (settings.fireInline) "An" else "Aus", fontSize = 16.sp)
+                     }
+                 }
+-                Text("Trailer werden von YouTube geladen; dabei werden Daten an YouTube übertragen.", fontSize = 13.sp)
++                Text(epiText("Trailer werden von YouTube geladen; dabei werden Daten an YouTube übertragen."), fontSize = 13.sp)
              }
          },
 -        confirmButton = { TextButton(onClick = onClose) { Text("Fertig", fontSize = 18.sp) } }
@@ -316,7 +343,7 @@
                      if (trailer != null) {
                          TextButton(onClick = { fullscreen = true }, contentPadding = PaddingValues(horizontal = 6.dp, vertical = 0.dp)) {
                              Text("▶ Trailer im Vollbild · Play/Pause", color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.Bold)
-@@ -227,7 +227,7 @@
+@@ -227,18 +227,18 @@
              Box(Modifier.fillMaxSize().background(Color.Black)) {
                  Column(Modifier.fillMaxSize()) {
                      Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -324,10 +351,24 @@
 +                        TextButton(onClick = { fullscreen = false }) { Text(epiText("Zurück"), color = Color.White, fontSize = 18.sp) }
                          Spacer(Modifier.weight(1f))
                          TextButton(onClick = { fullscreen = false; v196OpenOfficialTrailer(context, trailer) }) {
-                             Text("In YouTube öffnen", color = Color.White, fontSize = 18.sp)
+-                            Text("In YouTube öffnen", color = Color.White, fontSize = 18.sp)
++                            Text(epiText("In YouTube öffnen"), color = Color.White, fontSize = 18.sp)
+                         }
+                     }
+                     V195YouTubePreview(trailer, settings.sound, Modifier.weight(1f).fillMaxWidth(), fullScreen = true,
+                         position = lastPosition) {
+                         Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
+-                            Text("Trailer konnte nicht wiedergegeben werden.", color = Color.White, fontSize = 22.sp)
++                            Text(epiText("Trailer konnte nicht wiedergegeben werden."), color = Color.White, fontSize = 22.sp)
+                             TextButton(onClick = { fullscreen = false; v196OpenOfficialTrailer(context, trailer) }) {
+-                                Text("In YouTube öffnen", color = Color.White, fontSize = 18.sp)
++                                Text(epiText("In YouTube öffnen"), color = Color.White, fontSize = 18.sp)
+                             }
+                         }
+                     }
 --- a/app/src/main/java/de/epimediahub/app/ui/V081WeatherSettings.kt
 +++ b/app/src/main/java/de/epimediahub/app/ui/V081WeatherSettings.kt
-@@ -40,7 +40,7 @@
+@@ -40,10 +40,10 @@
  
          AlertDialog(
              onDismissRequest = { showDialog = false },
@@ -335,7 +376,11 @@
 +            title = { Text(epiText("Wetterstandort")) },
              text = {
                  Column {
-                     Text("Gib deine Postleitzahl ein, damit das tatsächliche Wetter deiner Stadt angezeigt wird. Besonders bei VPN ist eine automatische Standortbestimmung anhand der Internetadresse falsch.")
+-                    Text("Gib deine Postleitzahl ein, damit das tatsächliche Wetter deiner Stadt angezeigt wird. Besonders bei VPN ist eine automatische Standortbestimmung anhand der Internetadresse falsch.")
++                    Text(epiText("Gib deine Postleitzahl ein, damit das tatsächliche Wetter deiner Stadt angezeigt wird. Besonders bei VPN ist eine automatische Standortbestimmung anhand der Internetadresse falsch."))
+                     Spacer(Modifier.height(14.dp))
+                     OutlinedTextField(
+                         value = postal,
 @@ -51,7 +51,7 @@
                              postal = it.filter { ch -> ch.isLetterOrDigit() || ch == '-' || ch == ' ' }.take(12)
                              error = ""
@@ -363,8 +408,12 @@
                  }
              },
              dismissButton = {
-@@ -109,7 +109,7 @@
-         ) { Text("Standort löschen") }
+@@ -106,10 +106,10 @@
+                         }
+                     ,
+             modifier = Modifier.v114FocusRing()
+-        ) { Text("Standort löschen") }
++        ) { Text(epiText("Standort löschen")) }
                      TextButton(onClick = { showDialog = false },
              modifier = Modifier.v114FocusRing()
 -        ) { Text("Abbrechen") }
@@ -435,9 +484,35 @@
                              color = Color.White, fontSize = if (isTv) 18.sp else 14.sp, maxLines = 2)
                      }
                  }
+--- a/app/src/main/java/de/epimediahub/app/ui/V120LicenseGate.kt
++++ b/app/src/main/java/de/epimediahub/app/ui/V120LicenseGate.kt
+@@ -94,14 +94,14 @@
+                 Spacer(Modifier.height(20.dp))
+                 Surface(color = Color.White.copy(.06f), shape = RoundedCornerShape(14.dp)) {
+                     Text(
+-                        "Geräte-ID · " + deviceId.takeLast(12).uppercase(),
++                        epiText("Geräte-ID · ") + deviceId.takeLast(12).uppercase(),
+                         modifier = Modifier.padding(horizontal = 18.dp, vertical = 12.dp),
+                         color = Color.White.copy(.82f), fontWeight = FontWeight.Bold
+                     )
+                 }
+                 Spacer(Modifier.height(22.dp))
+                 Button(onClick = onRetry, colors = ButtonDefaults.buttonColors(containerColor = accent)) {
+-                    Text("STATUS ERNEUT PRÜFEN", color = Color.Black, fontWeight = FontWeight.Black)
++                    Text(epiText("STATUS ERNEUT PRÜFEN"), color = Color.Black, fontWeight = FontWeight.Black)
+                 }
+             }
+         }
 --- a/app/src/main/java/de/epimediahub/app/ui/V093CategoryVisibility.kt
 +++ b/app/src/main/java/de/epimediahub/app/ui/V093CategoryVisibility.kt
-@@ -46,7 +46,7 @@
+@@ -40,13 +40,13 @@
+             { vm.back() }
+         )
+         Text(
+-            "Nicht benötigte Kategorien kannst du hier ausblenden. Sie werden nicht gelöscht und lassen sich jederzeit wieder einschalten.",
++            epiText("Nicht benötigte Kategorien kannst du hier ausblenden. Sie werden nicht gelöscht und lassen sich jederzeit wieder einschalten."),
+             color = Color.White.copy(.70f),
+             fontSize = if (isTv) 15.sp else 13.sp,
              modifier = Modifier.padding(horizontal = if (isTv) 34.dp else 16.dp, vertical = 12.dp)
          )
          if (categories.isEmpty()) {
@@ -448,7 +523,12 @@
                  state = v111RememberLazyListState(memoryKey),
 --- a/app/src/main/java/de/epimediahub/app/ui/V126RadioKeyboard.kt
 +++ b/app/src/main/java/de/epimediahub/app/ui/V126RadioKeyboard.kt
-@@ -67,7 +67,7 @@
+@@ -63,11 +63,11 @@
+                         Text("⌫", fontSize = 23.sp, color = Color.White)
+                     }
+                     OutlinedButton({ value = "" }, Modifier.weight(1f).height(48.dp).v114FocusRing()) {
+-                        Text("LÖSCHEN", fontSize = 16.sp, color = Color.White)
++                        Text(epiText("LÖSCHEN"), fontSize = 16.sp, color = Color.White)
                      }
                  }
                  Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.End)) {
@@ -488,14 +568,24 @@
      if(showSmartActions)AlertDialog(
          onDismissRequest={showSmartActions=false},
 -        title={Text("Wiedergabe")},
+-        text={Text("Videothek öffnen oder Wiedergabe-Informationen anzeigen.")},
 +        title={Text(epiText("Wiedergabe"))},
-         text={Text("Videothek öffnen oder Wiedergabe-Informationen anzeigen.")},
++        text={Text(epiText("Videothek öffnen oder Wiedergabe-Informationen anzeigen."))},
          confirmButton={TextButton(onClick={showSmartActions=false;demandRequest++},modifier=Modifier.v114FocusRing()){Text("Videothek ansehen")}},
 -        dismissButton={TextButton(onClick={showSmartActions=false;showPlaybackInfo=true},modifier=Modifier.v114FocusRing()){Text("Wiedergabe-Info")}})
 +        dismissButton={TextButton(onClick={showSmartActions=false;showPlaybackInfo=true},modifier=Modifier.v114FocusRing()){Text(epiText("Wiedergabe-Info"))}})
      V1102OfferHost(vm,item,route,player,covered||showSmartActions||showPlaybackInfo,v187SportOffer,accent,demandRequest,
          {demandAvailable=it}){direction->vm.v1100Step(item,episodeList,direction)}
      fun switchLiveBy(direction: Int):Boolean {if(careMode)closeCare();return vm.v1100Step(item,episodeList,direction)}
+@@ -850,7 +850,7 @@
+         if(controls && !covered && demandAvailable){
+             if(isTv)Surface(modifier=Modifier.align(Alignment.TopStart).padding(16.dp),
+                 color=Color(0xED101923),shape=MaterialTheme.shapes.medium){
+-                Text("Menü: Videothek & Wiedergabe-Info",color=Color.White,
++                Text(epiText("Menü: Videothek & Wiedergabe-Info"),color=Color.White,
+                     modifier=Modifier.padding(12.dp),fontSize=15.sp)
+             }else Button(onClick={demandRequest++},modifier=Modifier.align(Alignment.TopStart).padding(16.dp)){
+                 Text("Videothek ansehen")
 @@ -859,7 +859,7 @@
          if (!isTv && item.kind == MediaKind.LIVE && !covered) TextButton(
              onClick = { vm.openLiveChannels(item, episodeList) },
@@ -505,7 +595,7 @@
  
          if(item.kind!=MediaKind.LIVE)V1102TransitionCover(vm,item,player)
          if (controls && !covered && station != null && V1100SimplePreferences.observe().enabled) {
-@@ -923,7 +923,7 @@
+@@ -923,14 +923,14 @@
                          )
                      }
                      TextButton(onClick = { showPlaybackInfo = true }, modifier = Modifier.v114FocusRing()) {
@@ -514,18 +604,37 @@
                      }
                      if (item.kind == MediaKind.LIVE && v185MeasuredFps == 25 &&
                          sportTier != V193SportOptions.Tier.NONE) {
+                         TextButton(
+                             onClick = { v187SportOffer = true },
+                             modifier = Modifier.v114FocusRing()
+-                        ) { Text("Sportmodus · Optional", color = Color(0xFF72E8D3)) }
++                        ) { Text(epiText("Sportmodus · Optional"), color = Color(0xFF72E8D3)) }
+                     }
+                     TextButton(onClick = {
+                         manualPlayerChoice = true
 --- a/app/src/main/java/de/epimediahub/app/ui/V070Playlists.kt
 +++ b/app/src/main/java/de/epimediahub/app/ui/V070Playlists.kt
-@@ -58,7 +58,7 @@
+@@ -50,15 +50,15 @@
+     if (routeFailed) {
+         AlertDialog(
+             onDismissRequest = { routeFailed = false },
+-            title = { Text("VPN-Verbindung nicht bestätigt") },
+-            text = { Text("Der Playlist-Wechsel wurde angehalten. Zuerst VPN-Profil und Freigabe prüfen. Kein direkter Fallback.") },
++            title = { Text(epiText("VPN-Verbindung nicht bestätigt")) },
++            text = { Text(epiText("Der Playlist-Wechsel wurde angehalten. Zuerst VPN-Profil und Freigabe prüfen. Kein direkter Fallback.")) },
+             confirmButton = {
+                 TextButton(onClick = {
+                     routeFailed = false
                      vm.navigate(Screen.Settings)
-                 }) { Text("VPN-Einstellungen") }
+-                }) { Text("VPN-Einstellungen") }
++                }) { Text(epiText("VPN-Einstellungen")) }
              },
 -            dismissButton = { TextButton(onClick = { routeFailed = false }) { Text("Schließen") } }
 +            dismissButton = { TextButton(onClick = { routeFailed = false }) { Text(epiText("Schließen")) } }
          )
      }
      val playlistHealth = rememberV112PlaylistHealth(u.playlists)
-@@ -76,7 +76,7 @@
+@@ -76,15 +76,15 @@
          }
      }
      Column(Modifier.fillMaxSize()) {
@@ -534,8 +643,9 @@
              Button(
                  onClick = { vm.navigate(Screen.AddPlaylist) },
                  modifier = (Modifier.v070TvFocus(accent)).v114FocusRing(),
-@@ -84,7 +84,7 @@
-             ) { Text("+ HINZUFÜGEN", color = Color.Black, fontWeight = FontWeight.Black) }
+                 colors = ButtonDefaults.buttonColors(containerColor = accent)
+-            ) { Text("+ HINZUFÜGEN", color = Color.Black, fontWeight = FontWeight.Black) }
++            ) { Text(epiText("+ HINZUFÜGEN"), color = Color.Black, fontWeight = FontWeight.Black) }
          })
          if (u.playlists.isEmpty()) {
 -            EmptyState("Keine Playlist", "Über + Hinzufügen oder das Websetup einrichten.")
@@ -543,6 +653,15 @@
          } else {
              LazyColumn(
                  state = state,
+@@ -179,7 +179,7 @@
+         }
+         Spacer(Modifier.width(10.dp))
+         TextButton(onClick = onDelete, modifier = (Modifier.v070TvFocus(Color(0xFFFF7070))).v114FocusRing()) {
+-            Text("LÖSCHEN", color = Color(0xFFFF9292), fontWeight = FontWeight.Bold)
++            Text(epiText("LÖSCHEN"), color = Color(0xFFFF9292), fontWeight = FontWeight.Bold)
+         }
+     }
+ }
 --- a/app/src/main/java/de/epimediahub/app/ui/V047WebAdmin.kt
 +++ b/app/src/main/java/de/epimediahub/app/ui/V047WebAdmin.kt
 @@ -90,7 +90,7 @@
@@ -554,6 +673,22 @@
          BoxWithConstraints(
              Modifier.fillMaxSize().padding(
                  horizontal = if (isTv) 34.dp else 10.dp,
+@@ -117,13 +117,13 @@
+                         if (connected && ticket == null) {
+                             Text("VERBUNDEN", color = Color.White, fontSize = if (compact) 27.sp else 38.sp, fontWeight = FontWeight.Black)
+                             Text(
+-                                "Geräte-ID · " + SetupCodeProvisioning.deviceId(context).takeLast(12).uppercase(),
++                                epiText("Geräte-ID · ") + SetupCodeProvisioning.deviceId(context).takeLast(12).uppercase(),
+                                 color = Color.White.copy(.72f),
+                                 fontSize = 12.sp
+                             )
+                             Spacer(Modifier.height(12.dp))
+                             Text(
+-                                "Playlist-Zuweisungen werden beim App-Start und automatisch im Hintergrund aktualisiert.",
++                                epiText("Playlist-Zuweisungen werden beim App-Start und automatisch im Hintergrund aktualisiert."),
+                                 color = Color.White.copy(.82f),
+                                 fontSize = 12.sp
+                             )
 @@ -160,7 +160,7 @@
                              Text(message, color = Color.White.copy(.78f), fontSize = 11.sp, modifier = Modifier.padding(top = 9.dp))
                          }
@@ -586,6 +721,15 @@
              RadioTextButton("DE", "radio-quick-de", accent) { actions.mode(RadioMode.DISCOVER); actions.query(state.query.copy(countryCode = "DE")) }
              RadioTextButton("IT", "radio-quick-it", accent) { actions.mode(RadioMode.DISCOVER); actions.query(state.query.copy(countryCode = "IT")) }
          }
+@@ -173,7 +173,7 @@
+                     }
+                 }
+                 if (state.loading && state.mode == RadioMode.DISCOVER) LinearProgressIndicator(Modifier.fillMaxWidth().testTag("radio-loading"), color = accent)
+-                if (state.partial && state.mode == RadioMode.DISCOVER) Text("Ein Teil der Sender konnte nicht geladen werden. Erneut laden ergänzt die Auswahl.", color = Color.White.copy(.7f), fontSize = 11.sp)
++                if (state.partial && state.mode == RadioMode.DISCOVER) Text(epiText("Ein Teil der Sender konnte nicht geladen werden. Erneut laden ergänzt die Auswahl."), color = Color.White.copy(.7f), fontSize = 11.sp)
+                 if (shown.isEmpty() && !state.loading) {
+                     Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
+                         Text(when (state.mode) {
 @@ -191,7 +191,7 @@
                                  { actions.play(station) }, { actions.favorite(station) })
                          }
@@ -620,8 +764,48 @@
 +
 --- a/app/src/main/java/de/epimediahub/app/ui/V046WebAdmin.kt
 +++ b/app/src/main/java/de/epimediahub/app/ui/V046WebAdmin.kt
-@@ -160,7 +160,7 @@
-                                     TextButton(onClick = { vm.navigate(Screen.AddPlaylist) }) { Text("Playlist am Gerät") }
+@@ -78,7 +78,7 @@
+                             Row(verticalAlignment = Alignment.CenterVertically) {
+                                 Icon(Icons.Default.Computer, null, tint = accent, modifier = Modifier.size(if (compact) 27.dp else 34.dp))
+                                 Spacer(Modifier.width(9.dp))
+-                                Text("Playlist & Zugang verwalten", color = Color.White, fontSize = if (compact) 20.sp else 27.sp, fontWeight = FontWeight.Black)
++                                Text(epiText("Playlist & Zugang verwalten"), color = Color.White, fontSize = if (compact) 20.sp else 27.sp, fontWeight = FontWeight.Black)
+                             }
+                             Spacer(Modifier.height(if (compact) 7.dp else 14.dp))
+ 
+@@ -105,7 +105,7 @@
+                                 }
+                                 Spacer(Modifier.height(4.dp))
+                                 Text(
+-                                    "Fernzugriff ist deaktiviert. Freischaltung nur mit der separaten Fernwartungs-PIN – danach ausschließlich über Tailscale.",
++                                    epiText("Fernzugriff ist deaktiviert. Freischaltung nur mit der separaten Fernwartungs-PIN – danach ausschließlich über Tailscale."),
+                                     color = Color.White.copy(.80f),
+                                     fontSize = 11.sp,
+                                     lineHeight = 15.sp
+@@ -132,7 +132,7 @@
+                                         Text(u.webAdminRemoteUrl, color = Color.White, fontSize = if (compact) 15.sp else 18.sp, fontWeight = FontWeight.Bold)
+                                     }
+                                     Text(
+-                                        "Freigegeben · nur über das Tailscale-Netz erreichbar. Dein Raspberry kann diese Adresse als Wartungszugang verwenden.",
++                                        epiText("Freigegeben · nur über das Tailscale-Netz erreichbar. Dein Raspberry kann diese Adresse als Wartungszugang verwenden."),
+                                         color = Color.White.copy(.82f),
+                                         fontSize = 11.sp,
+                                         lineHeight = 15.sp
+@@ -140,7 +140,7 @@
+                                 } else {
+                                     Text("Fernwartungs-Freigabe aktiv · Tailscale-Verbindung fehlt noch.", color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                                     Text(
+-                                        "Dieses Gerät in Tailscale mit demselben Tailnet wie deinen Raspberry aufnehmen. Sobald eine 100.64.x.x–100.127.x.x-Adresse vorhanden ist, erscheint sie hier automatisch.",
++                                        epiText("Dieses Gerät in Tailscale mit demselben Tailnet wie deinen Raspberry aufnehmen. Sobald eine 100.64.x.x–100.127.x.x-Adresse vorhanden ist, erscheint sie hier automatisch."),
+                                         color = Color.White.copy(.72f),
+                                         fontSize = 11.sp,
+                                         lineHeight = 15.sp
+@@ -157,10 +157,10 @@
+                             Spacer(Modifier.height(if (compact) 4.dp else 8.dp))
+                             Row(horizontalArrangement = Arrangement.spacedBy(9.dp)) {
+                                 if (u.playlists.isEmpty()) {
+-                                    TextButton(onClick = { vm.navigate(Screen.AddPlaylist) }) { Text("Playlist am Gerät") }
++                                    TextButton(onClick = { vm.navigate(Screen.AddPlaylist) }) { Text(epiText("Playlist am Gerät")) }
                                  }
                                  TextButton(onClick = { vm.restartWebAdmin() }) { Text("Websetup neu starten") }
 -                                TextButton(onClick = { vm.stopWebAdmin() }) { Text("Websetup stoppen") }
@@ -629,6 +813,15 @@
                              }
                          }
                      }
+@@ -172,7 +172,7 @@
+                     ) {
+                         Icon(Icons.Default.Computer, null, tint = accent, modifier = Modifier.size(48.dp))
+                         Spacer(Modifier.height(10.dp))
+-                        Text("Websetup konnte nicht gestartet werden", color = Color.White, fontSize = 24.sp, fontWeight = FontWeight.Black)
++                        Text(epiText("Websetup konnte nicht gestartet werden"), color = Color.White, fontSize = 24.sp, fontWeight = FontWeight.Black)
+                         if (u.error.isNotBlank()) Text(u.error, color = MaterialTheme.colorScheme.error, modifier = Modifier.padding(top = 8.dp))
+                         Button(onClick = { vm.startWebAdmin() }, colors = ButtonDefaults.buttonColors(containerColor = accent), modifier = Modifier.padding(top = 18.dp)) {
+                             Text("Erneut starten", color = Color.Black, fontWeight = FontWeight.Black)
 --- a/app/src/main/java/de/epimediahub/app/ui/V115PlayerDialogs.kt
 +++ b/app/src/main/java/de/epimediahub/app/ui/V115PlayerDialogs.kt
 @@ -44,11 +44,11 @@
@@ -699,6 +892,15 @@
          LaunchedEffect(season) {
 --- a/app/src/main/java/de/epimediahub/app/ui/V168VlcVodPlayer.kt
 +++ b/app/src/main/java/de/epimediahub/app/ui/V168VlcVodPlayer.kt
+@@ -166,7 +166,7 @@
+         }, modifier = Modifier.fillMaxSize())
+         Surface(Modifier.align(Alignment.TopEnd).padding(12.dp),
+             color = Color(0xBB101820)) {
+-            Text("VLC-TEST · Menü = Standardplayer", color = Color.White,
++            Text(epiText("VLC-TEST · Menü = Standardplayer"), color = Color.White,
+                 fontSize = 12.sp, modifier = Modifier.padding(8.dp))
+         }
+         if (error.isNotBlank()) {
 @@ -185,7 +185,7 @@
                          TextButton(onClick = ::togglePause) { Text(if (isPlaying) "Pause" else "Weiter") }
                          TextButton(onClick = { seekBy(10_000L) }) { Text("+10 s") }
@@ -734,7 +936,12 @@
          }
 --- a/app/src/main/java/de/epimediahub/app/ui/V129SmartTubeGate.kt
 +++ b/app/src/main/java/de/epimediahub/app/ui/V129SmartTubeGate.kt
-@@ -64,7 +64,7 @@
+@@ -60,11 +60,11 @@
+     Column(Modifier.fillMaxSize().background(Color(0xFF101827)).verticalScroll(rememberScrollState()).padding(if (isTv) 32.dp else 18.dp),
+         verticalArrangement = Arrangement.spacedBy(16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+         Text("SmartTube", color = Color.White, fontSize = if (isTv) 36.sp else 28.sp, fontWeight = FontWeight.Black)
+-        Text("Was möchtest du ansehen?", color = Color.White.copy(.8f), fontSize = 18.sp)
++        Text(epiText("Was möchtest du ansehen?"), color = Color.White.copy(.8f), fontSize = 18.sp)
          V129Choice("SmartTube", "Deine Videos, Abos und Suche", Color(0xFFC92637), Modifier.focusRequester(first).testTag("smarttube-normal"), onNormal)
          V129Choice("SmartTube Kids", "Entdecken · Lachen · Lernen", Color(0xFF135E77), Modifier.testTag("smarttube-kids"), onKids)
          Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
@@ -743,6 +950,15 @@
          }
      }
  }
+@@ -141,7 +141,7 @@
+                 item {
+                     Button(onClick = { category = null }, modifier = Modifier.focusRequester(first).v114FocusRing().testTag("kids-all"),
+                         colors = ButtonDefaults.buttonColors(containerColor = if (category == null) Color(0xFFFFDD78) else Color(0xFF344D78),
+-                            contentColor = if (category == null) Color(0xFF15274B) else Color.White)) { Text("★  Für dich", fontWeight = FontWeight.Bold) }
++                            contentColor = if (category == null) Color(0xFF15274B) else Color.White)) { Text(epiText("★  Für dich"), fontWeight = FontWeight.Bold) }
+                 }
+                 items(catalogue.rows.map { it.title }.distinct()) { title ->
+                     Button(onClick = { category = title }, modifier = Modifier.v114FocusRing(),
 --- a/app/src/main/java/de/epimediahub/app/ui/SetupCodeLogin.kt
 +++ b/app/src/main/java/de/epimediahub/app/ui/SetupCodeLogin.kt
 @@ -7,4 +7,4 @@
@@ -753,15 +969,53 @@
 +@Composable fun SetupCodeLogin(provisioningBaseUrl:String=SetupCodeProvisioning.PRODUCTION_BASE_URL,onProvisioned:()->Unit,modifier:Modifier=Modifier){val context=LocalContext.current;val scope=rememberCoroutineScope();var code by remember{mutableStateOf("")};var error by remember{mutableStateOf<String?>(null)};var busy by remember{mutableStateOf(false)};Column(modifier.fillMaxWidth(),verticalArrangement=Arrangement.spacedBy(10.dp)){Text(epiText("Oder mit Einrichtungscode anmelden"),style=MaterialTheme.typography.titleMedium);OutlinedTextField(value=code,onValueChange={code=SetupCodeProvisioning.normalize(it);error=null},label={Text(epiText("Einrichtungscode"))},placeholder={Text("z. B. EPI7-K4M9-2ABC")},singleLine=true,enabled=!busy,modifier=(Modifier.fillMaxWidth()).v114FocusRing());Button(enabled=!busy&&SetupCodeProvisioning.isValid(code),modifier=(Modifier.fillMaxWidth()).v114FocusRing(),onClick={busy=true;error=null;scope.launch{val r=withContext(Dispatchers.IO){SetupCodeProvisioning.redeem(context,provisioningBaseUrl,code)};busy=false;when(r){is SetupCodeResult.Success->onProvisioned();is SetupCodeResult.Error->error=r.message}}}){Text(if(busy)"Wird eingerichtet …" else "Mit Einrichtungscode anmelden")};error?.let{Text(it,color=MaterialTheme.colorScheme.error)}}}
 --- a/app/src/main/java/de/epimediahub/app/ui/V116SkipEditor.kt
 +++ b/app/src/main/java/de/epimediahub/app/ui/V116SkipEditor.kt
-@@ -44,7 +44,7 @@
+@@ -44,8 +44,8 @@
          Surface(color = Color(0xF51B1B1B), contentColor = Color.White,
              modifier = Modifier.fillMaxWidth(if (isTv) .82f else .96f).heightIn(max = if (isTv) 480.dp else 650.dp).testTag("skip-editor")) {
              Column(Modifier.padding(if (isTv) 24.dp else 16.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
 -                Text("Intro & Abspann", fontSize = if (isTv) 26.sp else 23.sp, fontWeight = FontWeight.Bold)
+-                Text("Anfang und Ende an der passenden Videostelle markieren. Du kannst diese Ansicht schließen, weiterschauen und später die zweite Stelle ergänzen.", fontSize = size, color = Color.LightGray)
 +                Text(epiText("Intro & Abspann"), fontSize = if (isTv) 26.sp else 23.sp, fontWeight = FontWeight.Bold)
-                 Text("Anfang und Ende an der passenden Videostelle markieren. Du kannst diese Ansicht schließen, weiterschauen und später die zweite Stelle ergänzen.", fontSize = size, color = Color.LightGray)
++                Text(epiText("Anfang und Ende an der passenden Videostelle markieren. Du kannst diese Ansicht schließen, weiterschauen und später die zweite Stelle ergänzen."), fontSize = size, color = Color.LightGray)
                  Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                      V115SegmentKind.values().forEach { type ->
+                         Button(onClick = { kind = type }, modifier = Modifier.v114FocusRing().then(if (type == V115SegmentKind.INTRO) Modifier.focusRequester(focus) else Modifier).testTag("mark-type-${type.name}"),
+@@ -67,17 +67,17 @@
+                         }
+                     }
+                 }
+-                if (!valid) Text("Zum Speichern werden Anfang und Ende eines gültigen Abschnitts benötigt.", color = Color.LightGray, fontSize = if (isTv) 16.sp else 14.sp)
++                if (!valid) Text(epiText("Zum Speichern werden Anfang und Ende eines gültigen Abschnitts benötigt."), color = Color.LightGray, fontSize = if (isTv) 16.sp else 14.sp)
+                 Button(onClick = { onSave(kind, draft.start, draft.end, false) }, enabled = valid,
+                     modifier = Modifier.fillMaxWidth().v114FocusRing().testTag("mark-save"), colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFE50914))) { Text("Zeitmarke speichern", fontSize = size) }
+                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+-                    TextButton(onClick = { onSave(kind, null, null, true) }, modifier = Modifier.weight(1f).v114FocusRing().testTag("mark-disable")) { Text("Für diese Folge ausblenden", color = Color.White, fontSize = size) }
++                    TextButton(onClick = { onSave(kind, null, null, true) }, modifier = Modifier.weight(1f).v114FocusRing().testTag("mark-disable")) { Text(epiText("Für diese Folge ausblenden"), color = Color.White, fontSize = size) }
+                     TextButton(onClick = { drafts.remove(kind); onReset(kind) }, modifier = Modifier.weight(1f).v114FocusRing().testTag("mark-reset")) { Text("Automatische Zeiten verwenden", color = Color.White, fontSize = size) }
+                 }
+                 if (status.isNotBlank()) Text(status, color = Color.LightGray, fontSize = if (isTv) 16.sp else 14.sp, modifier = Modifier.testTag("mark-status"))
+                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+-                    OutlinedButton(onClick = onResolve, modifier = Modifier.weight(1f).v114FocusRing().testTag("mark-resolve")) { Text("Zuordnung prüfen", color = Color.White, fontSize = size) }
+-                    Button(onClick = onDismiss, modifier = Modifier.weight(1f).v114FocusRing().testTag("mark-close"), colors = ButtonDefaults.buttonColors(containerColor = Color.White, contentColor = Color.Black)) { Text("Zurück zum Video", fontSize = size) }
++                    OutlinedButton(onClick = onResolve, modifier = Modifier.weight(1f).v114FocusRing().testTag("mark-resolve")) { Text(epiText("Zuordnung prüfen"), color = Color.White, fontSize = size) }
++                    Button(onClick = onDismiss, modifier = Modifier.weight(1f).v114FocusRing().testTag("mark-close"), colors = ButtonDefaults.buttonColors(containerColor = Color.White, contentColor = Color.Black)) { Text(epiText("Zurück zum Video"), fontSize = size) }
+                 }
+             }
+         }
+@@ -91,10 +91,10 @@
+     Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
+         Surface(color = Color(0xFF1B1B1B), contentColor = Color.White, modifier = Modifier.fillMaxWidth(if (isTv) .7f else .95f).heightIn(max = 460.dp).testTag("mark-identities")) {
+             Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+-                Text("Passenden Titel auswählen", fontSize = 23.sp, fontWeight = FontWeight.Bold)
+-                Text("Prüfe Titel und Erscheinungsjahr. Die Auswahl gilt für diese Serie beziehungsweise diesen Film.", fontSize = 16.sp, color = Color.LightGray)
++                Text(epiText("Passenden Titel auswählen"), fontSize = 23.sp, fontWeight = FontWeight.Bold)
++                Text(epiText("Prüfe Titel und Erscheinungsjahr. Die Auswahl gilt für diese Serie beziehungsweise diesen Film."), fontSize = 16.sp, color = Color.LightGray)
+                 if (loading) Text("Titel werden gesucht …", fontSize = 18.sp)
+-                else if (choices.isEmpty()) Text("Kein eindeutiger Treffer verfügbar. Eigene Zeitmarken kannst du trotzdem speichern.", fontSize = 18.sp)
++                else if (choices.isEmpty()) Text(epiText("Kein eindeutiger Treffer verfügbar. Eigene Zeitmarken kannst du trotzdem speichern."), fontSize = 18.sp)
+                 LazyColumn(Modifier.weight(1f, fill = false), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                     items(choices) { choice ->
+                         OutlinedButton(onClick = { onChoose(choice) }, modifier = Modifier.fillMaxWidth().v114FocusRing().testTag("mark-title-${choice.imdb.ifBlank { choice.tmdb.toString() }}")) {
 @@ -102,7 +102,7 @@
                          }
                      }
@@ -771,6 +1025,17 @@
              }
          }
      }
+--- a/app/src/main/java/de/epimediahub/app/ui/V187SportModeOffer.kt
++++ b/app/src/main/java/de/epimediahub/app/ui/V187SportModeOffer.kt
+@@ -110,7 +110,7 @@
+                             .v114FocusRing()
+                             .testTag("sportmode-decline")
+                     ) {
+-                        Text("Nein · Sender behalten", color = Color.White)
++                        Text(epiText("Nein · Sender behalten"), color = Color.White)
+                     }
+                     Button(
+                         onClick = onYes,
 --- a/app/src/main/java/de/epimediahub/app/ui/V051DashboardConnect.kt
 +++ b/app/src/main/java/de/epimediahub/app/ui/V051DashboardConnect.kt
 @@ -104,10 +104,10 @@
@@ -786,6 +1051,25 @@
                  Spacer(Modifier.height(9.dp))
                  Surface(
                      shape = RoundedCornerShape(10.dp),
+@@ -140,15 +140,15 @@
+                 }
+                 Spacer(Modifier.height(7.dp))
+                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(7.dp)) {
+-                    OutlinedButton(onClick = { erase() }, enabled = !busy && raw().isNotEmpty(), modifier = Modifier.weight(1f)) { Text("⌫ Löschen") }
+-                    OutlinedButton(onClick = { clear() }, enabled = !busy && raw().isNotEmpty(), modifier = Modifier.weight(1f)) { Text("Alles löschen") }
++                    OutlinedButton(onClick = { erase() }, enabled = !busy && raw().isNotEmpty(), modifier = Modifier.weight(1f)) { Text(epiText("⌫ Löschen")) }
++                    OutlinedButton(onClick = { clear() }, enabled = !busy && raw().isNotEmpty(), modifier = Modifier.weight(1f)) { Text(epiText("Alles löschen")) }
+                 }
+                 error?.let {
+                     Spacer(Modifier.height(6.dp))
+                     Text(it, color = MaterialTheme.colorScheme.error)
+                 }
+                 Text(
+-                    "Steuerkreuz + OK verwenden. Die Fire-TV-Tastatur wird nicht geöffnet. Zurück = Abbrechen.",
++                    epiText("Steuerkreuz + OK verwenden. Die Fire-TV-Tastatur wird nicht geöffnet. Zurück = Abbrechen."),
+                     color = MaterialTheme.colorScheme.onSurfaceVariant,
+                     fontSize = 11.sp,
+                     modifier = Modifier.padding(top = 6.dp)
 @@ -163,7 +163,7 @@
              ) { Text(if (busy) "Wird verbunden …" else "Verbinden") }
          },
@@ -810,6 +1094,25 @@
                  }
              )
          }
+@@ -512,15 +512,15 @@
+                             Text(signInError, color = MaterialTheme.colorScheme.error)
+                         }
+                     } else {
+-                        Text("Öffne auf Handy oder Computer:")
++                        Text(epiText("Öffne auf Handy oder Computer:"))
+                         Text("https://yt.be/activate", fontWeight = FontWeight.Black)
+-                        Text("und gib diesen Code ein:")
++                        Text(epiText("und gib diesen Code ein:"))
+                         Text(
+                             signInCode,
+                             fontWeight = FontWeight.Black,
+                             fontSize = if (isTv) 30.sp else 24.sp
+                         )
+-                        Text("Danach wird die Anmeldung hier automatisch abgeschlossen.")
++                        Text(epiText("Danach wird die Anmeldung hier automatisch abgeschlossen."))
+                         if (signingIn) {
+                             LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
+                         }
 @@ -529,7 +529,7 @@
              },
              confirmButton = {
@@ -837,6 +1140,15 @@
                  }
              }
          )
+@@ -967,7 +967,7 @@
+                             onValueChange(value)
+                         },
+                         modifier = Modifier.weight(1f)
+-                    ) { Text("LÖSCHEN", fontSize = 10.sp) }
++                    ) { Text(epiText("LÖSCHEN"), fontSize = 10.sp) }
+                 }
+             }
+         },
 @@ -975,10 +975,10 @@
              Button(
                  enabled = value.isNotBlank(),
@@ -893,8 +1205,28 @@
          }
          LaunchedEffect(selected) {
              if (isTv) {
+--- a/app/src/main/java/de/epimediahub/app/ui/Common.kt
++++ b/app/src/main/java/de/epimediahub/app/ui/Common.kt
+@@ -235,7 +235,7 @@
+                 TextButton(onClick = onBack, shape = RoundedCornerShape(11.dp),
+             modifier = Modifier.v114FocusRing()
+         ) {
+-                    Text("‹  Zurück", color = Color.White.copy(.88f))
++                    Text(epiText("‹  Zurück"), color = Color.White.copy(.88f))
+                 }
+             }
+             Image(
 --- a/app/src/main/java/de/epimediahub/app/ui/V079Themes.kt
 +++ b/app/src/main/java/de/epimediahub/app/ui/V079Themes.kt
+@@ -124,7 +124,7 @@
+                     Text("PRIVATE SKINS", color = Color.White,
+                         fontSize = if (isTv) 27.sp else 21.sp, fontWeight = FontWeight.Black)
+                     Spacer(Modifier.height(8.dp))
+-                    Text("Vereine, Nationalteams, Formel 1, NBA, NFL und Automarken nach Passwortfreigabe",
++                    Text(epiText("Vereine, Nationalteams, Formel 1, NBA, NFL und Automarken nach Passwortfreigabe"),
+                         color = Color.White.copy(.70f), fontSize = if (isTv) 15.sp else 12.sp)
+                     Spacer(Modifier.height(22.dp))
+                     Button(onClick = { unlockDialog = true }, modifier = (Modifier.v070TvFocus(accent)).v114FocusRing()) {
 @@ -143,7 +143,7 @@
                          TextButton(onClick = { selectedGroupId = null }, modifier = (Modifier.v070TvFocus(accent)).v114FocusRing()) {
                              Icon(Icons.Default.ArrowBack, null, modifier = Modifier.size(18.dp))
@@ -904,6 +1236,15 @@
                          }
                      }
                      items(selected.themes, key = { it.id }) { theme ->
+@@ -305,7 +305,7 @@
+         title = { Text("Private Skins") },
+         text = {
+             Column {
+-                Text("Die Original-Skins sind nach Passwortfreigabe sichtbar, bis du sie wieder sperrst.")
++                Text(epiText("Die Original-Skins sind nach Passwortfreigabe sichtbar, bis du sie wieder sperrst."))
+                 Spacer(Modifier.height(12.dp))
+                 OutlinedTextField(
+                     value = password,
 @@ -329,6 +329,6 @@
          },
          dismissButton = { TextButton(onClick = onDismiss,
@@ -923,6 +1264,15 @@
              Row(verticalAlignment = Alignment.CenterVertically) {
                  Icon(
                      if (u.familySkinsUnlocked) Icons.Default.LockOpen else Icons.Default.Lock,
+@@ -270,7 +270,7 @@
+                 }
+                 if (error) Text(errorText, color = MaterialTheme.colorScheme.error, modifier = Modifier.padding(top = 7.dp))
+                 Text(
+-                    "Mit dem Steuerkreuz bedienen · Zurück schließt dieses Fenster.",
++                    epiText("Mit dem Steuerkreuz bedienen · Zurück schließt dieses Fenster."),
+                     color = MaterialTheme.colorScheme.onSurfaceVariant,
+                     fontSize = 11.sp,
+                     modifier = Modifier.padding(top = 7.dp)
 @@ -284,6 +284,6 @@
                  onClick = { if (!onVerify(pin)) { error = true; pin = ""; runCatching { firstKeyFocus.requestFocus() } } }
              ) { Text("Freischalten") }
@@ -933,6 +1283,24 @@
  }
 --- a/app/src/main/java/de/epimediahub/app/ui/V1102Ui.kt
 +++ b/app/src/main/java/de/epimediahub/app/ui/V1102Ui.kt
+@@ -74,7 +74,7 @@
+                 Text("Videothek: "+offer.media.name,color=pale,fontSize=15.sp,maxLines=2,overflow=TextOverflow.Ellipsis)
+                 Text(if(offer.source.contains("möglicher Titel-Treffer"))"Möglicher Titel-Treffer. Bitte den Videothektitel prüfen."
+                     else "In "+offer.source+" verfügbar. Möchten Sie von Anfang an schauen?",color=Color.White,fontSize=17.sp)
+-                Text("Start · Pause · Zurück- und Vorspulen, sofern der Stream dies unterstützt.",color=pale,fontSize=14.sp)
++                Text(epiText("Start · Pause · Zurück- und Vorspulen, sofern der Stream dies unterstützt."),color=pale,fontSize=14.sp)
+                 if(LocalConfiguration.current.screenWidthDp>=600){
+                     Row(horizontalArrangement=Arrangement.spacedBy(10.dp)){
+                         EpiButton("Von Anfang an ansehen",Modifier.testTag("smart-accept"),onAccept)
+@@ -134,7 +134,7 @@
+                     }
+                 }
+                 if(collection.movies.any{V2009FilmLabel.language(it)==null})
+-                    Text("Bei einzelnen Titeln ist die Audiosprache nicht bestätigt.",color=pale,fontSize=12.sp)
++                    Text(epiText("Bei einzelnen Titeln ist die Audiosprache nicht bestätigt."),color=pale,fontSize=12.sp)
+                 EpiButton("Weiter Live-TV",Modifier.focusRequester(close),onDismiss)
+             }
+         }
 @@ -243,7 +243,7 @@
      androidx.compose.animation.AnimatedVisibility(visible,enter=androidx.compose.animation.fadeIn(),exit=androidx.compose.animation.fadeOut()){
          Box(Modifier.fillMaxSize().background(blue),contentAlignment=Alignment.Center){
@@ -969,6 +1337,25 @@
                  }
              )
          }
+@@ -693,15 +693,15 @@
+                             Text(signInError, color = MaterialTheme.colorScheme.error)
+                         }
+                     } else {
+-                        Text("Öffne auf Handy oder Computer:")
++                        Text(epiText("Öffne auf Handy oder Computer:"))
+                         Text("https://yt.be/activate", fontWeight = FontWeight.Black)
+-                        Text("und gib diesen Code ein:")
++                        Text(epiText("und gib diesen Code ein:"))
+                         Text(
+                             signInCode,
+                             fontWeight = FontWeight.Black,
+                             fontSize = if (isTv) 30.sp else 24.sp
+                         )
+-                        Text("Danach wird die Anmeldung hier automatisch abgeschlossen.")
++                        Text(epiText("Danach wird die Anmeldung hier automatisch abgeschlossen."))
+                         if (signingIn) {
+                             LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
+                         }
 @@ -712,7 +712,7 @@
                  if (auth.signed) {
                      Button(onClick = { accountDialog = false },
@@ -996,6 +1383,15 @@
                  }
              }
          )
+@@ -1163,7 +1163,7 @@
+                             onValueChange(value)
+                         },
+                         modifier = (Modifier.weight(1f)).v114FocusRing()
+-                    ) { Text("LÖSCHEN", fontSize = 10.sp) }
++                    ) { Text(epiText("LÖSCHEN"), fontSize = 10.sp) }
+                 }
+             }
+         },
 @@ -1173,12 +1173,12 @@
                  onClick = { onSubmit(value) }
              ,
@@ -1022,6 +1418,15 @@
          LazyColumn(
              state = listState,
              modifier = Modifier.fillMaxSize().padding(if (isTv) 20.dp else 14.dp),
+@@ -39,7 +39,7 @@
+             }
+             item {
+                 FocusCard(
+-                    "Film-Kategorien",
++                    epiText("Film-Kategorien"),
+                     "Filmgruppen ein- oder ausblenden",
+                     R.drawable.icon_movies,
+                     accent = accent,
 --- a/app/src/main/java/de/epimediahub/app/ui/V2004EpgIdentity.kt
 +++ b/app/src/main/java/de/epimediahub/app/ui/V2004EpgIdentity.kt
 @@ -18,7 +18,8 @@
@@ -1058,7 +1463,7 @@
                  V1107SmartRow("EpiSmartStream","Stabilere Streams desselben Senders automatisch wählen",smart,onStream,Modifier.focusRequester(first))
                  V1107SmartRow("Smart Sport","Geeignete flüssige 50-FPS-Streams bevorzugen",sport,onSport)
                  V1107SmartRow("Smart On Demand","Passende Inhalte zur laufenden Sendung erkennen",demand,onDemand)
-@@ -47,9 +47,9 @@
+@@ -47,11 +47,11 @@
                      "EPG-Land · "+epgPlaylist,
                      "Für bekannte EPG-Zuordnungen ohne Länderkennung: "+V2003EpgCountry.label(epgCountry),
                      null,onEpgCountry)
@@ -1068,8 +1473,11 @@
 -                Text("Videothek-Cache je Playlist",color=Color.White,fontWeight=FontWeight.SemiBold,fontSize=14.sp)
 +                Text(epiText("Videothek-Cache je Playlist"),color=Color.White,fontWeight=FontWeight.SemiBold,fontSize=14.sp)
                  Text(scheduleStatus,color=Color(0xFFD1DCE8),fontSize=12.sp)
-                 if(cacheStatus.isEmpty())Text("Noch kein Katalogstatus",color=Color(0xFFD1DCE8),fontSize=12.sp)
+-                if(cacheStatus.isEmpty())Text("Noch kein Katalogstatus",color=Color(0xFFD1DCE8),fontSize=12.sp)
++                if(cacheStatus.isEmpty())Text(epiText("Noch kein Katalogstatus"),color=Color(0xFFD1DCE8),fontSize=12.sp)
                  cacheStatus.values.forEach{row->Text(row,color=Color(0xFFD1DCE8),fontSize=12.sp)}
+                 V1107SmartRow("Videothek-Cache aktualisieren","Alle Xtream-Playlisten · Filme und Serien · alle 24 Stunden",null,onRefresh)
+                 V1107SmartRow("Zurück","Zu den Einstellungen",null,onClose)
 --- a/app/src/main/java/de/epimediahub/app/ui/V079Home.kt
 +++ b/app/src/main/java/de/epimediahub/app/ui/V079Home.kt
 @@ -412,7 +412,7 @@
@@ -1083,6 +1491,33 @@
                      fontWeight = FontWeight.Black,
 --- a/app/src/main/java/de/epimediahub/app/ui/V112SmartTubePlayer.kt
 +++ b/app/src/main/java/de/epimediahub/app/ui/V112SmartTubePlayer.kt
+@@ -526,7 +526,7 @@
+                         .testTag("smarttube-quality-button")
+                 ) {
+                     Text(
+-                        "⚙ Qualität: " + V176SmartTubeQuality.label(v176ChosenHeight),
++                        epiText("⚙ Qualität: ") + V176SmartTubeQuality.label(v176ChosenHeight),
+                         color = Color.White,
+                         fontSize = if (isTv) 14.sp else 12.sp,
+                         maxLines = 1
+@@ -599,7 +599,7 @@
+                     TextButton(onClick = onBack,
+             modifier = Modifier.v114FocusRing()
+         ) {
+-                        Text("Zurück zu SmartTube", color = Color.White)
++                        Text(epiText("Zurück zu SmartTube"), color = Color.White)
+                     }
+                 }
+             }
+@@ -614,7 +614,7 @@
+                     TextButton(onClick = {
+                         showV179PlayerMenu = false
+                         showV176Quality = true
+-                    }) { Text("Bildqualität · " + V176SmartTubeQuality.label(v176ChosenHeight)) }
++                    }) { Text(epiText("Bildqualität · ") + V176SmartTubeQuality.label(v176ChosenHeight)) }
+                     if (video.author.isNotBlank()) {
+                         TextButton(onClick = {
+                             showV179PlayerMenu = false
 @@ -625,7 +625,7 @@
              },
              confirmButton = {
@@ -1145,17 +1580,39 @@
          Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
              FocusCard(if (settings.hasPin) "PIN ändern" else "Eigene PIN festlegen", "Vier Ziffern · dieselbe PIN für alle aktivierten Sperren",
                  R.drawable.icon_settings, accent = accent, modifier = Modifier.fillMaxWidth().focusRequester(setupFocus).testTag("parental-setup"), onClick = { firstPin = null; setupError = ""; changePin = true })
-@@ -184,8 +184,8 @@
+@@ -169,7 +169,7 @@
+                 settings.hasPin && settings.lockAdult, accent) { configure { vm.updateParentalSettings(adult = true, unrated = !settings.lockUnrated) } }
+             V128ProtectionToggle("Hauptmenü sperren", "PIN beim App-Start und nach Rückkehr aus dem Hintergrund", settings.lockMenu,
+                 settings.hasPin, accent) { configure { vm.updateParentalSettings(menu = !settings.lockMenu) } }
+-            if (settings.hasPin) FocusCard("PIN und Sperren entfernen", "Deaktiviert die Kindersicherung und die Menüsperre",
++            if (settings.hasPin) FocusCard(epiText("PIN und Sperren entfernen"), "Deaktiviert die Kindersicherung und die Menüsperre",
+                 R.drawable.icon_settings, accent = accent, modifier = Modifier.fillMaxWidth(), onClick = { removeConfirmation = true })
+         }
+     }
+@@ -183,9 +183,9 @@
+             }
          })
      if (removeConfirmation) AlertDialog(onDismissRequest = { removeConfirmation = false },
-         title = { Text("Sperren entfernen?") }, text = { Text("18+-Inhalte und das Hauptmenü sind anschließend ohne PIN erreichbar.") },
+-        title = { Text("Sperren entfernen?") }, text = { Text("18+-Inhalte und das Hauptmenü sind anschließend ohne PIN erreichbar.") },
 -        confirmButton = { TextButton(onClick = { vm.removeParentalPin(); removeConfirmation = false }, modifier = Modifier.v114FocusRing()) { Text("Entfernen") } },
 -        dismissButton = { TextButton(onClick = { removeConfirmation = false }, modifier = Modifier.v114FocusRing()) { Text("Abbrechen") } })
++        title = { Text("Sperren entfernen?") }, text = { Text(epiText("18+-Inhalte und das Hauptmenü sind anschließend ohne PIN erreichbar.")) },
 +        confirmButton = { TextButton(onClick = { vm.removeParentalPin(); removeConfirmation = false }, modifier = Modifier.v114FocusRing()) { Text(epiText("Entfernen")) } },
 +        dismissButton = { TextButton(onClick = { removeConfirmation = false }, modifier = Modifier.v114FocusRing()) { Text(epiText("Abbrechen")) } })
  }
  
  @Composable
+--- a/app/src/main/java/de/epimediahub/app/ui/V111SmartTubePlayer.kt
++++ b/app/src/main/java/de/epimediahub/app/ui/V111SmartTubePlayer.kt
+@@ -407,7 +407,7 @@
+                 Column(Modifier.padding(horizontal = 18.dp, vertical = 14.dp)) {
+                     Text(errorText, color = Color.White)
+                     TextButton(onClick = onBack) {
+-                        Text("Zurück zu SmartTube", color = Color.White)
++                        Text(epiText("Zurück zu SmartTube"), color = Color.White)
+                     }
+                 }
+             }
 --- a/app/src/main/java/de/epimediahub/app/ui/V082Home.kt
 +++ b/app/src/main/java/de/epimediahub/app/ui/V082Home.kt
 @@ -410,7 +410,7 @@
@@ -1178,11 +1635,15 @@
          text={
              Column(verticalArrangement=Arrangement.spacedBy(10.dp)){
                  val chosen=remember{FocusRequester()}
-@@ -171,7 +171,7 @@
+@@ -169,9 +169,9 @@
+                 LaunchedEffect(Unit){withFrameNanos{};runCatching{chosen.requestFocus()}}
+                 if(active!=null)TextButton(onClick={
                      active?.let{V1103PlaylistTrust.set(context,it,!trusted);trusted=!trusted}
-                 }){Text("Playlist-EPG für On Demand: "+if(trusted)"Ein" else "Aus",color=Color(0xFF9CDFFF),fontSize=17.sp)}
-             }
+-                }){Text("Playlist-EPG für On Demand: "+if(trusted)"Ein" else "Aus",color=Color(0xFF9CDFFF),fontSize=17.sp)}
+-            }
 -        },confirmButton={TextButton(onClick={chooser=false}){Text("Schließen",color=Color(0xFF9CDFFF))}})
++                }){Text(epiText("Playlist-EPG für On Demand: ")+if(trusted)"Ein" else "Aus",color=Color(0xFF9CDFFF),fontSize=17.sp)}
++            }
 +        },confirmButton={TextButton(onClick={chooser=false}){Text(epiText("Schließen"),color=Color(0xFF9CDFFF))}})
      Column(Modifier.fillMaxSize().background(androidx.compose.ui.graphics.Brush.verticalGradient(
          listOf(Color(0xFF091421),Color(0xFF101E31),Color(0xFF0B1624))))
@@ -1196,7 +1657,14 @@
                  R.drawable.icon_settings,onClick={last=5;onSettings()})
          }
          if(compact)V1101HomeStatus(now,weather)
-@@ -197,16 +197,16 @@
+@@ -191,22 +191,22 @@
+             .onFocusChanged{pf=it.isFocused}.clickable{last=6;chooser=true}.padding(horizontal=16.dp),
+             verticalAlignment=Alignment.CenterVertically){
+             Column(Modifier.weight(1f)){
+-                Text("AKTIVE PLAYLIST  ·  "+(active?.name?:"Keine Playlist"),color=Color.White,fontSize=if(compact)17.sp else 22.sp,fontWeight=FontWeight.Bold,maxLines=1,overflow=TextOverflow.Ellipsis)
++                Text(epiText("AKTIVE PLAYLIST  ·  ")+(active?.name?:"Keine Playlist"),color=Color.White,fontSize=if(compact)17.sp else 22.sp,fontWeight=FontWeight.Bold,maxLines=1,overflow=TextOverflow.Ellipsis)
+                 Text(v1103ExpiryLabel(expiry,now*1000L),color=v1103ExpiryColor(expiry,now*1000L),fontSize=if(compact)13.sp else 16.sp,maxLines=1,overflow=TextOverflow.Ellipsis)
+             }
              Text(if(compact)"▾" else "Wechseln  ▾",color=Color(0xFF9CDFFF),fontSize=if(compact)23.sp else 20.sp,fontWeight=FontWeight.Bold)
          }
          Row(Modifier.fillMaxWidth().weight(1f),horizontalArrangement=Arrangement.spacedBy(11.dp)){
@@ -1321,7 +1789,43 @@
              columns = GridCells.Adaptive(if (isTv) 214.dp else 124.dp), modifier = Modifier.fillMaxSize(),
 --- a/app/src/main/java/de/epimediahub/app/ui/V045WebAdmin.kt
 +++ b/app/src/main/java/de/epimediahub/app/ui/V045WebAdmin.kt
-@@ -102,8 +102,8 @@
+@@ -35,7 +35,7 @@
+ 
+     Column(Modifier.fillMaxSize()) {
+         EpiTopBar("WEBSETUP & FERNWARTUNG", R.drawable.brand_header, { vm.back() }, actions = {
+-            Text("PIN-geschützt", color = Color.White.copy(.90f), fontSize = 12.sp, fontWeight = FontWeight.Bold)
++            Text(epiText("PIN-geschützt"), color = Color.White.copy(.90f), fontSize = 12.sp, fontWeight = FontWeight.Bold)
+         })
+ 
+         BoxWithConstraints(Modifier.fillMaxSize().padding(horizontal = if (isTv) 34.dp else 10.dp, vertical = 8.dp)) {
+@@ -61,7 +61,7 @@
+                             Row(verticalAlignment = Alignment.CenterVertically) {
+                                 Icon(Icons.Default.Computer, null, tint = accent, modifier = Modifier.size(if (compact) 28.dp else 34.dp))
+                                 Spacer(Modifier.width(10.dp))
+-                                Text("Playlist & Zugang verwalten", color = Color.White, fontSize = if (compact) 21.sp else 27.sp, fontWeight = FontWeight.Black)
++                                Text(epiText("Playlist & Zugang verwalten"), color = Color.White, fontSize = if (compact) 21.sp else 27.sp, fontWeight = FontWeight.Black)
+                             }
+                             Spacer(Modifier.height(if (compact) 10.dp else 16.dp))
+ 
+@@ -88,22 +88,22 @@
+                             Row(verticalAlignment = Alignment.CenterVertically) {
+                                 Icon(Icons.Default.VpnKey, null, tint = if (u.webAdminRemoteUrl.isNotBlank()) accent else Color.White.copy(.55f), modifier = Modifier.size(22.dp))
+                                 Spacer(Modifier.width(8.dp))
+-                                Text("FERNWARTUNG ÜBER VPN", color = if (u.webAdminRemoteUrl.isNotBlank()) accent else Color.White.copy(.72f), fontSize = 12.sp, fontWeight = FontWeight.Black)
++                                Text(epiText("FERNWARTUNG ÜBER VPN"), color = if (u.webAdminRemoteUrl.isNotBlank()) accent else Color.White.copy(.72f), fontSize = 12.sp, fontWeight = FontWeight.Black)
+                             }
+                             if (u.webAdminRemoteUrl.isNotBlank()) {
+                                 SelectionContainer {
+                                     Text(u.webAdminRemoteUrl, color = Color.White, fontSize = if (compact) 15.sp else 18.sp, fontWeight = FontWeight.Bold)
+                                 }
+-                                Text("WireGuard/Tailscale erkannt · kein öffentlicher Port nötig", color = Color.White.copy(.82f), fontSize = 12.sp)
++                                Text(epiText("WireGuard/Tailscale erkannt · kein öffentlicher Port nötig"), color = Color.White.copy(.82f), fontSize = 12.sp)
+                             } else {
+-                                Text("Noch keine WireGuard-/Tailscale-Verbindung erkannt.", color = Color.White.copy(.76f), fontSize = 12.sp)
+-                                Text("Sobald ein VPN aktiv ist, erscheint hier automatisch die Fernwartungsadresse.", color = Color.White.copy(.62f), fontSize = 11.sp)
++                                Text(epiText("Noch keine WireGuard-/Tailscale-Verbindung erkannt."), color = Color.White.copy(.76f), fontSize = 12.sp)
++                                Text(epiText("Sobald ein VPN aktiv ist, erscheint hier automatisch die Fernwartungsadresse."), color = Color.White.copy(.62f), fontSize = 11.sp)
+                             }
  
                              Spacer(Modifier.height(if (compact) 8.dp else 14.dp))
                              Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -1332,6 +1836,15 @@
                              }
                          }
                      }
+@@ -115,7 +115,7 @@
+                     ) {
+                         Icon(Icons.Default.Computer, null, tint = accent, modifier = Modifier.size(48.dp))
+                         Spacer(Modifier.height(10.dp))
+-                        Text("Websetup konnte nicht gestartet werden", color = Color.White, fontSize = 24.sp, fontWeight = FontWeight.Black)
++                        Text(epiText("Websetup konnte nicht gestartet werden"), color = Color.White, fontSize = 24.sp, fontWeight = FontWeight.Black)
+                         if (u.error.isNotBlank()) Text(u.error, color = MaterialTheme.colorScheme.error, modifier = Modifier.padding(top = 8.dp))
+                         Button(onClick = { vm.startWebAdmin() }, colors = ButtonDefaults.buttonColors(containerColor = accent), modifier = Modifier.padding(top = 18.dp)) {
+                             Text("Erneut starten", color = Color.Black, fontWeight = FontWeight.Black)
 --- a/app/src/main/java/de/epimediahub/app/ui/V161VpnBanner.kt
 +++ b/app/src/main/java/de/epimediahub/app/ui/V161VpnBanner.kt
 @@ -46,7 +46,7 @@
@@ -1354,6 +1867,15 @@
                  Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()),
                      verticalArrangement = Arrangement.spacedBy(6.dp)) {
                      @Composable fun Info(label: String, value: String) {
+@@ -126,7 +126,7 @@
+                         })
+                         if (data.speed != 1f) Info("Tempo", "${v122Number(data.speed)}×")
+                     } else {
+-                        Text("Bildzeitstempel und Decoderzähler sind im Standardplayer verfügbar.", color = Color.LightGray, fontSize = 14.sp)
++                        Text(epiText("Bildzeitstempel und Decoderzähler sind im Standardplayer verfügbar."), color = Color.LightGray, fontSize = 14.sp)
+                     }
+                     Info("Gerät / App", "${Build.MANUFACTURER} ${Build.MODEL} · Android ${Build.VERSION.RELEASE} (API ${Build.VERSION.SDK_INT}) · 1.0.33")
+                 }
 @@ -135,7 +135,7 @@
                  }
                  Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -1370,7 +1892,7 @@
      BackHandler { vm.back() }
      Column(Modifier.fillMaxSize()) {
 -        EpiTopBar("MEDIATHEK · LÄNDER", R.drawable.brand_header, { vm.back() }, actions = { Text("Nach Land", color = accent, fontWeight = FontWeight.Bold) })
-+        EpiTopBar("MEDIATHEK · LÄNDER", R.drawable.brand_header, { vm.back() }, actions = { Text(epiText("Nach Land"), color = accent, fontWeight = FontWeight.Bold) })
++        EpiTopBar(epiText("MEDIATHEK · LÄNDER"), R.drawable.brand_header, { vm.back() }, actions = { Text(epiText("Nach Land"), color = accent, fontWeight = FontWeight.Bold) })
          LazyVerticalGrid(
              state = v111RememberLazyGridState("mediathek-countries"),
              columns = GridCells.Fixed(if (isTv) 3 else 2),
@@ -1436,6 +1958,15 @@
              } else {
                  events.takeLast(12).forEach { event ->
                      val isLive = event.start <= now && event.end > now
+@@ -365,7 +365,7 @@
+                         when {
+                             replay -> Text("REPLAY", color = accent, fontSize = 11.sp, fontWeight = FontWeight.Black, modifier = Modifier.padding(start = 8.dp))
+                             isLive -> Text("LIVE", color = accent, fontSize = 11.sp, fontWeight = FontWeight.Black, modifier = Modifier.padding(start = 8.dp))
+-                            event.start > now -> Text("SPÄTER", color = Color.White.copy(.74f), fontSize = 12.sp, modifier = Modifier.padding(start = 8.dp))
++                            event.start > now -> Text(epiText("SPÄTER"), color = Color.White.copy(.74f), fontSize = 12.sp, modifier = Modifier.padding(start = 8.dp))
+                         }
+                     }
+                     Spacer(Modifier.height(5.dp))
 --- a/app/src/main/java/de/epimediahub/app/ui/V124SmartTubeBrowseLayer.kt
 +++ b/app/src/main/java/de/epimediahub/app/ui/V124SmartTubeBrowseLayer.kt
 @@ -172,7 +172,7 @@
@@ -1485,6 +2016,37 @@
                  }
  
                  Text(
+--- a/app/src/main/java/de/epimediahub/app/ui/V159BootAutostart.kt
++++ b/app/src/main/java/de/epimediahub/app/ui/V159BootAutostart.kt
+@@ -42,8 +42,8 @@
+     var launchAtBoot by remember(context) { mutableStateOf(V159BootAutostart.enabled(context)) }
+     Row(Modifier.fillMaxWidth().padding(vertical = 10.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+         Column(Modifier.weight(1f)) {
+-            Text("App beim Gerätestart automatisch öffnen")
+-            Text("Nur nach einem Neustart. Auf manchen Android- und Fire-TV-Geräten verhindert das System den automatischen Start.")
++            Text(epiText("App beim Gerätestart automatisch öffnen"))
++            Text(epiText("Nur nach einem Neustart. Auf manchen Android- und Fire-TV-Geräten verhindert das System den automatischen Start."))
+         }
+         Switch(
+             checked = launchAtBoot,
+--- a/app/src/main/java/de/epimediahub/app/ui/V121VodSurface.kt
++++ b/app/src/main/java/de/epimediahub/app/ui/V121VodSurface.kt
+@@ -60,13 +60,13 @@
+         prefs.edit().putBoolean(FRAME_RATE_KEY, enabled)
+             .putBoolean(CINEMA_1080_KEY, allow1080p).apply()
+     }, modifier = Modifier.fillMaxWidth().v114FocusRing().testTag("vod-match-frame-rate")) {
+-        Text("Cinema-Bildtakt (nur Filme und Serien): " + when {
++        Text(epiText("Cinema-Bildtakt (nur Filme und Serien): ") + when {
+             !enabled -> "Aus"
+             allow1080p -> "4K / 1080p-Fallback"
+             else -> "Nur 4K"
+         }, color = Color.White, fontSize = 17.sp)
+     }
+-    Text("Ein kurzer schwarzer HDMI-Wechsel ist möglich. Live-TV bleibt unverändert. Wähle Aus, Nur 4K oder 4K / 1080p-Fallback.", color = Color.LightGray, fontSize = 12.sp)
++    Text(epiText("Ein kurzer schwarzer HDMI-Wechsel ist möglich. Live-TV bleibt unverändert. Wähle Aus, Nur 4K oder 4K / 1080p-Fallback."), color = Color.LightGray, fontSize = 12.sp)
+ }
+ 
+ @Composable
 --- a/app/src/main/java/de/epimediahub/app/ui/V110SmartTubeShell.kt
 +++ b/app/src/main/java/de/epimediahub/app/ui/V110SmartTubeShell.kt
 @@ -395,12 +395,12 @@
@@ -1502,6 +2064,25 @@
                  }
              )
          }
+@@ -425,15 +425,15 @@
+                             Text(signInError, color = MaterialTheme.colorScheme.error)
+                         }
+                     } else {
+-                        Text("Öffne auf Handy oder Computer:")
++                        Text(epiText("Öffne auf Handy oder Computer:"))
+                         Text("https://yt.be/activate", fontWeight = FontWeight.Black)
+-                        Text("und gib diesen Code ein:")
++                        Text(epiText("und gib diesen Code ein:"))
+                         Text(
+                             signInCode,
+                             fontWeight = FontWeight.Black,
+                             fontSize = if (isTv) 30.sp else 24.sp
+                         )
+-                        Text("Danach wird die Anmeldung hier automatisch abgeschlossen.")
++                        Text(epiText("Danach wird die Anmeldung hier automatisch abgeschlossen."))
+                         if (signingIn) {
+                             LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
+                         }
 @@ -444,7 +444,7 @@
                  if (auth.signed) {
                      Button(onClick = { accountDialog = false },
@@ -1529,6 +2110,15 @@
                  }
              }
          )
+@@ -848,7 +848,7 @@
+                             onValueChange(value)
+                         },
+                         modifier = (Modifier.weight(1f)).v114FocusRing()
+-                    ) { Text("LÖSCHEN", fontSize = 10.sp) }
++                    ) { Text(epiText("LÖSCHEN"), fontSize = 10.sp) }
+                 }
+             }
+         },
 @@ -862,7 +862,7 @@
          dismissButton = {
              TextButton(onClick = onDismiss,
@@ -1607,17 +2197,47 @@
              favorite = vm.isFavorite(detail),
              poster = { modifier -> V043Poster(detail.image, detail.name, accent, modifier) },
              onPlay = { if (detail.kind == MediaKind.SERIES) vm.navigate(Screen.Episodes(detail)) else vm.play(detail) },
+--- a/app/src/main/java/de/epimediahub/app/ui/V183SmartTubeCommentsDrawer.kt
++++ b/app/src/main/java/de/epimediahub/app/ui/V183SmartTubeCommentsDrawer.kt
+@@ -94,7 +94,7 @@
+                     onClick = onClose,
+                     modifier = Modifier.focusRequester(closeFocus)
+                         .v114FocusRing().testTag("smarttube-close-comments")
+-                ) { Text("✕ Schließen", color = Color.White) }
++                ) { Text(epiText("✕ Schließen"), color = Color.White) }
+             }
+ 
+             if (metadataLoading || busy && comments.isEmpty()) {
+@@ -105,14 +105,14 @@
+                 }
+             } else if (commentsKey.isBlank()) {
+                 Text(
+-                    "Für dieses Video sind Kommentare nicht verfügbar oder deaktiviert.",
++                    epiText("Für dieses Video sind Kommentare nicht verfügbar oder deaktiviert."),
+                     color = Color.LightGray,
+                     modifier = Modifier.padding(vertical = 16.dp)
+                 )
+             } else if (error.isNotBlank() && comments.isEmpty()) {
+                 Text(error, color = Color(0xFFFFD19D), modifier = Modifier.padding(vertical = 16.dp))
+             } else if (loaded && comments.isEmpty()) {
+-                Text("Für dieses Video wurden keine Kommentare geliefert.",
++                Text(epiText("Für dieses Video wurden keine Kommentare geliefert."),
+                     color = Color.LightGray, modifier = Modifier.padding(vertical = 16.dp))
+             }
+ 
 --- a/app/src/main/java/de/epimediahub/app/ui/V160IntroWorlds.kt
 +++ b/app/src/main/java/de/epimediahub/app/ui/V160IntroWorlds.kt
-@@ -95,7 +95,7 @@
+@@ -95,8 +95,8 @@
                  horizontalAlignment = Alignment.CenterHorizontally,
                  verticalArrangement = Arrangement.spacedBy((5f * unit).dp)
              ) {
 -                Text("VPN", color = Color.White, fontSize = (38f * unit).sp, fontWeight = FontWeight.Bold)
+-                Text("VERBINDUNG SCHÜTZEN", color = Color(0xFFBFD6E9), fontSize = (12f * unit).sp,
 +                Text(epiText("VPN"), color = Color.White, fontSize = (38f * unit).sp, fontWeight = FontWeight.Bold)
-                 Text("VERBINDUNG SCHÜTZEN", color = Color(0xFFBFD6E9), fontSize = (12f * unit).sp,
++                Text(epiText("VERBINDUNG SCHÜTZEN"), color = Color(0xFFBFD6E9), fontSize = (12f * unit).sp,
                      letterSpacing = (2f * unit).sp)
              }
+         }
 --- a/app/src/main/java/de/epimediahub/app/ui/V080Home.kt
 +++ b/app/src/main/java/de/epimediahub/app/ui/V080Home.kt
 @@ -410,7 +410,7 @@
@@ -1629,6 +2249,17 @@
                      color = Color.Black,
                      fontSize = 9.sp,
                      fontWeight = FontWeight.Black,
+--- a/app/src/main/java/de/epimediahub/app/ui/V110SmartTubePlayer.kt
++++ b/app/src/main/java/de/epimediahub/app/ui/V110SmartTubePlayer.kt
+@@ -298,7 +298,7 @@
+                 Column(Modifier.padding(horizontal = 18.dp, vertical = 14.dp)) {
+                     Text(errorText, color = Color.White)
+                     TextButton(onClick = onBack) {
+-                        Text("Zurück zu SmartTube", color = Color.White)
++                        Text(epiText("Zurück zu SmartTube"), color = Color.White)
+                     }
+                 }
+             }
 --- a/app/src/main/java/de/epimediahub/app/ui/V075LiveTv.kt
 +++ b/app/src/main/java/de/epimediahub/app/ui/V075LiveTv.kt
 @@ -76,16 +76,16 @@
@@ -2381,6 +3012,31 @@
              }
          )
      }
+@@ -272,20 +272,20 @@
+                     if (auth.signed) {
+                         Text("Angemeldet als ${auth.accountName.ifBlank { "YouTube-Konto" }}.")
+                     } else if (signInCode.isBlank()) {
+-                        Text("Melde SmartTube mit deinem YouTube-Konto an. Die Anmeldung läuft über den Gerätecode von YouTube.")
++                        Text(epiText("Melde SmartTube mit deinem YouTube-Konto an. Die Anmeldung läuft über den Gerätecode von YouTube."))
+                         if (signInError.isNotBlank()) {
+                             Text(signInError, color = MaterialTheme.colorScheme.error)
+                         }
+                     } else {
+-                        Text("Öffne auf Handy oder Computer:")
++                        Text(epiText("Öffne auf Handy oder Computer:"))
+                         Text("https://yt.be/activate", fontWeight = FontWeight.Black)
+-                        Text("und gib diesen Code ein:")
++                        Text(epiText("und gib diesen Code ein:"))
+                         Text(
+                             signInCode,
+                             fontWeight = FontWeight.Black,
+                             fontSize = if (isTv) 30.sp else 24.sp
+                         )
+-                        Text("Danach wird die Anmeldung hier automatisch abgeschlossen.")
++                        Text(epiText("Danach wird die Anmeldung hier automatisch abgeschlossen."))
+                         if (signingIn) {
+                             LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
+                         }
 @@ -294,7 +294,7 @@
              },
              confirmButton = {
@@ -2513,15 +3169,18 @@
          LazyColumn(
              Modifier.fillMaxSize().padding(horizontal=18.dp),
              contentPadding=PaddingValues(bottom=48.dp),
-@@ -74,7 +74,7 @@
+@@ -74,9 +74,9 @@
              item{
                  GlassPanel(Modifier.fillMaxWidth(.94f).widthIn(max=820.dp)){
                      Column(Modifier.padding(24.dp)){
 -                        Text("Playlist hinzufügen",fontSize=30.sp,fontWeight=FontWeight.Black)
 +                        Text(epiText("Playlist hinzufügen"),fontSize=30.sp,fontWeight=FontWeight.Black)
                          Text(
-                             "Bei Xtream reichen Portal/Domain, Username und Passwort. Alle benötigten URLs erstellt EpiMediaHub automatisch.",
+-                            "Bei Xtream reichen Portal/Domain, Username und Passwort. Alle benötigten URLs erstellt EpiMediaHub automatisch.",
++                            epiText("Bei Xtream reichen Portal/Domain, Username und Passwort. Alle benötigten URLs erstellt EpiMediaHub automatisch."),
                              color=Color.White.copy(.90f),
+                             modifier=Modifier.padding(top=6.dp)
+                         )
 @@ -94,7 +94,7 @@
              }
              item{
@@ -2540,6 +3199,15 @@
                          visualTransformation=PasswordVisualTransformation(),
                          modifier=(Modifier.fillMaxWidth(.94f).widthIn(max=820.dp)).v114FocusRing(),singleLine=true
                      )
+@@ -147,7 +147,7 @@
+             }
+             item{
+                 Text(
+-                    "Am TV noch bequemer: Startseite → PC-Einrichtung. Dort werden Adresse und temporärer PIN angezeigt.",
++                    epiText("Am TV noch bequemer: Startseite → PC-Einrichtung. Dort werden Adresse und temporärer PIN angezeigt."),
+                     fontSize=12.sp,color=Color.White.copy(.84f),
+                     modifier=Modifier.fillMaxWidth(.94f).widthIn(max=820.dp).padding(top=2.dp)
+                 )
 @@ -221,9 +221,9 @@
          }else{
              Column(Modifier.fillMaxSize()){
@@ -2589,7 +3257,7 @@
          if(u.continueWatching.isEmpty()){
              EmptyState("Nichts offen","Angefangene Filme und Serien erscheinen hier.")
          } else {
-@@ -455,7 +455,7 @@
+@@ -455,14 +455,14 @@
  
      Column(Modifier.fillMaxSize()) {
          EpiTopBar(
@@ -2598,6 +3266,14 @@
              R.drawable.brand_header,
              { vm.back() },
              actions = {
+                 TextButton(onClick = { vm.navigate(Screen.AddPlaylist) },
+             modifier = Modifier.v114FocusRing()
+         ) {
+-                    Text("+ Hinzufügen", color = accent)
++                    Text(epiText("+ Hinzufügen"), color = accent)
+                 }
+             }
+         )
 @@ -504,7 +504,7 @@
                          TextButton(onClick = { vm.removePlaylist(playlist.id) },
              modifier = Modifier.v114FocusRing()
@@ -2730,8 +3406,9 @@
                          Spacer(Modifier.height(14.dp))
                          Text("PIN",color=accent,fontWeight=FontWeight.Bold)
                          Text(u.webAdminPin,fontSize=36.sp,fontWeight=FontWeight.Black,letterSpacing=6.sp)
-                         Text("Dort kannst du Xtream Codes oder M3U/get.php hinzufügen. Änderungen werden direkt in EpiMediaHub übernommen.",color=Color.White.copy(.66f),modifier=Modifier.padding(top=12.dp))
+-                        Text("Dort kannst du Xtream Codes oder M3U/get.php hinzufügen. Änderungen werden direkt in EpiMediaHub übernommen.",color=Color.White.copy(.66f),modifier=Modifier.padding(top=12.dp))
 -                        OutlinedButton(onClick={vm.stopWebAdmin()},modifier=(Modifier.padding(top=18.dp)).v114FocusRing(),shape=MaterialTheme.shapes.medium){Text("Websetup stoppen")}
++                        Text(epiText("Dort kannst du Xtream Codes oder M3U/get.php hinzufügen. Änderungen werden direkt in EpiMediaHub übernommen."),color=Color.White.copy(.66f),modifier=Modifier.padding(top=12.dp))
 +                        OutlinedButton(onClick={vm.stopWebAdmin()},modifier=(Modifier.padding(top=18.dp)).v114FocusRing(),shape=MaterialTheme.shapes.medium){Text(epiText("Websetup stoppen"))}
                      }else{
                          if(u.error.isNotBlank())Text(u.error,color=MaterialTheme.colorScheme.error,modifier=Modifier.padding(vertical=8.dp))
@@ -2760,6 +3437,25 @@
              }
          )
      }
+@@ -352,15 +352,15 @@
+                             Text(signInError, color = MaterialTheme.colorScheme.error)
+                         }
+                     } else {
+-                        Text("Öffne auf Handy oder Computer:")
++                        Text(epiText("Öffne auf Handy oder Computer:"))
+                         Text("https://yt.be/activate", fontWeight = FontWeight.Black)
+-                        Text("und gib diesen Code ein:")
++                        Text(epiText("und gib diesen Code ein:"))
+                         Text(
+                             signInCode,
+                             fontWeight = FontWeight.Black,
+                             fontSize = if (isTv) 30.sp else 24.sp
+                         )
+-                        Text("Danach wird die Anmeldung hier automatisch abgeschlossen.")
++                        Text(epiText("Danach wird die Anmeldung hier automatisch abgeschlossen."))
+                         if (signingIn) {
+                             LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
+                         }
 @@ -369,7 +369,7 @@
              },
              confirmButton = {
@@ -2787,6 +3483,17 @@
                  }
              }
          )
+--- a/app/src/main/java/de/epimediahub/app/ui/V106SmartTubePlayer.kt
++++ b/app/src/main/java/de/epimediahub/app/ui/V106SmartTubePlayer.kt
+@@ -160,7 +160,7 @@
+                 Column(Modifier.padding(horizontal = 18.dp, vertical = 14.dp)) {
+                     Text(errorText, color = Color.White)
+                     TextButton(onClick = onBack) {
+-                        Text("Zurück zu SmartTube", color = Color.White)
++                        Text(epiText("Zurück zu SmartTube"), color = Color.White)
+                     }
+                 }
+             }
 --- a/app/src/main/java/de/epimediahub/app/ui/V100SmartTubeShell.kt
 +++ b/app/src/main/java/de/epimediahub/app/ui/V100SmartTubeShell.kt
 @@ -106,7 +106,7 @@
@@ -2838,6 +3545,24 @@
          LaunchedEffect(Unit){delay(100L);runCatching{cancel.requestFocus()}}
 --- a/app/src/main/java/de/epimediahub/app/ui/V176SmartTubeQuality.kt
 +++ b/app/src/main/java/de/epimediahub/app/ui/V176SmartTubeQuality.kt
+@@ -60,14 +60,14 @@
+ ) {
+     AlertDialog(
+         onDismissRequest = onDismiss,
+-        title = { Text("Bildqualität") },
++        title = { Text(epiText("Bildqualität")) },
+         text = {
+             Column {
+                 if (heights.size < 2) {
+-                    Text("Dieser Videostream bietet keine umschaltbaren Qualitätsstufen. " +
++                    Text(epiText("Dieser Videostream bietet keine umschaltbaren Qualitätsstufen. ") +
+                          "Für fest aufgelöste MP4/WebM-Dateien bleibt die Originalqualität erhalten.")
+                 } else {
+-                    Text("Nur tatsächlich verfügbare Stufen auswählen.")
++                    Text(epiText("Nur tatsächlich verfügbare Stufen auswählen."))
+                     TextButton(onClick = { onChoose(null) }) {
+                         Text(if (selectedHeight == null) "✓ Automatisch" else "Automatisch")
+                     }
 @@ -81,7 +81,7 @@
              }
          },
