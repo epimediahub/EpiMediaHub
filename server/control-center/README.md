@@ -41,3 +41,7 @@ für Admin. Versand an Geräte setzt einen kompatiblen App-Build >=2101 voraus;
 2.1.0 erhält keine Mitteilungen. Die App-Anzeige ist ein separater Build,
 nicht Bestandteil dieses Serverinstallers. Browser-Hinweise funktionieren
 bei geöffnetem Dashboard; kein Hintergrund-Push oder SMTP-Versand.
+
+Installation preserves a differing live `dashboard_diagnostics.html` without
+replacement, after authenticated rendering and access-control tests against the
+actual live source. Other differing templates still require manual review.

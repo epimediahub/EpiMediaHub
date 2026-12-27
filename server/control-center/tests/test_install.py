@@ -22,6 +22,35 @@ class Install(unittest.TestCase):
             print('LIVE-ANPASSUNG' in a.get('/admin/credits').get_data(as_text=True), 'credits_v120.html' in a.get('/admin/system').get_data(as_text=True))""")
         self.assertIn("True True", out)
 
+    def test_live_diagnostics_is_renderable_and_admin_only(self):
+        out = run("""
+            import os, isolated as I
+            app = I.boot(os.environ['EPI_HANDOFF']); I.seed(app)
+            admin = I.login(app,'admin'); reseller = I.login(app,'A')
+            admin_ok=admin.get('/admin/diagnostics').status_code==200
+            denied=(302,303,401,403)
+            print(admin_ok, reseller.get('/admin/diagnostics').status_code in denied,
+                  app.test_client().get('/admin/diagnostics').status_code in denied)""")
+        self.assertIn("True True True",out)
+
+    def test_modified_diagnostics_preserved_byte_for_byte(self):
+        out = run("""
+            import os, isolated as I
+            from pathlib import Path
+            original=I.assemble
+            def modified(*args, **kwargs):
+                app,stubs=original(*args,**kwargs)
+                diag=app/'templates/dashboard_diagnostics.html'
+                diag.write_text(diag.read_text()+'<!-- ORIGINAL-LIVE-DIAG -->')
+                modified.expected=diag.read_text()
+                return app,stubs
+            I.assemble=modified
+            app=I.boot(os.environ['EPI_HANDOFF']); I.seed(app); admin=I.login(app,'admin')
+            actual=app.jinja_env.loader.get_source(app.jinja_env,'dashboard_diagnostics.html')[0]
+            print(actual==modified.expected,
+                  'dashboard_diagnostics.html' in admin.get('/admin/system').get_data(as_text=True))""")
+        self.assertIn("True True",out)
+
     def test_switch_off_restores_previous_dashboard_without_deployment(self):
         out = run("""
             import os, isolated as I
