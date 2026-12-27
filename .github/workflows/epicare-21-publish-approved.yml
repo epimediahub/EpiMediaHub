@@ -1,0 +1,38 @@
+name: EpiMediaHub 2.1.0 · approved voluntary beta updater release
+on:
+  push:
+    branches: [feature/epicare-2.1-complete]
+    paths:
+      - '.github/workflows/epicare-21-publish-approved.yml'
+permissions:
+  contents: write
+  actions: read
+concurrency:
+  group: epimediahub-android-stable-publish
+  cancel-in-progress: false
+jobs:
+  publish-official:
+    if: github.repository == 'epimediahub/EpiMediaHub' && github.ref == 'refs/heads/feature/epicare-2.1-complete'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 75
+    env:
+      GH_REPO: epimediahub/EpiMediaHub
+      GH_TOKEN: ${{ github.token }}
+      BUILD_SHA: 6fb2fa11ebb2f57905c8a5e99fe6ae7857f49ac8
+      BUILD_RUN: '52112283957'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: .github/scripts/publish-v2100.py
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Confirm Android signing verification tools
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses >/dev/null || true
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "build-tools;35.0.0"
+      - name: Promote exact signed EpiCare beta APKs; no update campaigns
+        run: python3 -u .github/scripts/publish-v2100.py publish
+      - name: Verify live In-App-Updater and all three server APKs
+        run: python3 -u .github/scripts/publish-v2100.py probe
