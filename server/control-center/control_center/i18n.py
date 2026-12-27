@@ -34,11 +34,13 @@ class TranslatedCatalog:
         if name.startswith("_"):raise AttributeError(name)
         return trans_values(getattr(catalog,name))
 
+JS_KEYS=('Betroffene Geräte werden gezählt …', 'Geräte: {devices} · Kunden: {customers}', 'Es ist kein aktives Gerät ausgewählt.', 'Die Zahl der betroffenen Geräte ist gerade nicht verfügbar.', 'Gesamt: ', 'Neue private Nachricht im Dashboard.', 'Empfänger werden geprüft …', 'Vorschau nicht verfügbar.', 'Mitteilung sofort anzeigen und laufende Wiedergaben unterbrechen?', 'Mitteilung ohne Wiedergabeunterbrechung senden?', 'Browser-Hinweise sind an, solange das Dashboard geöffnet ist.', 'Der Browser hat keine Freigabe erteilt.', 'Neuer Hinweis. Bitte die Seite neu laden.', 'Es gibt einen neuen Fall.')
+
 def install_locale(app):
     app.add_template_global(tr,"_")
     @app.context_processor
     def locale_context():
-        return {"cc_languages":OPTIONS,"cc_language":language(),"K":TranslatedCatalog(),"K_REASONS":trans_values(routing.REASONS)}
+        return {"cc_languages":OPTIONS,"cc_language":language(),"K":TranslatedCatalog(),"K_REASONS":trans_values(routing.REASONS),"cc_js":{key:tr(key) for key in JS_KEYS}}
     def choose(role):
         code=request.form.get("lang")
         if code not in CODES:abort(400)

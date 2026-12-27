@@ -693,3 +693,22 @@ und gib diesen Code ein:	and enter this code:	e inserisci questo codice:	ve bu k
 ✕ Schließen	✕ Close	✕ Chiudi	✕ Kapat	✕ Zamknij
 00:00  ·  Von Anfang an	00:00  ·  From the beginning	00:00  ·  Dall’inizio	00:00  ·  Baştan	00:00  ·  Od początku
 Sportmodus · Optional	Sports mode · Optional	Modalità sport · Facoltativa	Spor modu · İsteğe bağlı	Tryb sportowy · Opcjonalny
+Betroffene Geräte werden gezählt …	Counting affected devices…	Conteggio dei dispositivi interessati…	Etkilenecek cihazlar sayılıyor…	Trwa liczenie urządzeń…
+Geräte: {devices} · Kunden: {customers}	Devices: {devices} · Customers: {customers}	Dispositivi: {devices} · Clienti: {customers}	Cihazlar: {devices} · Müşteriler: {customers}	Urządzenia: {devices} · Klienci: {customers}
+Es ist kein aktives Gerät ausgewählt.	No active device selected.	Nessun dispositivo attivo selezionato.	Etkin cihaz seçilmedi.	Nie wybrano aktywnego urządzenia.
+Die Zahl der betroffenen Geräte ist gerade nicht verfügbar.	The number of affected devices is temporarily unavailable.	Il numero dei dispositivi interessati non è al momento disponibile.	Etkilenecek cihaz sayısı şu anda alınamıyor.	Liczba urządzeń jest chwilowo niedostępna.
+Gesamt: 	Total: 	Totale: 	Toplam: 	Razem: 
+Neue private Nachricht im Dashboard.	New private message in the dashboard.	Nuovo messaggio privato nel pannello.	Dashboard'da yeni özel mesaj var.	Nowa wiadomość prywatna w panelu.
+Empfänger werden geprüft …	Checking recipients…	Verifica dei destinatari…	Alıcılar kontrol ediliyor…	Sprawdzanie odbiorców…
+Vorschau nicht verfügbar.	Preview unavailable.	Anteprima non disponibile.	Önizleme kullanılamıyor.	Podgląd niedostępny.
+Mitteilung sofort anzeigen und laufende Wiedergaben unterbrechen?	Display the notice now and interrupt active playback?	Mostrare subito l’avviso e interrompere le riproduzioni in corso?	Bildirim hemen gösterilsin ve devam eden oynatma kesilsin mi?	Wyświetlić powiadomienie teraz i przerwać trwające odtwarzanie?
+Mitteilung ohne Wiedergabeunterbrechung senden?	Send notice without interrupting playback?	Inviare l’avviso senza interrompere la riproduzione?	Bildirim oynatma kesilmeden gönderilsin mi?	Wysłać powiadomienie bez przerywania odtwarzania?
+Browser-Hinweise sind an, solange das Dashboard geöffnet ist.	Browser notifications are enabled while the dashboard is open.	Le notifiche del browser sono attive finché il pannello resta aperto.	Dashboard açıkken tarayıcı bildirimleri etkindir.	Powiadomienia przeglądarki są włączone, gdy panel jest otwarty.
+Der Browser hat keine Freigabe erteilt.	The browser did not grant permission.	Il browser non ha concesso l’autorizzazione.	Tarayıcı izin vermedi.	Przeglądarka nie udzieliła zgody.
+Neuer Hinweis. Bitte die Seite neu laden.	New notification. Please reload the page.	Nuovo avviso. Ricarica la pagina.	Yeni bildirim. Sayfayı yenileyin.	Nowe powiadomienie. Odśwież stronę.
+Es gibt einen neuen Fall.	A new support case is available.	È disponibile una nuova richiesta di assistenza.	Yeni bir destek talebi var.	Dostępne jest nowe zgłoszenie.
+Geräte ohne Kunden	Devices without a customer	Dispositivi senza cliente	Müşterisi olmayan cihazlar	Urządzenia bez klienta
+Offene Credit-Bestellungen	Pending credit orders	Ordini di crediti in sospeso	Bekleyen kredi siparişleri	Oczekujące zamówienia kredytów
+Offene VPN-Bestellungen	Pending VPN orders	Ordini VPN in sospeso	Bekleyen VPN siparişleri	Oczekujące zamówienia VPN
+Geräte mit Sync-Fehler	Devices with sync errors	Dispositivi con errori di sincronizzazione	Senkronizasyon hatası olan cihazlar	Urządzenia z błędami synchronizacji
+Credits: neue Lifetime-Lizenzen sind erst nach einer Bestellung möglich	Credits: order more before issuing new lifetime licences	Crediti: ordina nuovi crediti prima di emettere licenze a vita	Kredi: yeni ömür boyu lisans vermeden önce kredi sipariş edin	Kredyty: zamów kolejne przed wydaniem nowych licencji bezterminowych

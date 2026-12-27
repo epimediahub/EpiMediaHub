@@ -1,6 +1,9 @@
 "use strict";
 (() => {
   const self = document.currentScript;
+  const uiCopy = JSON.parse(self.dataset.uiCopy || "{}");
+  const copy = text => uiCopy[text] || text;
+  const counts = (devices, customers) => copy("Geräte: {devices} · Kunden: {customers}").replace("{devices}",String(devices)).replace("{customers}",String(customers));
   const $$ = (s, root = document) => [...root.querySelectorAll(s)];
   const show = id => { const d = document.getElementById(id); if (d && !d.open) d.showModal(); };
   document.addEventListener("click", e => {
@@ -57,7 +60,7 @@
   const dialog = document.getElementById("bestaetigen");
   let pending = null;
   async function impact(form, target) {
-    target.hidden = false; target.textContent = "Betroffene Geräte werden gezählt …";
+    target.hidden = false; target.textContent = copy("Betroffene Geräte werden gezählt …");
     const data = new FormData(form), scope = data.get("scope"), query = new URLSearchParams({scope});
     const ids = scope === "device" ? data.getAll("device_ids") : scope === "customer" ? data.getAll("customer_ids") : [];
     if (data.get("scope_id") && scope !== "global") ids.push(data.get("scope_id"));
@@ -66,8 +69,8 @@
       const r = await fetch("/admin/wirkung?" + query, {credentials: "same-origin", cache: "no-store"});
       if (!r.ok) throw 0;
       const n = await r.json();
-      target.textContent = n.devices ? `Betrifft ${n.devices} ${n.devices === 1 ? "Gerät" : "Geräte"} bei ${n.customers} Kunden.` : "Es ist kein aktives Gerät ausgewählt.";
-    } catch { target.textContent = "Die Zahl der betroffenen Geräte ist gerade nicht verfügbar."; }
+      target.textContent = n.devices ? counts(n.devices,n.customers) : copy("Es ist kein aktives Gerät ausgewählt.");
+    } catch { target.textContent = copy("Die Zahl der betroffenen Geräte ist gerade nicht verfügbar."); }
   }
   document.addEventListener("submit", e => {
     const form = e.target;
@@ -91,7 +94,7 @@
   // VPN-Bestellung
   const quantity = document.getElementById("order-quantity");
   if (quantity) {
-    const price = () => { const n = Number(quantity.value); document.getElementById("order-total").textContent = Number.isInteger(n) && n > 0 && n <= 10000 ? "Gesamt: " + new Intl.NumberFormat("de-DE", {style: "currency", currency: "EUR"}).format(n * Number(quantity.dataset.price) / 100) : ""; };
+    const price = () => { const n = Number(quantity.value); document.getElementById("order-total").textContent = Number.isInteger(n) && n > 0 && n <= 10000 ? copy("Gesamt: ") + new Intl.NumberFormat(document.documentElement.lang || "de", {style: "currency", currency: "EUR"}).format(n * Number(quantity.dataset.price) / 100) : ""; };
     quantity.addEventListener("input", price); price();
   }
 
@@ -111,7 +114,7 @@
         if (!Number.isInteger(unread) || unread < 0) return;
         $$("[data-message-count]").forEach(b => { b.textContent = unread; b.hidden = unread === 0; });
         if (lastUnread !== null && unread > lastUnread && "Notification" in window && Notification.permission === "granted") {
-          try { new Notification("EpiMediaHub", {body:"Neue private Nachricht im Dashboard.", tag:"epimediahub-message"}); } catch {}
+          try { new Notification("EpiMediaHub", {body:copy("Neue private Nachricht im Dashboard."), tag:"epimediahub-message"}); } catch {}
         }
         lastUnread = unread;
       } catch {}
@@ -124,16 +127,16 @@
     async function update() {
       const current=++sequence;
       if (!select.value) return;
-      status.textContent="Empfänger werden geprüft …";
+      status.textContent=copy("Empfänger werden geprüft …");
       try {
         const response=await fetch(select.dataset.noticePreview+"?"+new URLSearchParams({target:select.value}),{credentials:"same-origin",cache:"no-store"});
         if (!response.ok) throw 0;
         const d=await response.json();
-        if(current===sequence)status.textContent=d.devices+" Geräte bei "+d.customers+" Kunden.";
-      } catch { if(current===sequence)status.textContent="Vorschau nicht verfügbar."; }
+        if(current===sequence)status.textContent=counts(d.devices,d.customers);
+      } catch { if(current===sequence)status.textContent=copy("Vorschau nicht verfügbar."); }
     }
     select.addEventListener("change",update);
-    mode.addEventListener("change",()=>{form.dataset.confirm=mode.value==="interrupt"?"Mitteilung sofort anzeigen und laufende Wiedergaben unterbrechen?":"Mitteilung ohne Wiedergabeunterbrechung senden?";});
+    mode.addEventListener("change",()=>{form.dataset.confirm=mode.value==="interrupt"?copy("Mitteilung sofort anzeigen und laufende Wiedergaben unterbrechen?"):copy("Mitteilung ohne Wiedergabeunterbrechung senden?");});
     update();
   });
 
@@ -143,8 +146,8 @@
   const granted = () => "Notification" in window && Notification.permission === "granted";
   if (button) {
     if (!("Notification" in window)) button.hidden = true;
-    else if (granted()) { button.hidden = true; status.textContent = "Browser-Hinweise sind an, solange das Dashboard geöffnet ist."; }
-    button.addEventListener("click", async () => { const r = await Notification.requestPermission(); status.textContent = r === "granted" ? "Browser-Hinweise sind an, solange das Dashboard geöffnet ist." : "Der Browser hat keine Freigabe erteilt."; button.hidden = r === "granted"; });
+    else if (granted()) { button.hidden = true; status.textContent = copy("Browser-Hinweise sind an, solange das Dashboard geöffnet ist."); }
+    button.addEventListener("click", async () => { const r = await Notification.requestPermission(); status.textContent = r === "granted" ? copy("Browser-Hinweise sind an, solange das Dashboard geöffnet ist.") : copy("Der Browser hat keine Freigabe erteilt."); button.hidden = r === "granted"; });
   }
   let latest = null;
   const quiet = d => { const h = new Date().getHours(); return d.quiet_from === d.quiet_to ? false : d.quiet_from < d.quiet_to ? h >= d.quiet_from && h < d.quiet_to : h >= d.quiet_from || h < d.quiet_to; };
@@ -154,8 +157,8 @@
       if (!r.ok) return;
       const d = await r.json();
       if (latest !== null && d.latest > latest) {
-        if (status) status.textContent = "Neuer Hinweis. Bitte die Seite neu laden.";
-        if (granted() && !quiet(d)) try { new Notification("EpiMediaHub Support", {body: "Es gibt einen neuen Fall.", tag: "epimediahub-support"}); } catch { /* manche Mobilbrowser verlangen einen Service Worker */ }
+        if (status) status.textContent = copy("Neuer Hinweis. Bitte die Seite neu laden.");
+        if (granted() && !quiet(d)) try { new Notification("EpiMediaHub Support", {body: copy("Es gibt einen neuen Fall."), tag: "epimediahub-support"}); } catch { /* manche Mobilbrowser verlangen einen Service Worker */ }
       }
       latest = Math.max(latest || 0, d.latest);
     } catch { /* kurzzeitig offline */ }
