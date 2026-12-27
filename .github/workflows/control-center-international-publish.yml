@@ -1,0 +1,38 @@
+name: EpiMediaHub 2.1.1 · approved voluntary beta updater release
+on:
+  push:
+    branches: [feature/control-center-international]
+    paths:
+      - '.github/workflows/control-center-international-publish.yml'
+permissions:
+  contents: write
+  actions: read
+concurrency:
+  group: epimediahub-android-stable-publish
+  cancel-in-progress: false
+jobs:
+  publish-official:
+    if: github.repository == 'epimediahub/EpiMediaHub' && github.ref == 'refs/heads/feature/control-center-international'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 75
+    env:
+      GH_REPO: epimediahub/EpiMediaHub
+      GH_TOKEN: ${{ github.token }}
+      BUILD_SHA: 64483bf7607934d2d97d1b5122669024a199fe68
+      BUILD_RUN: '52155799794'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: .github/scripts/publish-v2101.py
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Confirm Android signing verification tools
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses >/dev/null || true
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "build-tools;35.0.0"
+      - name: Promote exact signed 2.1.1 beta APKs; no update campaigns
+        run: python3 -u .github/scripts/publish-v2101.py publish
+      - name: Verify live In-App-Updater and all three server APKs
+        run: python3 -u .github/scripts/publish-v2101.py probe
