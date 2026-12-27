@@ -60,6 +60,7 @@ class EpiCareRoutes(unittest.TestCase):
     def test_signed_commands_and_scope(self):
         self.hello(self.a);self.hello(self.b)
         self.store.set_flag("remote",True)
+        self.assertEqual(self.send(self.a,"remote_permission",{"enabled":True}).status_code,200)
         cid=self.store.enqueue(1,"diagnose",{})
         a=self.send(self.a,"poll",{}).get_json()
         b=self.send(self.b,"poll",{}).get_json()
@@ -73,6 +74,16 @@ class EpiCareRoutes(unittest.TestCase):
         self.assertEqual(envelope["kind"],"claim")
         self.assertEqual(self.send(self.a,"claim",{"id":cid}).status_code,400)
         self.assertEqual(self.send(self.a,"complete",{"id":cid,"result":"success"}).status_code,200)
+    def test_remote_consent_and_config_ack(self):
+        self.hello(self.a);self.hello(self.b)
+        self.store.set_flag("remote",True)
+        rev=self.store.set_config("device",1,{"senior":True})
+        self.assertEqual(self.send(self.a,"remote_permission",{"enabled":"yes"}).status_code,400)
+        self.assertEqual(self.send(self.a,"remote_permission",{"enabled":True}).status_code,200)
+        self.assertEqual(self.send(self.a,"config_ack",{"revision":rev,"applied":["senior"]}).status_code,200)
+        self.assertEqual(self.send(self.b,"config_ack",{"revision":rev,"applied":["senior"]}).status_code,400)
+        self.assertEqual(self.send(self.a,"remote_permission",{"enabled":False}).status_code,200)
+        self.assertEqual(self.send(self.a,"config_ack",{"revision":rev,"applied":["senior"]}).status_code,400)
     def test_report_and_telemetry_consent(self):
         self.hello(self.a)
         self.store.set_flag("support",True)

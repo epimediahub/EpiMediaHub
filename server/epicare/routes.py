@@ -4,7 +4,7 @@ Install explicitly after update_control; do not start a separate public server.
 from __future__ import annotations
 import hmac
 import secrets
-from store import exact, number, choices
+from store import exact, number, choices, CONFIG, COMMAND_PROFILES
 from signatures import audience
 
 CSRF="_epicare_csrf"
@@ -53,27 +53,32 @@ def install(app, db, store, signer, authenticator):
         device,customer,aud=identity
         try:
             exact(data,{"action","payload"})
-            action=choices(data["action"],{"hello","poll","claim","complete","report","reports","consent","event"})
+            action=choices(data["action"],{"hello","poll","claim","complete","report","reports","consent","event","remote_permission","config_ack"})
             p=data["payload"]
             if action=="hello":
-                snapshot=store.enroll(device,customer,p)
+                snapshot=store.enroll(device,customer,p,aud)
                 return jsonify(envelope=signer.sign("snapshot",aud,store.clock(),snapshot))
             if action=="poll":
                 exact(p,())
-                snapshot=store.snapshot(device,customer)
-                commands=store.pending(device,customer)
+                snapshot=store.snapshot(device,customer,aud)
+                commands=store.pending(device,customer,aud)
                 return jsonify(envelope=signer.sign("snapshot",aud,store.clock(),snapshot),
                                commands=signer.sign("commands",aud,store.clock(),commands))
             if action=="claim":
                 exact(p,{"id"})
-                result=store.claim(device,customer,p["id"])
+                result=store.claim(device,customer,p["id"],aud)
                 ttl=min(30,result["expires"]-store.clock())
                 if ttl<=0: return jsonify(error="expired"),409
                 return jsonify(envelope=signer.sign("claim",aud,store.clock(),result,ttl))
             if action=="complete":
-                exact(p,{"id","result"})
-                store.complete(device,customer,p["id"],p["result"])
+                exact(p,{"id","result"},{"diagnostic"})
+                store.complete(device,customer,p["id"],p["result"],aud,p.get("diagnostic"))
                 return jsonify(ok=True)
+            if action=="remote_permission":
+                exact(p,{"enabled"})
+                return jsonify(store.permission(device,customer,p["enabled"],aud))
+            if action=="config_ack":
+                return jsonify(store.config_ack(device,customer,p,aud))
             if action=="report":
                 return jsonify(store.submit_report(device,customer,p))
             if action=="reports":
@@ -94,11 +99,19 @@ def install(app, db, store, signer, authenticator):
         admin()
         if not session.get(CSRF): session[CSRF]=secrets.token_urlsafe(32)
         with store.tx() as c:
-            devices=[dict(r) for r in c.execute("SELECT device,platform,build,version,checked,consent FROM device_state ORDER BY checked DESC LIMIT 200")]
+            devices=[dict(r) for r in c.execute("""SELECT d.device,d.platform,d.build,d.version,d.checked,d.consent,
+                   COALESCE(p.allowed,0) remote_allowed,a.revision ack_revision,a.status ack_status,a.applied ack_keys
+                   FROM device_state d LEFT JOIN remote_permissions p ON p.device=d.device
+                   LEFT JOIN config_ack a ON a.device=d.device ORDER BY d.checked DESC LIMIT 200""")]
+            revision=c.execute("SELECT v FROM meta WHERE k='revision'").fetchone()[0]
+            configurations=[dict(r) for r in c.execute("SELECT scope,scope_id,revision,payload FROM configs ORDER BY scope,scope_id LIMIT 200")]
+            history=[dict(r) for r in c.execute("SELECT scope,scope_id,revision,created FROM config_history ORDER BY revision DESC LIMIT 50")]
             flags={r[0]:bool(r[1]) for r in c.execute("SELECT name,enabled FROM flags")}
-            recent=[dict(r) for r in c.execute("SELECT id,device,action,status,created,expires FROM commands ORDER BY created DESC LIMIT 50")]
+            recent=[dict(r) for r in c.execute("""SELECT c.id,c.device,c.action,c.status,c.created,c.expires,r.diag
+                       FROM commands c LEFT JOIN command_results r ON r.id=c.id ORDER BY c.created DESC LIMIT 50""")]
         return render_template("epicare_dashboard.html",devices=devices,flags=flags,recent=recent,
-                               daily=store.summary(1),weekly=store.summary(7),csrf=session[CSRF])
+                               daily=store.summary(1),weekly=store.summary(7),csrf=session[CSRF],
+                               revision=revision,configurations=configurations,history=history)
 
     def active_device(device):
         with db() as con:
@@ -123,6 +136,23 @@ def install(app, db, store, signer, authenticator):
                 cmd=f.get("command")
                 values={"profile":f.get("profile")} if cmd=="set_player_profile" else {}
                 store.enqueue(device,cmd,values)
+            elif action in {"config","rollback"}:
+                if f.get("confirm")!="BESTÄTIGEN": raise ValueError("confirmation missing")
+                scope=choices(f.get("scope"),{"global","customer","device"})
+                scope_id=number(int(f.get("scope_id","0")),0)
+                if scope=="device": active_device(scope_id)
+                if scope=="customer":
+                    with db() as con:
+                        if not con.execute("SELECT 1 FROM customers WHERE id=? AND enabled=1",(scope_id,)).fetchone(): raise ValueError("inactive customer")
+                if action=="rollback":
+                    store.rollback_config(scope,scope_id,number(int(f.get("revision","0"))),confirmed=True)
+                else:
+                    values={}
+                    for key,kind in CONFIG.items():
+                        value=f.get(key,"inherit")
+                        if value=="inherit": continue
+                        values[key]=choices(value,COMMAND_PROFILES) if kind is str else choices(value,{"on","off"})=="on"
+                    store.set_config(scope,scope_id,values,confirmed=True)
             elif action=="resolve":
                 store.resolve(f.get("incident",""),f.get("status",""))
             else: raise ValueError("unsupported action")

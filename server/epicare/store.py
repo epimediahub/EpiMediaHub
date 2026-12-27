@@ -105,6 +105,11 @@ CREATE TABLE IF NOT EXISTS flags(name TEXT PRIMARY KEY, enabled INTEGER NOT NULL
 CREATE TABLE IF NOT EXISTS device_state(device INTEGER PRIMARY KEY,
  customer INTEGER NOT NULL, consent INTEGER NOT NULL DEFAULT 0, checked INTEGER NOT NULL,
  build INTEGER NOT NULL, version TEXT NOT NULL, platform TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS remote_permissions(device INTEGER PRIMARY KEY,
+ customer INTEGER NOT NULL, audience TEXT NOT NULL, allowed INTEGER NOT NULL CHECK(allowed IN (0,1)), updated INTEGER NOT NULL);
+CREATE TABLE IF NOT EXISTS config_ack(device INTEGER PRIMARY KEY, customer INTEGER NOT NULL,
+ revision INTEGER NOT NULL, applied TEXT NOT NULL, status TEXT NOT NULL, checked INTEGER NOT NULL);
+CREATE TABLE IF NOT EXISTS command_results(id TEXT PRIMARY KEY, diag TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS configs(scope TEXT NOT NULL, scope_id INTEGER NOT NULL,
  revision INTEGER NOT NULL, payload TEXT NOT NULL, PRIMARY KEY(scope,scope_id));
 CREATE TABLE IF NOT EXISTS config_history(scope TEXT NOT NULL, scope_id INTEGER NOT NULL,
@@ -170,9 +175,10 @@ class Store:
             if name == "remote" and not enabled:
                 c.execute("UPDATE commands SET status='cancelled',finished=? WHERE status IN ('queued','claimed')",
                           (self.clock(),))
+                c.execute("DELETE FROM config_ack")
             self._audit(c, "flag_on" if enabled else "flag_off", name)
 
-    def enroll(self, device, customer, body):
+    def enroll(self, device, customer, body, aud=None):
         number(device); number(customer)
         exact(body, {"build","version","platform"})
         version = body["version"]
@@ -184,7 +190,10 @@ class Store:
             if prev and prev[0] != customer:
                 # A reassigned device cannot inherit pending commands, settings,
                 # opt-in, or older customer's diagnostics.
+                c.execute("DELETE FROM command_results WHERE id IN (SELECT id FROM commands WHERE device=?)",(device,))
                 c.execute("DELETE FROM commands WHERE device=?", (device,))
+                c.execute("DELETE FROM remote_permissions WHERE device=?", (device,))
+                c.execute("DELETE FROM config_ack WHERE device=?", (device,))
                 c.execute("DELETE FROM configs WHERE scope='device' AND scope_id=?", (device,))
                 c.execute("DELETE FROM config_history WHERE scope='device' AND scope_id=?", (device,))
                 c.execute("DELETE FROM reports WHERE device=?", (device,))
@@ -194,23 +203,67 @@ class Store:
                 VALUES(?,?,?,?,?,?) ON CONFLICT(device) DO UPDATE SET checked=excluded.checked,
                 build=excluded.build,version=excluded.version,platform=excluded.platform""",
                 (device, customer, self.clock(), build, version, platform))
-            return self._snapshot(c, device, customer)
+            grant=c.execute("SELECT audience FROM remote_permissions WHERE device=?",(device,)).fetchone()
+            if aud is not None and grant and grant[0]!=aud:
+                self._revoke_remote(c,device)
+                c.execute("DELETE FROM remote_permissions WHERE device=?",(device,))
+            return self._snapshot(c, device, customer,aud)
 
-    def _snapshot(self, c, device, customer):
+    def _remote_allowed(self,c,device,customer=None,aud=None):
+        row=c.execute("SELECT customer,audience,allowed FROM remote_permissions WHERE device=?",(device,)).fetchone()
+        return bool(row and row[2] and (customer is None or row[0]==customer) and (aud is None or row[1]==aud))
+
+    def _revoke_remote(self,c,device):
+        c.execute("UPDATE commands SET status='cancelled',finished=? WHERE device=? AND status IN ('queued','claimed')",(self.clock(),device))
+        c.execute("DELETE FROM config_ack WHERE device=?",(device,))
+
+    def permission(self,device,customer,allowed,aud):
+        boolean(allowed)
+        require(type(aud) is str and re.fullmatch(r"[a-f0-9]{64}",aud) is not None)
+        with self.tx() as c:
+            self._device(c,device,customer)
+            if allowed: require(self._flag(c,"remote"),"remote disabled")
+            prior=c.execute("SELECT audience,allowed FROM remote_permissions WHERE device=?",(device,)).fetchone()
+            if not allowed or (prior and prior[0]!=aud): self._revoke_remote(c,device)
+            c.execute("""INSERT INTO remote_permissions VALUES(?,?,?,?,?)
+                         ON CONFLICT(device) DO UPDATE SET customer=excluded.customer,audience=excluded.audience,
+                         allowed=excluded.allowed,updated=excluded.updated""",(device,customer,aud,int(allowed),self.clock()))
+        return {"ok":True}
+
+    def config_ack(self,device,customer,body,aud=None):
+        exact(body,{"revision","applied"})
+        revision=number(body["revision"],0)
+        applied=body["applied"]
+        require(type(applied) is list and len(applied)<=len(CONFIG) and all(type(k) is str and k in CONFIG for k in applied))
+        require(len(set(applied))==len(applied))
+        with self.tx() as c:
+            self._device(c,device,customer)
+            require(self._flag(c,"remote") and self._remote_allowed(c,device,customer,aud),"remote disabled")
+            snap=self._snapshot(c,device,customer,aud)
+            require(snap["revision"]==revision and set(applied)<=set(snap["config"]),"stale or invalid acknowledgement")
+            status="applied" if set(applied)==set(snap["config"]) else "partial"
+            c.execute("""INSERT INTO config_ack VALUES(?,?,?,?,?,?)
+                         ON CONFLICT(device) DO UPDATE SET customer=excluded.customer,revision=excluded.revision,
+                         applied=excluded.applied,status=excluded.status,checked=excluded.checked""",
+                      (device,customer,revision,encode(sorted(applied)),status,self.clock()))
+        return {"ok":True,"status":status}
+
+    def _snapshot(self, c, device, customer,aud=None):
         flags = {r[0]: bool(r[1]) for r in c.execute("SELECT name,enabled FROM flags")}
         config = {}
         # Specific overrides broad; no config delivered while remote is disabled.
-        if flags.get("remote"):
+        permitted=self._remote_allowed(c,device,customer,aud)
+        if flags.get("remote") and permitted:
             for scope, sid in (("global",0),("customer",customer),("device",device)):
                 row = c.execute("SELECT payload FROM configs WHERE scope=? AND scope_id=?", (scope,sid)).fetchone()
                 if row: config.update(json.loads(row[0]))
         return {"flags":flags, "config":config, "revision":c.execute(
-            "SELECT v FROM meta WHERE k='revision'").fetchone()[0]}
+            "SELECT v FROM meta WHERE k='revision'").fetchone()[0], "remote_allowed":permitted}
 
-    def snapshot(self, device, customer):
+    def snapshot(self, device, customer,aud=None):
         with self.tx() as c:
             self._device(c, device, customer)
-            return self._snapshot(c, device, customer)
+            return self._snapshot(c, device, customer,aud)
 
     def _device(self, c, device, customer=None):
         number(device)
@@ -261,7 +314,7 @@ class Store:
         now=self.clock()
         with self.tx() as c:
             self._device(c, device)
-            require(self._flag(c,"remote"), "remote disabled")
+            require(self._flag(c,"remote") and self._remote_allowed(c,device), "remote disabled or no local consent")
             c.execute("UPDATE commands SET status='expired',finished=? WHERE device=? AND status IN ('queued','claimed') AND expires<=?",(now,device,now))
             require(c.execute("SELECT COUNT(*) FROM commands WHERE device=? AND status IN ('queued','claimed')",(device,)).fetchone()[0]<10, "too many pending commands")
             cid=secrets.token_hex(16)
@@ -270,20 +323,20 @@ class Store:
             self._audit(c,"enqueue",cid)
             return cid
 
-    def pending(self, device, customer):
+    def pending(self, device, customer,aud=None):
         now=self.clock()
         with self.tx() as c:
             self._device(c,device,customer)
             c.execute("UPDATE commands SET status='expired',finished=? WHERE device=? AND status IN ('queued','claimed') AND expires<=?",(now,device,now))
-            if not self._flag(c,"remote"): return []
+            if not self._flag(c,"remote") or not self._remote_allowed(c,device,customer,aud): return []
             rows=c.execute("SELECT id,action,params,expires FROM commands WHERE device=? AND status='queued' ORDER BY created,id LIMIT 3",(device,)).fetchall()
             return [{"id":r[0],"action":r[1],"params":json.loads(r[2]),"expires":r[3]} for r in rows]
 
-    def claim(self, device, customer, cid):
+    def claim(self, device, customer, cid,aud=None):
         key(cid); now=self.clock()
         with self.tx() as c:
             self._device(c,device,customer)
-            require(self._flag(c,"remote"),"remote disabled")
+            require(self._flag(c,"remote") and self._remote_allowed(c,device,customer,aud),"remote disabled")
             # Atomically claim once, only matching device and fresh queued command.
             # A lost response fails closed; server never blindly retries destructive work.
             r = c.execute("""UPDATE commands SET status='claimed',claimed=? WHERE id=? AND device=?
@@ -292,15 +345,19 @@ class Store:
             row=c.execute("SELECT action,params,expires FROM commands WHERE id=?",(cid,)).fetchone()
             return {"id":cid,"action":row[0],"params":json.loads(row[1]),"expires":row[2]}
 
-    def complete(self, device, customer, cid, result):
+    def complete(self, device, customer, cid, result, aud=None, diagnostic=None):
         key(cid); choices(result,{"success","failed"})
         now=self.clock()
         with self.tx() as c:
             self._device(c,device,customer)
-            row=c.execute("SELECT status FROM commands WHERE id=? AND device=?",(cid,device)).fetchone()
+            require(self._flag(c,"remote") and self._remote_allowed(c,device,customer,aud),"remote disabled")
+            row=c.execute("SELECT status,action,expires FROM commands WHERE id=? AND device=?",(cid,device)).fetchone()
             require(row is not None,"command unavailable")
             if row[0]==result: return # idempotent retry
-            require(row[0]=="claimed","command unavailable")
+            require(row[0]=="claimed" and row[2]>now,"command unavailable")
+            if diagnostic is not None:
+                require(row[1]=="diagnose" and result=="success","diagnosis not permitted")
+                c.execute("INSERT INTO command_results VALUES(?,?)",(cid,encode(validate_diag(diagnostic))))
             c.execute("UPDATE commands SET status=?,finished=?,result=? WHERE id=?",
                       (result,now,result,cid))
 
@@ -378,4 +435,5 @@ class Store:
             c.execute("DELETE FROM events WHERE created<?",(now-14*86400,))
             c.execute("DELETE FROM reports WHERE status='resolved' AND created<?",(now-90*86400,))
             c.execute("DELETE FROM commands WHERE status IN ('success','failed','expired','cancelled') AND created<?",(now-90*86400,))
+            c.execute("DELETE FROM command_results WHERE id NOT IN (SELECT id FROM commands)")
             c.execute("DELETE FROM incidents WHERE status='resolved' AND last_seen<? AND NOT EXISTS(SELECT 1 FROM reports WHERE incident=incidents.id)",(now-90*86400,))
