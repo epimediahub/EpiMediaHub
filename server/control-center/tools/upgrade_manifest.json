@@ -52,7 +52,7 @@
     "control_center/report_context.py": "b3813a553d8033f4e38efdcd79774bc3ecceca561ea35f8db1ad0cbb3e3f80c8",
     "control_center/shell.py": "2042f2cc2864ef3463e2209a2efcfd64789e0bc0bc98ab638b9581204abc00a5",
     "control_center/support_routes.py": "be9676adfb46849cf5b643a07665dac4c0fc1e27144b3040e6a321be8e44db32",
-    "control_center/__init__.py": "95e6b427f9acaa1a82ddf3aaf00be7bcbe37018098c95cf03cf44ba599f9f4c4",
+    "control_center/__init__.py": "12202a7f76188573406c7cf6f7a655c08ecac2434106030e995bafa6d43ef4e4",
     "control_center/support_store.py": "51940db3f1c0b768a41a1167ad7e69323a1e47249b8999ca8de6a3cce1e997d9",
     "control_center/i18n.py": "d7dc06ea31bc9731be98eb0b27f00bbaa55fa16977969f6434ec99b3da4a35e2",
     "control_center/messages.py": "7bb6365fa8a77e208e74d5cb8e414472716860915d8c29ce56318d54368544ee",

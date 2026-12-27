@@ -26,7 +26,9 @@ def install(app, db):
 
     directory = Path(os.environ.get("EPIMEDIAHUB_DATA_DIR", "/var/lib/epimediahub")) / "epicare"
     store = Store(directory / "epicare.db")
-    support = SupportStore(store, db, validate_command, int(os.environ.get("EPIMEDIAHUB_SUPPORT_QUESTION_BUILD", "0") or 0))
+    # Only 2.1.1 and later can display and answer the structured questions.
+    # An explicit zero remains the operator's emergency opt-out.
+    support = SupportStore(store, db, validate_command, int(os.environ.get("EPIMEDIAHUB_SUPPORT_QUESTION_BUILD", "2101") or 0))
     app.extensions["control_center"] = support
     install_templates(app)
     install_session_guard(app, db, lambda: core.ADMIN_PASSWORD)
