@@ -18,12 +18,12 @@ sender banner, no permanent overlay, no change to default zap priority.
 |---|---|---|
 | Data and control core | Isolated SQLite, bounded consent-driven data, settings revisions, safe command states, grouping, reports | Implemented; store/signature unit tests passed |
 | Server/API | Existing pairing auth, signed envelopes, protected CSRF dashboard, summaries, support status | Implemented; 18 store, signature and Flask API tests passed; no live deployment |
-| App transport/security | Fixed HTTPS endpoint, pinned RSA public key, audience/expiry, replay journal, scoped execution, real foreground checks/Not-Aus | HTTPS and pinned verification implemented; remote executor not yet wired; Android QA pending |
+| App transport/security | Fixed HTTPS endpoint, pinned RSA public key, audience/expiry, replay journal, scoped execution, real foreground checks/Not-Aus | HTTPS and signed claims, separate local permission, durable replay journal, idle-only executor, bounded configuration acknowledgements implemented; Android QA pending |
 | Support UX | 4 simple/3 senior choices, optional secondary selection, confirm data, local queue, status, home and banner access, outside-app form | On-device support picker, confirm, bounded paired offline queue, status, quick menu, senior home, settings and playback info implemented; UI QA and remaining entry points pending |
 | SmartStream | Existing single connection, priority arbitration, same station alternatives, +1 exclusion, RAW/VIP preserved, manual banner focus, learned ranking | Integrated explicit Menu focus mode, single-player manual cycle, bounded fallback and parental/profile checks; Android QA pending |
-| Automatic diagnosis/repair | Network & player checks, bounded retry, last known good, safe restore, test stream from own authorized source, outcome feedback | Open |
+| Automatic diagnosis/repair | Network & player checks, bounded retry, last known good, safe restore, test stream from own authorized source, outcome feedback | Limited metadata invalidation and last-good feature overlay recovery implemented; richer self-heal remains |
 | Setup and protection | Profiles, constrained senior settings, recovery mode, secure device swap, optional authorized helper, training | Open |
-| Monitoring and reporting | Opt-in aggregated metrics, conservative correlation and low-sample guard, daily/weekly reports, non-spam alerts | Core store only; integration open |
+| Monitoring and reporting | Opt-in aggregated metrics, conservative correlation and low-sample guard, daily/weekly reports, non-spam alerts | Opt-in bounded app event counters, daily/weekly summaries, separate consent; live QA and notifications remain |
 | Deployment | Staged backend overlay, separate storage/retention, pinned signer public key, test real provisioning and proxy, verified backups, sign APKs, confirm TV/mobile behavior, same full beta update | Open |
 
 ## Security contract
@@ -58,3 +58,7 @@ No existing release is modified by this QA branch.
 ### Android QA track
 
 Private compile, existing unit suite, EpiCare signature checks and debug assembly only. No official signing, release publication or updater promotion. A blank pin deliberately disables API access in internal builds.
+
+### Maintenance semantics
+
+Remote commands only invalidate regenerable, active-profile in-memory metadata or mark VOD refresh due. They never delete user data or claim an upstream stream was repaired. Diagnosis is typed, permission-gated. The remote configuration overlay preserves prior local choices; stable Live-TV after 30 seconds records the last good feature settings, and recovery suppresses the failed revision until a newer one. Compatibility mode chooses VLC for future Live TV sessions; low-memory profile reduces future Media3 VOD buffer target. Existing managed senior policy takes precedence. Technical lock protects Smart settings, not parental controls, system settings or all app navigation.

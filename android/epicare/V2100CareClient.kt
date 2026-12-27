@@ -64,8 +64,18 @@ internal class V2100CareClient(context: Context, private val isTv: Boolean) {
             .put("version",BuildConfig.VERSION_NAME).put("platform",platform)) ?: return null
         return V2100CareProtocol.verify(response.optJSONObject("envelope") ?: return null,pin,expectedToken,"snapshot",System.currentTimeMillis()/1000)
     }
-    fun newReport(issue: String, playback: Boolean): JSONObject {
-        require(issue in V2100CareProtocol.issues)
+    suspend fun poll(expectedToken:String):Pair<V2100Lease,V2100Lease>? {
+        val result=request(expectedToken,"poll")?:return null
+        val now=System.currentTimeMillis()/1000
+        val snapshot=V2100CareProtocol.verify(result.optJSONObject("envelope")?:return null,pin,expectedToken,"snapshot",now)?:return null
+        val commands=V2100CareProtocol.verify(result.optJSONObject("commands")?:return null,pin,expectedToken,"commands",now)?:return null
+        return snapshot to commands
+    }
+    suspend fun claim(expectedToken:String,id:String):V2100Lease? {
+        val result=request(expectedToken,"claim",JSONObject().put("id",id))?:return null
+        return V2100CareProtocol.verify(result.optJSONObject("envelope")?:return null,pin,expectedToken,"claim",System.currentTimeMillis()/1000)
+    }
+    fun diagnostic(playback:Boolean):JSONObject {
         val network = runCatching {
             val cm = app.getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
             val cap = cm.getNetworkCapabilities(cm.activeNetwork)
@@ -80,7 +90,11 @@ internal class V2100CareClient(context: Context, private val isTv: Boolean) {
         val d = JSONObject().put("platform",platform).put("version",BuildConfig.VERSION_NAME)
             .put("build",BuildConfig.VERSION_CODE).put("network",network).put("playback",playback)
         runCatching { StatFs(app.filesDir.absolutePath).availableBytes / 1048576L }.getOrNull()?.let { d.put("free_mb",it.coerceIn(0,10000000).toInt()) }
+        return d
+    }
+    fun newReport(issue:String,playback:Boolean):JSONObject {
+        require(issue in V2100CareProtocol.issues)
         return JSONObject().put("id",UUID.randomUUID().toString().replace("-",""))
-            .put("issue",issue).put("confirmed",true).put("diagnostic",d)
+            .put("issue",issue).put("confirmed",true).put("diagnostic",diagnostic(playback))
     }
 }

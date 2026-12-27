@@ -19,6 +19,12 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import de.epimediahub.app.data.V2100CareClient
+import de.epimediahub.app.data.V2100LocalConsent
+import de.epimediahub.app.data.V2100Command
+import de.epimediahub.app.data.V2100CommandJournal
+import de.epimediahub.app.data.V2100RemoteCoordinator
+import de.epimediahub.app.data.V2100RemoteState
+import de.epimediahub.app.data.V2100Telemetry
 import de.epimediahub.app.data.V2100CareProtocol
 import de.epimediahub.app.data.V2100CareQueue
 import kotlinx.coroutines.Dispatchers
@@ -28,7 +34,8 @@ import kotlinx.coroutines.launch
 import org.json.JSONObject
 import java.util.Locale
 
-internal data class V2100CareActions(val report: (() -> Unit)? = null, val manualStream: Boolean = false)
+internal data class V2100CareActions(val report: (() -> Unit)? = null, val manualStream: Boolean = false,
+    val panel:(()->Unit)?=report)
 internal val LocalV2100Care = staticCompositionLocalOf { V2100CareActions() }
 
 internal fun v2100Text(de: String, it: String, en: String): String = when (Locale.getDefault().language) {
@@ -58,28 +65,54 @@ private fun v2100Status(value: String) = when(value) {
 
 @Composable
 internal fun V2100CareHost(active: Boolean, allowed: Boolean, isTv: Boolean, senior: Boolean,
-    playback: Boolean, accent: Color, content: @Composable () -> Unit) {
+    playback: Boolean, accent: Color, idleState:Boolean, idle:()->Boolean,
+    execute:(V2100Command)->Boolean, content: @Composable () -> Unit) {
     val context = LocalContext.current
     val client = remember(context,isTv) { V2100CareClient(context,isTv) }
     val queue = remember(context) { V2100CareQueue(context) }
+    val local=remember(context){V2100LocalConsent(context)}
+    val coordinator=remember(client,context){V2100RemoteState.attach(context);V2100RemoteCoordinator(client,V2100CommandJournal(context))}
+    val latestIdle by rememberUpdatedState(idle)
+    val latestExecute by rememberUpdatedState(execute)
+    val latestAllowed by rememberUpdatedState(allowed)
     var token by remember(client) { mutableStateOf(client.token) }
     var support by remember { mutableStateOf(false) }
     var manualStream by remember { mutableStateOf(false) }
     var opened by remember { mutableStateOf(false) }
+    var remoteEnabled by remember { mutableStateOf(false) }
+    var monitorEnabled by remember { mutableStateOf(false) }
+    var remoteGrant by remember(client){mutableStateOf(client.token?.let{local.allowed(it,"remote")}==true)}
+    var monitorGrant by remember(client){mutableStateOf(client.token?.let{local.allowed(it,"monitor")}==true)}
+    val scope=rememberCoroutineScope()
     var leaseUntil by remember { mutableLongStateOf(0L) }
     LaunchedEffect(leaseUntil) {
         if(leaseUntil>0) delay((leaseUntil-android.os.SystemClock.elapsedRealtime()).coerceAtLeast(0))
-        support=false;manualStream=false
+        support=false;manualStream=false;remoteEnabled=false;monitorEnabled=false
+        V2100Telemetry.configure(null,false);coordinator.invalidate()
+    }
+    LaunchedEffect(idleState,active,remoteEnabled,remoteGrant,token,leaseUntil) {
+        if(idleState && (!active || !remoteEnabled || !remoteGrant || token==null || client.token!=token ||
+                android.os.SystemClock.elapsedRealtime()>=leaseUntil)) { V2100RemoteState.clear();coordinator.invalidate() }
     }
     LaunchedEffect(client,active) {
-        support = false; manualStream = false
+        support = false; manualStream = false;remoteEnabled=false;monitorEnabled=false
+        var monitorSynced:Boolean?=null
+        var monitorOwner:String?=null
+        var remoteSynced:Boolean?=null
+        var remoteOwner:String?=null
         if (!active || !client.configured) {
+            V2100Telemetry.configure(null,false)
             if (client.token == null) withContext(Dispatchers.IO) { queue.clear() }
             return@LaunchedEffect
         }
         while (true) {
             val current = client.token
-            if (current != token) { opened = false; support = false; manualStream = false; token = current }
+            if (current != token) {
+                opened=false;support=false;manualStream=false;remoteEnabled=false;monitorEnabled=false;token=current
+                remoteGrant=current?.let{local.allowed(it,"remote")}==true
+                monitorGrant=current?.let{local.allowed(it,"monitor")}==true
+                V2100Telemetry.configure(null,false)
+            }
             if (current == null) {
                 withContext(Dispatchers.IO) { queue.clear() }
                 delay(1000)
@@ -92,6 +125,38 @@ internal fun V2100CareHost(active: Boolean, allowed: Boolean, isTv: Boolean, sen
                     ((lease.expires-System.currentTimeMillis()/1000).coerceIn(0,30)*1000) else 0
                 support = snapshot?.optJSONObject("flags")?.optBoolean("support") == true
                 manualStream = snapshot?.optJSONObject("flags")?.optBoolean("manual_stream") == true
+                remoteEnabled=snapshot?.optJSONObject("flags")?.optBoolean("remote")==true
+                monitorEnabled=snapshot?.optJSONObject("flags")?.optBoolean("monitor")==true
+                if(snapshot!=null) {
+                    if(remoteOwner!=current){remoteOwner=current;remoteSynced=null}
+                    if(monitorOwner!=current){monitorOwner=current;monitorSynced=null}
+                    val serverPermission=snapshot.optBoolean("remote_allowed")
+                    val grant=remoteGrant && remoteEnabled
+                    if(serverPermission!=remoteGrant || remoteSynced!=remoteGrant) {
+                        if(!remoteGrant || remoteEnabled) {
+                            if(client.request(current,"remote_permission",JSONObject().put("enabled",remoteGrant))?.optBoolean("ok")==true)
+                                remoteSynced=remoteGrant
+                        }
+                    }
+                    val monitor=monitorGrant && monitorEnabled
+                    if(monitorSynced!=monitorGrant && (!monitorGrant || monitorEnabled)){
+                        if(client.request(current,"consent",JSONObject().put("enabled",monitorGrant))?.optBoolean("ok")==true)
+                            monitorSynced=monitorGrant
+                    }
+                    V2100Telemetry.configure(current,monitor && monitorSynced==true)
+                    if(grant && remoteSynced==true && latestIdle() && !opened && latestAllowed()) {
+                        coordinator.step(current,allowed={remoteGrant && remoteEnabled && latestAllowed() &&
+                            android.os.SystemClock.elapsedRealtime()<leaseUntil && client.token==current},
+                            idle={latestIdle() && !opened},
+                            seniorManaged={V1100SimplePreferences.legacyManaged(context)},execute=latestExecute)
+                    }
+                    if(monitor && monitorSynced==true){
+                        for(event in V2100Telemetry.next(current)) {
+                            if(!monitorGrant || !monitorEnabled || client.token!=current)break
+                            if(client.request(current,"event",event)?.optBoolean("ok")==true)V2100Telemetry.ack(current,event.getString("id"))
+                        }
+                    }
+                } else V2100Telemetry.configure(current,false)
                 // Submit only reports previously confirmed by this exact paired device.
                 if (support) {
                     val pending = withContext(Dispatchers.IO) { queue.pending(current,System.currentTimeMillis()/1000) }
@@ -105,15 +170,16 @@ internal fun V2100CareHost(active: Boolean, allowed: Boolean, isTv: Boolean, sen
                         }
                     }
                 }
-            } else { support = false; manualStream = false; opened = false }
+            } else { support=false;manualStream=false;remoteEnabled=false;monitorEnabled=false;opened=false;V2100Telemetry.configure(null,false) }
             delay(if (snapshot != null) 15000 else 10000)
         }
     }
     LaunchedEffect(allowed,active,token) { if (!allowed || !active || token == null) opened = false }
-    val reportAction: (() -> Unit)? = if (active && allowed && support && token != null) {
-        { if (client.token == token && android.os.SystemClock.elapsedRealtime()<leaseUntil) opened = true }
-    } else null
-    CompositionLocalProvider(LocalV2100Care provides V2100CareActions(reportAction, active && allowed && manualStream)) {
+    val panelAction:(()->Unit)?=if(active && allowed && token!=null && (support || remoteEnabled || monitorEnabled || remoteGrant || monitorGrant)){
+        { if(client.token==token)opened=true }
+    }else null
+    val reportAction=if(support)panelAction else null
+    CompositionLocalProvider(LocalV2100Care provides V2100CareActions(reportAction,active && allowed && manualStream,panelAction)) {
         content()
         if (opened && allowed && active && token != null) {
             val owner = token!!
@@ -139,6 +205,21 @@ internal fun V2100CareHost(active: Boolean, allowed: Boolean, isTv: Boolean, sen
                             if(issue in V2100CareProtocol.issues && status in setOf("open","working","resolved")) issue to status else null
                         }
                     }
+                },supportEnabled=support,remoteAllowed=if(remoteEnabled || remoteGrant)remoteGrant else null,
+                monitorAllowed=if(monitorEnabled || monitorGrant)monitorGrant else null,
+                onPermission={key,value ->
+                    if(client.token==owner){
+                        if(!value) {
+                            if(key=="remote")remoteGrant=false else {monitorGrant=false;V2100Telemetry.configure(null,false)}
+                        }
+                        scope.launch {
+                            val saved=withContext(Dispatchers.IO){local.set(owner,key,value)}
+                            if(saved && client.token==owner){
+                                if(key=="remote")remoteGrant=value else monitorGrant=value
+                                if(!value)client.request(owner,if(key=="remote")"remote_permission" else "consent",JSONObject().put("enabled",false))
+                            }
+                        }
+                    }
                 })
         }
     }
@@ -146,7 +227,9 @@ internal fun V2100CareHost(active: Boolean, allowed: Boolean, isTv: Boolean, sen
 
 @Composable
 internal fun V2100CarePanel(isTv:Boolean, senior:Boolean, accent:Color, onClose:()->Unit,
-    submit:suspend (String)->String, history:suspend ()->List<Pair<String,String>>?) {
+    submit:suspend (String)->String, history:suspend ()->List<Pair<String,String>>?,
+    supportEnabled:Boolean=true,remoteAllowed:Boolean?=null,monitorAllowed:Boolean?=null,
+    onPermission:(String,Boolean)->Unit={_,_->}) {
     val scope=rememberCoroutineScope()
     var selected by remember { mutableStateOf<String?>(null) }
     var stage by remember { mutableStateOf("select") }
@@ -171,12 +254,39 @@ internal fun V2100CarePanel(isTv:Boolean, senior:Boolean, accent:Color, onClose:
                     }
                     when(stage) {
                         "select" -> {
+                            if(supportEnabled){
                             Text(v2100Text("Was funktioniert nicht?","Cosa non funziona?","What isn't working?"),fontSize=18.sp)
                             val list=if(senior) listOf("picture_stutter","no_picture","no_audio","live_unavailable","vod_unavailable","other") else V2100CareProtocol.issues
                             list.forEachIndexed { index,issue -> action(v2100IssueLabel(issue),(if(index==0) Modifier.focusRequester(first) else Modifier).testTag("care-issue-"+issue)) { selected=issue; stage="confirm" } }
                             action(v2100Text("Meine Meldungen","Le mie segnalazioni","My reports")) {
                                 stage="loading"; scope.launch { records=history(); stage="history" }
                             }
+                            }
+                            if(remoteAllowed!=null)action(if(remoteAllowed)
+                                v2100Text("Fernwartung beenden","Disattiva assistenza remota","Disable remote maintenance")
+                                else v2100Text("Fernwartung erlauben","Consenti assistenza remota","Allow remote maintenance"),
+                                if(!supportEnabled)Modifier.focusRequester(first)else Modifier){
+                                if(remoteAllowed)onPermission("remote",false)else stage="remote_confirm"
+                            }
+                            if(monitorAllowed!=null)action(if(monitorAllowed)
+                                v2100Text("Fehlerüberwachung beenden","Disattiva monitoraggio","Disable monitoring")
+                                else v2100Text("Fehlerüberwachung erlauben","Consenti monitoraggio","Allow error monitoring"),
+                                if(!supportEnabled && remoteAllowed==null)Modifier.focusRequester(first)else Modifier){
+                                if(monitorAllowed)onPermission("monitor",false)else stage="monitor_confirm"
+                            }
+                        }
+                        "remote_confirm","monitor_confirm" -> {
+                            val remote=stage=="remote_confirm"
+                            Text(if(remote)v2100Text("Erlaubt dem Support ausschließlich Einstellungen und Wartung dieser App, wenn keine Wiedergabe läuft. Keine Kontrolle anderer Apps. Widerruf jederzeit.",
+                                "Consente solo impostazioni e manutenzione di questa app a riproduzione ferma. Revocabile in qualsiasi momento.",
+                                "Allow support to manage this app only while idle. No control of other apps. Revoke at any time.")
+                                else v2100Text("Freiwillig: technische Fehlerarten und App-Version melden, keine Zugangsdaten, Titel oder URLs.",
+                                "Facoltativo: tipi di errore e versione dell’app, senza credenziali, titoli o URL.",
+                                "Optional: share technical error categories and app version, no credentials, titles or URLs."))
+                            action(v2100Text("Erlauben","Consenti","Allow"),Modifier.focusRequester(first)){
+                                onPermission(if(remote)"remote"else"monitor",true);stage="select"
+                            }
+                            action(v2100Text("Abbrechen","Annulla","Cancel")){stage="select"}
                         }
                         "confirm" -> {
                             Text(v2100IssueLabel(selected ?: "other"),fontSize=22.sp)
