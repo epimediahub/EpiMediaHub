@@ -33,6 +33,7 @@ internal class V2100CareQueue(context: Context) {
         return save(list + JSONObject().put("created",now).put("report",report))
     }
     @Synchronized fun delivered(token: String, now: Long, id: String) {
+        if (prefs.getString("owner",null) != V2100CareProtocol.audience(token)) return
         save(read(token,now).filter { it.getJSONObject("report").optString("id") != id })
     }
 }

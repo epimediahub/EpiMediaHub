@@ -66,6 +66,11 @@ internal fun V2100CareHost(active: Boolean, allowed: Boolean, isTv: Boolean, sen
     var support by remember { mutableStateOf(false) }
     var manualStream by remember { mutableStateOf(false) }
     var opened by remember { mutableStateOf(false) }
+    var leaseUntil by remember { mutableLongStateOf(0L) }
+    LaunchedEffect(leaseUntil) {
+        if(leaseUntil>0) delay((leaseUntil-android.os.SystemClock.elapsedRealtime()).coerceAtLeast(0))
+        support=false;manualStream=false
+    }
     LaunchedEffect(client,active) {
         support = false; manualStream = false
         if (!active || !client.configured) {
@@ -83,6 +88,8 @@ internal fun V2100CareHost(active: Boolean, allowed: Boolean, isTv: Boolean, sen
             val lease = client.snapshot(current)
             val snapshot = lease?.payload as? JSONObject
             if (client.token == current) {
+                leaseUntil=if(lease!=null) android.os.SystemClock.elapsedRealtime() +
+                    ((lease.expires-System.currentTimeMillis()/1000).coerceIn(0,30)*1000) else 0
                 support = snapshot?.optJSONObject("flags")?.optBoolean("support") == true
                 manualStream = snapshot?.optJSONObject("flags")?.optBoolean("manual_stream") == true
                 // Submit only reports previously confirmed by this exact paired device.
@@ -104,7 +111,7 @@ internal fun V2100CareHost(active: Boolean, allowed: Boolean, isTv: Boolean, sen
     }
     LaunchedEffect(allowed,active,token) { if (!allowed || !active || token == null) opened = false }
     val reportAction: (() -> Unit)? = if (active && allowed && support && token != null) {
-        { if (client.token == token) opened = true }
+        { if (client.token == token && android.os.SystemClock.elapsedRealtime()<leaseUntil) opened = true }
     } else null
     CompositionLocalProvider(LocalV2100Care provides V2100CareActions(reportAction, active && allowed && manualStream)) {
         content()
@@ -138,7 +145,7 @@ internal fun V2100CareHost(active: Boolean, allowed: Boolean, isTv: Boolean, sen
 }
 
 @Composable
-private fun V2100CarePanel(isTv:Boolean, senior:Boolean, accent:Color, onClose:()->Unit,
+internal fun V2100CarePanel(isTv:Boolean, senior:Boolean, accent:Color, onClose:()->Unit,
     submit:suspend (String)->String, history:suspend ()->List<Pair<String,String>>?) {
     val scope=rememberCoroutineScope()
     var selected by remember { mutableStateOf<String?>(null) }
@@ -166,7 +173,7 @@ private fun V2100CarePanel(isTv:Boolean, senior:Boolean, accent:Color, onClose:(
                         "select" -> {
                             Text(v2100Text("Was funktioniert nicht?","Cosa non funziona?","What isn't working?"),fontSize=18.sp)
                             val list=if(senior) listOf("picture_stutter","no_picture","no_audio","live_unavailable","vod_unavailable","other") else V2100CareProtocol.issues
-                            list.forEachIndexed { index,issue -> action(v2100IssueLabel(issue),if(index==0) Modifier.focusRequester(first) else Modifier) { selected=issue; stage="confirm" } }
+                            list.forEachIndexed { index,issue -> action(v2100IssueLabel(issue),(if(index==0) Modifier.focusRequester(first) else Modifier).testTag("care-issue-"+issue)) { selected=issue; stage="confirm" } }
                             action(v2100Text("Meine Meldungen","Le mie segnalazioni","My reports")) {
                                 stage="loading"; scope.launch { records=history(); stage="history" }
                             }
@@ -176,7 +183,7 @@ private fun V2100CarePanel(isTv:Boolean, senior:Boolean, accent:Color, onClose:(
                             Text(v2100Text("Fehlerart, App-Version, Gerätetyp, Netzwerkart und freier Speicher werden an den Support gesendet. Keine Zugangsdaten, Sender- oder Filmtitel.",
                                 "Invieremo tipo di errore, versione, tipo di dispositivo, rete e spazio libero. Nessuna credenziale o titolo.",
                                 "The issue, app version, device type, network type and free space will be sent to support. No credentials or media titles."))
-                            action(v2100Text("Meldung senden","Invia segnalazione","Send report"),Modifier.focusRequester(first)) {
+                            action(v2100Text("Meldung senden","Invia segnalazione","Send report"),Modifier.focusRequester(first).testTag("care-confirm")) {
                                 val issue=selected ?: return@action
                                 stage="sending"; scope.launch { stage=submit(issue) }
                             }
@@ -189,7 +196,7 @@ private fun V2100CarePanel(isTv:Boolean, senior:Boolean, accent:Color, onClose:(
                                 "queued" -> v2100Text("Meldung gespeichert. Sie wird bei aktiver Verbindung erneut gesendet.","Segnalazione salvata. Verrà inviata alla prossima connessione.","Report saved. It will be retried when connected.")
                                 else -> v2100Text("Meldung konnte nicht gespeichert werden. Bitte später erneut versuchen.","Impossibile salvare la segnalazione. Riprova più tardi.","Could not save your report. Please try again later.")
                             },fontSize=20.sp)
-                            action(v2100Text("Fertig","Fine","Done"),Modifier.focusRequester(first),click=onClose)
+                            action(v2100Text("Fertig","Fine","Done"),Modifier.focusRequester(first).testTag("care-done"),click=onClose)
                         }
                         "history" -> {
                             val entries=records
