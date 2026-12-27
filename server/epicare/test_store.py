@@ -92,6 +92,7 @@ class EpiCareStoreTests(unittest.TestCase):
     def test_not_aus_invalidates_pending_and_claimed(self):
         self.store.set_flag("remote",True)
         for d,c in [(1,10),(2,20),(3,10)]: self.store.permission(d,c,True,"f"*64)
+        self.store.set_flag("recovery",True)
         cid=self.store.enqueue(1,"restore_good",{})
         self.store.claim(1,10,cid)
         other=self.store.enqueue(1,"clear_owned_cache",{})
@@ -150,6 +151,56 @@ class EpiCareStoreTests(unittest.TestCase):
         self.store.permission(1,10,False,"a"*64)
         self.assertEqual(self.store.pending(1,10),[])
         with self.store.tx() as c:self.assertIsNone(c.execute("SELECT 1 FROM config_ack WHERE device=1").fetchone())
+    def test_alert_dedup_and_low_sample_guard(self):
+        self.store.set_flag("support",True)
+        self.report(1,10,"a"*32);self.report(1,10,"a"*32);self.report(2,20,"b"*32)
+        self.assertEqual(self.store.alerts()["unread"],1)
+        self.store.acknowledge_alert(self.store.alerts()["recent"][0]["id"])
+        self.assertEqual(self.store.alerts()["unread"],0)
+        self.store.set_flag("monitor",True)
+        self.store.consent(1,10,True);self.store.consent(2,20,True)
+        for i in range(2):self.store.event(1,10,{"id":f"{100+i:032x}","event":"playback_error","error":"decoder"})
+        self.assertEqual(self.store.alerts()["unread"],0)
+        self.store.event(2,20,{"id":"f"*32,"event":"playback_error","error":"decoder"})
+        self.assertEqual(self.store.alerts()["unread"],1)
+        self.assertEqual(self.store.summary()["clusters"][0]["devices"],2)
+        self.store.event(2,20,{"id":"e"*32,"event":"playback_error","error":"decoder"})
+        self.assertEqual(self.store.alerts()["unread"],1)
+    def test_helper_expiry_revoke_and_no_raw_code_storage(self):
+        self.store.set_flag("support",True);self.store.set_flag("trusted_helper",True)
+        with self.assertRaises(ValueError):self.store.issue_helper(1,10,"a"*64,False)
+        code=self.store.issue_helper(1,10,"a"*64,True)["code"]
+        with self.store.tx() as c:self.assertNotEqual(c.execute("SELECT hash FROM helper_codes").fetchone()[0],code)
+        scope=self.store.helper_scope(code)
+        self.assertEqual(scope,(1,10,"a"*64))
+        self.store.use_helper(code,scope,"setup",True)
+        with self.assertRaises(ValueError):self.store.use_helper(code,scope,"setup",True)
+        code=self.store.issue_helper(1,10,"a"*64,True)["code"]
+        self.store.revoke_helper(1,10)
+        with self.assertRaises(ValueError):self.store.helper_scope(code)
+        code=self.store.issue_helper(1,10,"a"*64,True)["code"]
+        self.now+=901
+        with self.assertRaises(ValueError):self.store.helper_scope(code)
+    def test_monitoring_consent_does_not_follow_new_pairing(self):
+        body={"build":2100,"version":"2.1.0","platform":"fire_tv"}
+        event={"id":"a"*32,"event":"app_started","error":"none"}
+        self.store.set_flag("monitor",True)
+        self.store.enroll(1,10,body,"a"*64)
+        self.store.consent(1,10,True,"a"*64)
+        self.store.event(1,10,event,"a"*64)
+        with self.assertRaises(ValueError):self.store.event(1,10,event,"b"*64)
+        self.store.enroll(1,10,body,"b"*64)
+        self.assertEqual(self.store.summary()["events"],[])
+        with self.assertRaises(ValueError):self.store.event(1,10,event,"b"*64)
+    def test_recovery_switch_cancels_commands(self):
+        self.store.set_flag("remote",True)
+        self.store.permission(1,10,True,"f"*64)
+        with self.assertRaises(ValueError):self.store.enqueue(1,"restore_good",{})
+        self.store.set_flag("recovery",True)
+        cid=self.store.enqueue(1,"restore_good",{})
+        self.store.set_flag("recovery",False)
+        self.assertEqual(self.store.pending(1,10),[])
+        with self.assertRaises(ValueError):self.store.claim(1,10,cid)
     def test_retention(self):
         self.store.set_flag("monitor",True);self.store.set_flag("support",True)
         self.store.consent(1,10,True)

@@ -13,7 +13,7 @@ internal data class V2100Lease(val payload: Any, val expires: Long)
 
 internal object V2100CareProtocol {
     val flags = setOf("support","remote","self_heal","monitor","manual_stream","recovery","setup","trusted_helper","staged_updates")
-    val issues = listOf("picture_stutter","no_picture","no_audio","av_sync","live_unavailable","epg_wrong","vod_unavailable","subtitle","vpn","app_error","other")
+    val issues = listOf("picture_stutter","no_picture","no_audio","av_sync","live_unavailable","epg_wrong","vod_unavailable","subtitle","vpn","app_error","other","setup","device_swap")
     private val urlPattern = Regex("[A-Za-z0-9_-]+")
     fun hash(bytes: ByteArray) = MessageDigest.getInstance("SHA-256").digest(bytes).joinToString("") { "%02x".format(it.toInt() and 255) }
     fun audience(token: String) = hash(token.toByteArray(Charsets.UTF_8))

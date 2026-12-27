@@ -412,7 +412,7 @@ jobs:
           python3 - <<'CHECK'
           import glob,xml.etree.ElementTree as ET
           suites=[ET.parse(p).getroot() for p in glob.glob("TEST-*.xml")]
-          for name,count in (("V2100CareProtocolTest",5),("V2100CareQueueTest",3),("V2100ManualStreamTest",5),("V2100CareUiTest",2),("V2100RemoteTest",6)):
+          for name,count in (("V2100CareProtocolTest",5),("V2100CareQueueTest",3),("V2100ManualStreamTest",5),("V2100CareUiTest",2),("V2100RemoteTest",7)):
               new=[s for s in suites if name in s.attrib["name"]]
               assert len(new)==1 and int(new[0].attrib["tests"])==count,name
               assert not any(int(new[0].attrib[k]) for k in ("failures","errors","skipped")),name

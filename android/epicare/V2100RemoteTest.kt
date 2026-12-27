@@ -83,6 +83,22 @@ class V2100RemoteTest {
         assertFalse(c.allowed("old","remote"))
         assertTrue(c.allowed("new","monitor"))
     }
+    @Test fun selfHealIsBoundedToMetadataAndIdleExecutor(){
+        val repair=de.epimediahub.app.ui.V2100SelfHeal
+        repair.configure("heal-test",false);repair.failure("refresh_epg")
+        assertNull(repair.next("heal-test"))
+        repair.configure("heal-test",true)
+        repair.failure("shell");assertNull(repair.next("heal-test"))
+        repair.failure("refresh_vod")
+        assertNull(repair.next("other-device"))
+        assertEquals("refresh_vod",repair.next("heal-test")?.action)
+        repair.failure("refresh_epg")
+        assertNull(repair.next("heal-test"))
+        repair.configure("heal-test",false)
+        repair.configure("heal-test",true)
+        repair.failure("refresh_epg")
+        assertNull(repair.next("heal-test"))
+    }
     @Test fun telemetryIsOptInBoundedAndClosedVocabulary(){
         V2100Telemetry.configure(null,false)
         V2100Telemetry.record("playback_error","unknown")

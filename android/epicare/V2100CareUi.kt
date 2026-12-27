@@ -53,6 +53,8 @@ internal fun v2100IssueLabel(issue: String): String = when(issue) {
     "vod_unavailable" -> v2100Text("Film / Serie startet nicht","Film / serie non parte","Movie / series won't start")
     "subtitle" -> v2100Text("Untertitel fehlen","Sottotitoli mancanti","Subtitles missing")
     "vpn" -> "VPN"
+    "setup" -> v2100Text("Einrichtung","Configurazione","Setup")
+    "device_swap" -> v2100Text("Gerät wechseln","Cambio dispositivo","Change device")
     "app_error" -> v2100Text("App hängt oder stürzt ab","App bloccata o in crash","App freezes or crashes")
     else -> v2100Text("Anderes Problem","Altro problema","Other problem")
 }
@@ -81,21 +83,24 @@ internal fun V2100CareHost(active: Boolean, allowed: Boolean, isTv: Boolean, sen
     var opened by remember { mutableStateOf(false) }
     var remoteEnabled by remember { mutableStateOf(false) }
     var monitorEnabled by remember { mutableStateOf(false) }
+    var helperEnabled by remember { mutableStateOf(false) }
+    var setupEnabled by remember { mutableStateOf(false) }
+    var selfHealEnabled by remember { mutableStateOf(false) }
     var remoteGrant by remember(client){mutableStateOf(client.token?.let{local.allowed(it,"remote")}==true)}
     var monitorGrant by remember(client){mutableStateOf(client.token?.let{local.allowed(it,"monitor")}==true)}
     val scope=rememberCoroutineScope()
     var leaseUntil by remember { mutableLongStateOf(0L) }
     LaunchedEffect(leaseUntil) {
         if(leaseUntil>0) delay((leaseUntil-android.os.SystemClock.elapsedRealtime()).coerceAtLeast(0))
-        support=false;manualStream=false;remoteEnabled=false;monitorEnabled=false
-        V2100Telemetry.configure(null,false);coordinator.invalidate()
+        support=false;manualStream=false;remoteEnabled=false;monitorEnabled=false;helperEnabled=false;setupEnabled=false;selfHealEnabled=false
+        V2100Telemetry.configure(null,false);V2100SelfHeal.configure(token,false);coordinator.invalidate()
     }
     LaunchedEffect(idleState,active,remoteEnabled,remoteGrant,token,leaseUntil) {
         if(idleState && (!active || !remoteEnabled || !remoteGrant || token==null || client.token!=token ||
                 android.os.SystemClock.elapsedRealtime()>=leaseUntil)) { V2100RemoteState.clear();coordinator.invalidate() }
     }
     LaunchedEffect(client,active) {
-        support = false; manualStream = false;remoteEnabled=false;monitorEnabled=false
+        support=false;manualStream=false;remoteEnabled=false;monitorEnabled=false;helperEnabled=false;setupEnabled=false;selfHealEnabled=false
         var monitorSynced:Boolean?=null
         var monitorOwner:String?=null
         var remoteSynced:Boolean?=null
@@ -108,7 +113,7 @@ internal fun V2100CareHost(active: Boolean, allowed: Boolean, isTv: Boolean, sen
         while (true) {
             val current = client.token
             if (current != token) {
-                opened=false;support=false;manualStream=false;remoteEnabled=false;monitorEnabled=false;token=current
+                opened=false;support=false;manualStream=false;remoteEnabled=false;monitorEnabled=false;helperEnabled=false;setupEnabled=false;selfHealEnabled=false;token=current
                 remoteGrant=current?.let{local.allowed(it,"remote")}==true
                 monitorGrant=current?.let{local.allowed(it,"monitor")}==true
                 V2100Telemetry.configure(null,false)
@@ -127,6 +132,10 @@ internal fun V2100CareHost(active: Boolean, allowed: Boolean, isTv: Boolean, sen
                 manualStream = snapshot?.optJSONObject("flags")?.optBoolean("manual_stream") == true
                 remoteEnabled=snapshot?.optJSONObject("flags")?.optBoolean("remote")==true
                 monitorEnabled=snapshot?.optJSONObject("flags")?.optBoolean("monitor")==true
+                helperEnabled=support && snapshot?.optJSONObject("flags")?.optBoolean("trusted_helper")==true
+                setupEnabled=snapshot?.optJSONObject("flags")?.optBoolean("setup")==true
+                selfHealEnabled=snapshot?.optJSONObject("flags")?.optBoolean("self_heal")==true
+                V2100SelfHeal.configure(current,selfHealEnabled)
                 if(snapshot!=null) {
                     if(remoteOwner!=current){remoteOwner=current;remoteSynced=null}
                     if(monitorOwner!=current){monitorOwner=current;monitorSynced=null}
@@ -150,6 +159,12 @@ internal fun V2100CareHost(active: Boolean, allowed: Boolean, isTv: Boolean, sen
                             idle={latestIdle() && !opened},
                             seniorManaged={V1100SimplePreferences.legacyManaged(context)},execute=latestExecute)
                     }
+                    if(selfHealEnabled && latestIdle() && !opened && latestAllowed()){
+                        V2100SelfHeal.next(current)?.let{cmd->
+                            val ok=latestIdle() && client.token==current && selfHealEnabled && latestExecute(cmd)
+                            V2100Telemetry.record(if(ok)"repair_ok" else "repair_failed",if(ok)"none" else "unknown")
+                        }
+                    }
                     if(monitor && monitorSynced==true){
                         for(event in V2100Telemetry.next(current)) {
                             if(!monitorGrant || !monitorEnabled || client.token!=current)break
@@ -170,12 +185,12 @@ internal fun V2100CareHost(active: Boolean, allowed: Boolean, isTv: Boolean, sen
                         }
                     }
                 }
-            } else { support=false;manualStream=false;remoteEnabled=false;monitorEnabled=false;opened=false;V2100Telemetry.configure(null,false) }
+            } else { support=false;manualStream=false;remoteEnabled=false;monitorEnabled=false;helperEnabled=false;setupEnabled=false;selfHealEnabled=false;opened=false;V2100Telemetry.configure(null,false) }
             delay(if (snapshot != null) 15000 else 10000)
         }
     }
     LaunchedEffect(allowed,active,token) { if (!allowed || !active || token == null) opened = false }
-    val panelAction:(()->Unit)?=if(active && allowed && token!=null && (support || remoteEnabled || monitorEnabled || remoteGrant || monitorGrant)){
+    val panelAction:(()->Unit)?=if(active && allowed && token!=null && (support || remoteEnabled || monitorEnabled || remoteGrant || monitorGrant || setupEnabled)){
         { if(client.token==token)opened=true }
     }else null
     val reportAction=if(support)panelAction else null
@@ -207,6 +222,13 @@ internal fun V2100CareHost(active: Boolean, allowed: Boolean, isTv: Boolean, sen
                     }
                 },supportEnabled=support,remoteAllowed=if(remoteEnabled || remoteGrant)remoteGrant else null,
                 monitorAllowed=if(monitorEnabled || monitorGrant)monitorGrant else null,
+                helperEnabled=helperEnabled,setupEnabled=setupEnabled,
+                requestHelper={
+                    if(!helperEnabled || client.token!=owner)null else
+                        client.request(owner,"helper_code",JSONObject().put("confirmed",true))?.optString("code")
+                            ?.takeIf{it.matches(Regex("[a-f0-9]{24}"))}
+                },
+                revokeHelper={client.request(owner,"helper_revoke")?.optBoolean("ok")==true},
                 onPermission={key,value ->
                     if(client.token==owner){
                         if(!value) {
@@ -229,11 +251,14 @@ internal fun V2100CareHost(active: Boolean, allowed: Boolean, isTv: Boolean, sen
 internal fun V2100CarePanel(isTv:Boolean, senior:Boolean, accent:Color, onClose:()->Unit,
     submit:suspend (String)->String, history:suspend ()->List<Pair<String,String>>?,
     supportEnabled:Boolean=true,remoteAllowed:Boolean?=null,monitorAllowed:Boolean?=null,
-    onPermission:(String,Boolean)->Unit={_,_->}) {
+    onPermission:(String,Boolean)->Unit={_,_->},
+    helperEnabled:Boolean=false,setupEnabled:Boolean=false,
+    requestHelper:suspend ()->String?={null},revokeHelper:suspend ()->Boolean={false}) {
     val scope=rememberCoroutineScope()
     var selected by remember { mutableStateOf<String?>(null) }
     var stage by remember { mutableStateOf("select") }
     var records by remember { mutableStateOf<List<Pair<String,String>>?>(null) }
+    var helperCode by remember { mutableStateOf<String?>(null) }
     val first=remember(stage){FocusRequester()}
     Dialog(onDismissRequest={if(stage!="sending") onClose()},properties=DialogProperties(usePlatformDefaultWidth=false)) {
         val input=LocalInputModeManager.current
@@ -256,12 +281,16 @@ internal fun V2100CarePanel(isTv:Boolean, senior:Boolean, accent:Color, onClose:
                         "select" -> {
                             if(supportEnabled){
                             Text(v2100Text("Was funktioniert nicht?","Cosa non funziona?","What isn't working?"),fontSize=18.sp)
-                            val list=if(senior) listOf("picture_stutter","no_picture","no_audio","live_unavailable","vod_unavailable","other") else V2100CareProtocol.issues
+                            val base=if(senior) listOf("picture_stutter","no_picture","no_audio","live_unavailable","vod_unavailable","other") else V2100CareProtocol.issues.filter{it !in setOf("setup","device_swap")}
+                            val list=if(setupEnabled)base+listOf("setup","device_swap")else base
                             list.forEachIndexed { index,issue -> action(v2100IssueLabel(issue),(if(index==0) Modifier.focusRequester(first) else Modifier).testTag("care-issue-"+issue)) { selected=issue; stage="confirm" } }
                             action(v2100Text("Meine Meldungen","Le mie segnalazioni","My reports")) {
                                 stage="loading"; scope.launch { records=history(); stage="history" }
                             }
                             }
+                            if(helperEnabled)action(v2100Text("Vertrauensperson um Hilfe bitten","Chiedi aiuto a una persona fidata","Ask a trusted person for help")){stage="helper_confirm"}
+                            if(setupEnabled)action(v2100Text("Einrichtung & Gerätetausch","Configurazione e cambio dispositivo","Setup & device change"),
+                                if(!supportEnabled && remoteAllowed==null && monitorAllowed==null)Modifier.focusRequester(first)else Modifier){stage="setup"}
                             if(remoteAllowed!=null)action(if(remoteAllowed)
                                 v2100Text("Fernwartung beenden","Disattiva assistenza remota","Disable remote maintenance")
                                 else v2100Text("Fernwartung erlauben","Consenti assistenza remota","Allow remote maintenance"),
@@ -273,6 +302,37 @@ internal fun V2100CarePanel(isTv:Boolean, senior:Boolean, accent:Color, onClose:
                                 else v2100Text("Fehlerüberwachung erlauben","Consenti monitoraggio","Allow error monitoring"),
                                 if(!supportEnabled && remoteAllowed==null)Modifier.focusRequester(first)else Modifier){
                                 if(monitorAllowed)onPermission("monitor",false)else stage="monitor_confirm"
+                            }
+                        }
+                        "setup" -> {
+                            Text(v2100Text("Bei einem neuen Gerät die offizielle Kopplung nutzen. Bei Gerätetausch eine Meldung senden oder eine Vertrauensperson bitten. Die Lizenz wird nicht automatisch übertragen.",
+                                "Usa l’abbinamento ufficiale. Per cambiare dispositivo invia una segnalazione; la licenza non viene trasferita automaticamente.",
+                                "Use official device pairing. For a device change, send a report; licenses are not transferred automatically."))
+                            action(v2100Text("Zurück","Indietro","Back"),Modifier.focusRequester(first)){stage="select"}
+                        }
+                        "helper_confirm" -> {
+                            Text(v2100Text("Die Vertrauensperson erhält einen einmaligen Code. Er erlaubt nur eine Fehlermeldung für dieses Gerät, keinen Zugriff auf die App oder Zugangsdaten. Gültig 15 Minuten.",
+                                "Il codice permette solo una segnalazione per questo dispositivo, senza accesso all’app. Valido 15 minuti.",
+                                "The code permits one report for this device only, not app access or credentials. Valid for 15 minutes."))
+                            action(v2100Text("Hilfecode erstellen","Crea codice","Create help code"),Modifier.focusRequester(first)){
+                                stage="loading";scope.launch{helperCode=requestHelper();stage="helper_code"}
+                            }
+                            action(v2100Text("Abbrechen","Annulla","Cancel")){stage="select"}
+                        }
+                        "helper_code" -> {
+                            val code=helperCode
+                            if(code!=null && helperEnabled){
+                                Text(code.chunked(4).joinToString("-"),fontSize=19.sp)
+                                Text("api.epimediahub.com/epicare/help")
+                                ParityQrCode("https://api.epimediahub.com/epicare/help#"+code,Modifier.size(if(isTv)140.dp else 190.dp))
+                                action(v2100Text("Code widerrufen","Revoca codice","Revoke code"),Modifier.focusRequester(first)){
+                                    stage="loading";scope.launch{
+                                        if(revokeHelper()){helperCode=null;stage="select"}else stage="helper_code"
+                                    }
+                                }
+                            }else{
+                                Text(v2100Text("Hilfecode nicht verfügbar.","Codice non disponibile.","Code unavailable."))
+                                action(v2100Text("Zurück","Indietro","Back"),Modifier.focusRequester(first)){stage="select"}
                             }
                         }
                         "remote_confirm","monitor_confirm" -> {

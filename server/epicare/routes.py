@@ -4,7 +4,7 @@ Install explicitly after update_control; do not start a separate public server.
 from __future__ import annotations
 import hmac
 import secrets
-from store import exact, number, choices, CONFIG, COMMAND_PROFILES
+from store import exact, number, choices, CONFIG, COMMAND_PROFILES, ISSUES
 from signatures import audience
 
 CSRF="_epicare_csrf"
@@ -23,10 +23,11 @@ def install(app, db, store, signer, authenticator):
 
     @app.after_request
     def headers(response):
-        if request.path.startswith("/admin/epicare") or request.path=="/v1/device/epicare":
+        if request.path.startswith("/admin/epicare") or request.path in {"/v1/device/epicare","/epicare/help"}:
             response.headers["Cache-Control"]="no-store, private"
             response.headers["X-Content-Type-Options"]="nosniff"
             response.headers["X-Frame-Options"]="DENY"
+            response.headers["Referrer-Policy"]="no-referrer"
         return response
 
     def admin(write=False):
@@ -53,7 +54,7 @@ def install(app, db, store, signer, authenticator):
         device,customer,aud=identity
         try:
             exact(data,{"action","payload"})
-            action=choices(data["action"],{"hello","poll","claim","complete","report","reports","consent","event","remote_permission","config_ack"})
+            action=choices(data["action"],{"hello","poll","claim","complete","report","reports","consent","event","remote_permission","config_ack","helper_code","helper_revoke"})
             p=data["payload"]
             if action=="hello":
                 snapshot=store.enroll(device,customer,p,aud)
@@ -79,6 +80,12 @@ def install(app, db, store, signer, authenticator):
                 return jsonify(store.permission(device,customer,p["enabled"],aud))
             if action=="config_ack":
                 return jsonify(store.config_ack(device,customer,p,aud))
+            if action=="helper_code":
+                exact(p,{"confirmed"})
+                return jsonify(store.issue_helper(device,customer,aud,p["confirmed"]))
+            if action=="helper_revoke":
+                exact(p,())
+                return jsonify(store.revoke_helper(device,customer))
             if action=="report":
                 return jsonify(store.submit_report(device,customer,p))
             if action=="reports":
@@ -86,13 +93,40 @@ def install(app, db, store, signer, authenticator):
                 return jsonify(reports=store.reports(device,customer))
             if action=="consent":
                 exact(p,{"enabled"})
-                store.consent(device,customer,p["enabled"])
+                store.consent(device,customer,p["enabled"],aud)
                 return jsonify(ok=True)
             if action=="event":
-                store.event(device,customer,p)
+                store.event(device,customer,p,aud)
                 return jsonify(ok=True)
         except (ValueError,TypeError):
             return jsonify(error="invalid_or_unavailable"),400
+
+    @app.get("/epicare/help")
+    def epicare_help():
+        if not session.get("_epicare_help_csrf"):session["_epicare_help_csrf"]=secrets.token_urlsafe(32)
+        return render_template("epicare_help.html",csrf=session["_epicare_help_csrf"],issues=sorted(ISSUES),status=None)
+    @app.post("/epicare/help")
+    def epicare_help_submit():
+        if request.content_length is None or request.content_length>4096:abort(400)
+        csrf=session.get("_epicare_help_csrf","")
+        if not csrf or not hmac.compare_digest(csrf,request.form.get("_epicare_help_csrf","")):abort(403)
+        status="invalid"
+        try:
+            code=request.form.get("code","")
+            issue=request.form.get("issue","")
+            if request.form.get("confirm")!="yes":raise ValueError("confirmation missing")
+            scope=store.helper_scope(code)
+            # Match the existing live provisioning session hash, not a supplied device ID.
+            with db() as con:
+                row=con.execute("""SELECT 1 FROM devices d JOIN customers c ON c.id=d.customer_id
+                    WHERE d.id=? AND d.customer_id=? AND d.session_token_hash=? AND d.enabled=1 AND c.enabled=1""",scope).fetchone()
+            if not row:raise ValueError("expired device")
+            store.use_helper(code,scope,issue,True)
+            status="sent"
+        except (ValueError,TypeError):
+            pass
+        session["_epicare_help_csrf"]=secrets.token_urlsafe(32)
+        return render_template("epicare_help.html",csrf=session["_epicare_help_csrf"],issues=sorted(ISSUES),status=status),200 if status=="sent" else 400
 
     @app.get("/admin/epicare")
     def epicare_dashboard():
@@ -111,7 +145,12 @@ def install(app, db, store, signer, authenticator):
                        FROM commands c LEFT JOIN command_results r ON r.id=c.id ORDER BY c.created DESC LIMIT 50""")]
         return render_template("epicare_dashboard.html",devices=devices,flags=flags,recent=recent,
                                daily=store.summary(1),weekly=store.summary(7),csrf=session[CSRF],
-                               revision=revision,configurations=configurations,history=history)
+                               revision=revision,configurations=configurations,history=history,alerts=store.alerts())
+
+    @app.get("/admin/epicare/alerts")
+    def epicare_alerts():
+        admin()
+        return jsonify(store.alerts())
 
     def active_device(device):
         with db() as con:
@@ -153,6 +192,8 @@ def install(app, db, store, signer, authenticator):
                         if value=="inherit": continue
                         values[key]=choices(value,COMMAND_PROFILES) if kind is str else choices(value,{"on","off"})=="on"
                     store.set_config(scope,scope_id,values,confirmed=True)
+            elif action=="ack_alert":
+                store.acknowledge_alert(number(int(f.get("alert_id","0"))))
             elif action=="resolve":
                 store.resolve(f.get("incident",""),f.get("status",""))
             else: raise ValueError("unsupported action")

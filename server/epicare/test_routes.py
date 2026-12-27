@@ -98,6 +98,33 @@ class EpiCareRoutes(unittest.TestCase):
         self.assertEqual(self.send(self.a,"event",event).status_code,200)
         self.assertEqual(self.send(self.a,"consent",{"enabled":False}).status_code,200)
         self.assertEqual(self.store.summary()["events"],[])
+    def test_helper_single_use_and_revoked_pairing(self):
+        self.hello(self.a)
+        self.store.set_flag("support",True);self.store.set_flag("trusted_helper",True)
+        code=self.send(self.a,"helper_code",{"confirmed":True}).get_json()["code"]
+        self.assertEqual(self.client.get("/epicare/help").status_code,200)
+        with self.client.session_transaction() as sess:csrf=sess["_epicare_help_csrf"]
+        data={"_epicare_help_csrf":csrf,"code":code,"issue":"device_swap","confirm":"yes"}
+        self.assertEqual(self.client.post("/epicare/help",data=data).status_code,200)
+        with self.client.session_transaction() as sess:data["_epicare_help_csrf"]=sess["_epicare_help_csrf"]
+        self.assertEqual(self.client.post("/epicare/help",data=data).status_code,400)
+        self.assertEqual(self.send(self.a,"reports",{}).get_json()["reports"][0]["issue"],"device_swap")
+        code=self.send(self.a,"helper_code",{"confirmed":True}).get_json()["code"]
+        with sqlite3.connect(self.path) as con:con.execute("UPDATE devices SET enabled=0 WHERE id=1")
+        with self.client.session_transaction() as sess:data["_epicare_help_csrf"]=sess["_epicare_help_csrf"]
+        data["code"]=code
+        self.assertEqual(self.client.post("/epicare/help",data=data).status_code,400)
+    def test_alerts_are_admin_only_and_ack_requires_csrf(self):
+        self.hello(self.a);self.store.set_flag("support",True)
+        self.send(self.a,"report",{"id":"a"*32,"issue":"no_audio","confirmed":True,"diagnostic":{}})
+        self.assertEqual(self.client.get("/admin/epicare/alerts").status_code,403)
+        csrf=self.login()
+        alerts=self.client.get("/admin/epicare/alerts").get_json()
+        self.assertEqual(alerts["unread"],1)
+        data={"action":"ack_alert","alert_id":alerts["recent"][0]["id"]}
+        self.assertEqual(self.client.post("/admin/epicare",data=data).status_code,403)
+        self.assertEqual(self.client.post("/admin/epicare",data=dict(data,_epicare_csrf=csrf)).status_code,303)
+        self.assertEqual(self.client.get("/admin/epicare/alerts").get_json()["unread"],0)
     def test_admin_confirmation_and_revoked_token(self):
         self.hello(self.a)
         csrf=self.login()

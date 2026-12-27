@@ -24,23 +24,29 @@ caption{text-align:left;color:var(--muted);padding:4px} strong{font-weight:650}
   <div><strong>{{devices|length}}</strong><div class="muted">Erfasste Geräte (max. 200)</div></div>
   <div><strong>{{daily.issues|sum(attribute='n')}}</strong><div class="muted">Fehlermeldungen</div></div>
 </div></section>
+<section><h2>Benachrichtigungen <span id="alert-count">{{alerts.unread}} ungelesen</span></h2>
+<p class="muted">Neue mögliche Vorfälle und gruppierte technische Auffälligkeiten. Browser-Hinweise funktionieren nur bei geöffnetem Dashboard und ausdrücklicher Browser-Freigabe.</p>
+<button type="button" id="enable-notifications">Browser-Hinweise erlauben</button> <span id="notification-status" role="status"></span>
+<div class="table-scroll"><table><thead><tr><th>Hinweis</th><th>Status</th><th>Aktion</th></tr></thead><tbody>
+{% for a in alerts.recent %}<tr><td>#{{a.id}} · {{'Neue Fehlermeldung' if a.kind=='report' else 'Mehrere ähnliche Fehler'}}</td><td>{{'Gelesen' if a.acknowledged else 'Neu'}}</td><td>{% if not a.acknowledged %}<form method="post"><input type="hidden" name="_dashboard_csrf" value="{{session.get('_dashboard_csrf','')}}"><input type="hidden" name="_epicare_csrf" value="{{csrf}}"><input type="hidden" name="action" value="ack_alert"><input type="hidden" name="alert_id" value="{{a.id}}"><button>Gelesen</button></form>{% endif %}</td></tr>{% else %}<tr><td colspan="3">Keine Hinweise.</td></tr>{% endfor %}
+</tbody></table></div></section>
 <section><h2>Vorfälle</h2><p class="muted">Gruppierung nach Fehler, Version und Plattform; keine bestätigte Ursachenanalyse.</p>
 <div class="table-scroll"><table><thead><tr><th>Vorfall</th><th>Status</th><th>Kunden</th><th>Meldungen</th><th>Aktion</th></tr></thead><tbody>
 {% for i in daily.incidents %}<tr><td>{{i.id[:8]}}</td><td>{{i.status}}</td><td>{{i.customers}}</td><td>{{i.reports}}</td><td>
-<form method="post"><input type="hidden" name="_epicare_csrf" value="{{csrf}}"><input type="hidden" name="action" value="resolve"><input type="hidden" name="incident" value="{{i.id}}"><select name="status"><option value="working">In Bearbeitung</option><option value="resolved">Gelöst</option><option value="open">Offen</option></select><button>Speichern</button></form>
+<form method="post"><input type="hidden" name="_dashboard_csrf" value="{{session.get('_dashboard_csrf','')}}"><input type="hidden" name="_epicare_csrf" value="{{csrf}}"><input type="hidden" name="action" value="resolve"><input type="hidden" name="incident" value="{{i.id}}"><select name="status"><option value="working">In Bearbeitung</option><option value="resolved">Gelöst</option><option value="open">Offen</option></select><button>Speichern</button></form>
 </td></tr>{% else %}<tr><td colspan="5">Keine Vorfälle im Berichtsfenster.</td></tr>{% endfor %}</tbody></table></div></section>
 <section><h2>Geräte und Fernwartung</h2><p class="muted">Nur gekoppelte Geräte. Letzter Kontakt ist kein Live-Status.</p>
 <div class="table-scroll"><table><thead><tr><th>Gerät</th><th>Plattform</th><th>Version</th><th>Monitoring</th><th>Fernwartung</th><th>Soll-Konfiguration</th><th>Befehl</th></tr></thead><tbody>
 {% for d in devices %}<tr><td>#{{d.device}}</td><td>{{d.platform}}</td><td>{{d.version}} · {{d.build}}</td><td>{{'Ja' if d.consent else 'Nein'}}</td><td>{{'Erlaubt' if d.remote_allowed else 'Nicht erlaubt'}}</td><td>{% if d.ack_revision is not none %}Rev. {{d.ack_revision}} · {{d.ack_status}}{% if d.ack_revision!=revision %} · veraltet{% endif %}{% else %}Keine Rückmeldung{% endif %}</td><td>
-<form method="post"><input type="hidden" name="_epicare_csrf" value="{{csrf}}"><input type="hidden" name="action" value="command"><input type="hidden" name="device" value="{{d.device}}">
-<select name="command"><option value="diagnose">Diagnose</option><option value="refresh_playlist">Playlist aktualisieren</option><option value="refresh_epg">EPG aktualisieren</option><option value="refresh_vod">Videothek aktualisieren</option><option value="restore_good">Letzten guten Zustand wiederherstellen</option><option value="clear_owned_cache">App-Cache neu aufbauen</option><option value="set_player_profile">Playerprofil</option></select>
+<form method="post"><input type="hidden" name="_dashboard_csrf" value="{{session.get('_dashboard_csrf','')}}"><input type="hidden" name="_epicare_csrf" value="{{csrf}}"><input type="hidden" name="action" value="command"><input type="hidden" name="device" value="{{d.device}}">
+<select name="command"><option value="diagnose">Diagnose</option><option value="refresh_playlist">Playlist-Metadaten neu laden (beim Öffnen)</option><option value="refresh_epg">EPG-Cache erneuern</option><option value="refresh_vod">Videothek-Aktualisierung vormerken</option><option value="restore_good">Letzten guten Zustand wiederherstellen</option><option value="clear_owned_cache">App-Metadaten-Cache erneuern</option><option value="set_player_profile">Playerprofil</option></select>
 <select name="profile" aria-label="Playerprofil"><option value="auto">Automatisch</option><option value="compatibility">VLC (Live-TV)</option><option value="low_memory">Speicherarm</option></select>
 <label><input name="confirm" type="checkbox" value="BESTÄTIGEN" required>Bestätigen</label><button{% if not d.remote_allowed %} disabled{% endif %}>Auftrag</button></form>
 </td></tr>{% else %}<tr><td colspan="7">Noch keine EpiCare-Geräte.</td></tr>{% endfor %}</tbody></table></div></section>
 <section><h2>Soll-Konfiguration</h2>
 <p class="muted">Nur bestätigte Einstellungen der App. Änderung wird im Leerlauf übernommen. „Erben“ entfernt den Wert aus dieser Ebene. Gerätewerte haben Vorrang vor Kunden- und globalen Werten. Aktuelle Revision: {{revision}}.</p>
 <form method="post">
-<input type="hidden" name="_epicare_csrf" value="{{csrf}}"><input type="hidden" name="action" value="config">
+<input type="hidden" name="_dashboard_csrf" value="{{session.get('_dashboard_csrf','')}}"><input type="hidden" name="_epicare_csrf" value="{{csrf}}"><input type="hidden" name="action" value="config">
 <label>Ebene <select name="scope"><option value="device">Gerät</option><option value="customer">Kunde</option><option value="global">Alle (global)</option></select></label>
 <label>ID (global = 0) <input name="scope_id" type="number" min="0" required></label>
 {% for key,label in [('senior','Seniorenmodus'),('smart_stream','SmartStream'),('smart_on_demand','Smart On Demand'),('episcene','EpiScene'),('technical_lock','Smart-Einstellungen schützen')] %}
@@ -54,17 +60,19 @@ caption{text-align:left;color:var(--muted);padding:4px} strong{font-weight:650}
 <h3>Frühere Konfiguration wiederherstellen</h3>
 <div class="table-scroll"><table><thead><tr><th>Ebene</th><th>ID</th><th>Revision</th><th>Wiederherstellen</th></tr></thead><tbody>
 {% for h in history %}<tr><td>{{h.scope}}</td><td>{{h.scope_id}}</td><td>{{h.revision}}</td><td><form method="post">
-<input type="hidden" name="_epicare_csrf" value="{{csrf}}"><input type="hidden" name="action" value="rollback"><input type="hidden" name="scope" value="{{h.scope}}"><input type="hidden" name="scope_id" value="{{h.scope_id}}"><input type="hidden" name="revision" value="{{h.revision}}">
+<input type="hidden" name="_dashboard_csrf" value="{{session.get('_dashboard_csrf','')}}"><input type="hidden" name="_epicare_csrf" value="{{csrf}}"><input type="hidden" name="action" value="rollback"><input type="hidden" name="scope" value="{{h.scope}}"><input type="hidden" name="scope_id" value="{{h.scope_id}}"><input type="hidden" name="revision" value="{{h.revision}}">
 <label><input name="confirm" type="checkbox" value="BESTÄTIGEN" required>Bestätigen</label><button>Wiederherstellen</button></form></td></tr>{% else %}<tr><td colspan="4">Keine Historie.</td></tr>{% endfor %}
 </tbody></table></div></section>
 <section><h2>Fernwartungsaufträge · Rückmeldungen</h2><p class="muted">Aufträge werden nur mit lokaler Freigabe und gültiger Kopplung angenommen. „Success“ bestätigt eine begrenzte App-Aktion, nicht die Qualität eines externen Streams.</p><div class="table-scroll"><table>
 <thead><tr><th>Gerät</th><th>Auftrag</th><th>Status</th><th>Diagnose (nur bestätigte Felder)</th></tr></thead>
 <tbody>{% for r in recent %}<tr><td>#{{r.device}}</td><td>{{r.action}}</td><td>{{r.status}}</td><td>{{r.diag or '–'}}</td></tr>{% else %}<tr><td colspan="4">Noch keine Aufträge.</td></tr>{% endfor %}</tbody></table></div></section>
 <section><h2>Funktionssteuerung / Not-Aus</h2><div class="grid">
-{% for flag,enabled in flags|dictsort %}<form class="flag" method="post"><input type="hidden" name="_epicare_csrf" value="{{csrf}}"><input type="hidden" name="action" value="flag"><input type="hidden" name="flag" value="{{flag}}"><input type="hidden" name="enabled" value="{{'off' if enabled else 'on'}}"><span><strong>{{flag}}</strong> <span class="{{'on' if enabled else 'off'}}">{{'Aktiv' if enabled else 'Aus'}}</span></span><label><input name="confirm" type="checkbox" value="BESTÄTIGEN" required>Bestätigen</label><button>{{'Aus' if enabled else 'Ein'}}</button></form>{% endfor %}
+{% for flag,enabled in flags|dictsort %}<form class="flag" method="post"><input type="hidden" name="_dashboard_csrf" value="{{session.get('_dashboard_csrf','')}}"><input type="hidden" name="_epicare_csrf" value="{{csrf}}"><input type="hidden" name="action" value="flag"><input type="hidden" name="flag" value="{{flag}}"><input type="hidden" name="enabled" value="{{'off' if enabled else 'on'}}"><span><strong>{{flag}}</strong> <span class="{{'on' if enabled else 'off'}}">{{'Aktiv' if enabled else 'Aus'}}</span></span><label><input name="confirm" type="checkbox" value="BESTÄTIGEN" required>Bestätigen</label><button>{{'Aus' if enabled else 'Ein'}}</button></form>{% endfor %}
 </div></section>
+<section><h2>Mehrere ähnliche Fehler · Tagesübersicht</h2><p class="muted">Mindestens drei Ereignisse auf mindestens zwei freiwillig meldenden Geräten – keine bestätigte Ursache oder Anbieterzuordnung.</p>
+<div class="table-scroll"><table><thead><tr><th>Ereignis</th><th>Fehler</th><th>Build</th><th>Plattform</th><th>Geräte</th><th>Anzahl</th></tr></thead><tbody>{% for c in daily.clusters %}<tr><td>{{c.event}}</td><td>{{c.error}}</td><td>{{c.build}}</td><td>{{c.platform}}</td><td>{{c.devices}}</td><td>{{c.n}}</td></tr>{% else %}<tr><td colspan="6">Keine ausreichend großen Gruppen.</td></tr>{% endfor %}</tbody></table></div></section>
 <section><h2>Berichte</h2><div class="grid">
 {% for period,report in [('Tagesbericht',daily),('Wochenbericht',weekly)] %}
 <div><h3>{{period}}</h3><div class="table-scroll"><table style="min-width:220px"><thead><tr><th>Ereignis</th><th>Anzahl</th></tr></thead><tbody>{% for r in report.events %}<tr><td>{{r.event}}</td><td>{{r.n}}</td></tr>{% endfor %}{% for r in report.commands %}<tr><td>Aufträge · {{r.status}}</td><td>{{r.n}}</td></tr>{% endfor %}</tbody></table></div></div>{% endfor %}
 </div></section>
-</main></body></html>
+</main><script src="/static/epicare_alerts.js" defer></script></body></html>

@@ -7,6 +7,7 @@ playlist credentials, free text, shell commands or arbitrary settings are accept
 from __future__ import annotations
 
 import contextlib
+import hashlib
 import json
 import re
 import secrets
@@ -18,7 +19,7 @@ HEX = re.compile(r"[0-9a-f]{32}\Z")
 VERSION = re.compile(r"[0-9]{1,6}(?:\.[0-9]{1,6}){2,3}\Z")
 PLATFORMS = {"fire_tv", "android_tv", "android_mobile", "other"}
 ISSUES = {"picture_stutter", "no_picture", "no_audio", "av_sync", "live_unavailable",
-          "epg_wrong", "vod_unavailable", "subtitle", "vpn", "app_error", "other"}
+          "epg_wrong", "vod_unavailable", "subtitle", "vpn", "app_error", "other", "setup", "device_swap"}
 ERRORS = {"none", "offline", "dns", "timeout", "http_auth", "http_forbidden",
           "http_unavailable", "decoder", "buffering", "storage", "unknown"}
 EVENTS = {"app_started", "app_crash", "playback_error", "smart_switch",
@@ -105,11 +106,15 @@ CREATE TABLE IF NOT EXISTS flags(name TEXT PRIMARY KEY, enabled INTEGER NOT NULL
 CREATE TABLE IF NOT EXISTS device_state(device INTEGER PRIMARY KEY,
  customer INTEGER NOT NULL, consent INTEGER NOT NULL DEFAULT 0, checked INTEGER NOT NULL,
  build INTEGER NOT NULL, version TEXT NOT NULL, platform TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS pairing_audience(device INTEGER PRIMARY KEY, audience TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS remote_permissions(device INTEGER PRIMARY KEY,
  customer INTEGER NOT NULL, audience TEXT NOT NULL, allowed INTEGER NOT NULL CHECK(allowed IN (0,1)), updated INTEGER NOT NULL);
 CREATE TABLE IF NOT EXISTS config_ack(device INTEGER PRIMARY KEY, customer INTEGER NOT NULL,
  revision INTEGER NOT NULL, applied TEXT NOT NULL, status TEXT NOT NULL, checked INTEGER NOT NULL);
 CREATE TABLE IF NOT EXISTS command_results(id TEXT PRIMARY KEY, diag TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS helper_codes(hash TEXT PRIMARY KEY, device INTEGER NOT NULL, customer INTEGER NOT NULL,
+ audience TEXT NOT NULL, created INTEGER NOT NULL, expires INTEGER NOT NULL, used INTEGER NOT NULL DEFAULT 0);
+CREATE INDEX IF NOT EXISTS helper_device ON helper_codes(device,created);
 CREATE TABLE IF NOT EXISTS configs(scope TEXT NOT NULL, scope_id INTEGER NOT NULL,
  revision INTEGER NOT NULL, payload TEXT NOT NULL, PRIMARY KEY(scope,scope_id));
 CREATE TABLE IF NOT EXISTS config_history(scope TEXT NOT NULL, scope_id INTEGER NOT NULL,
@@ -129,6 +134,9 @@ CREATE TABLE IF NOT EXISTS events(id TEXT PRIMARY KEY, device INTEGER NOT NULL,
  event TEXT NOT NULL, error TEXT NOT NULL, created INTEGER NOT NULL, build INTEGER NOT NULL,
  platform TEXT NOT NULL);
 CREATE INDEX IF NOT EXISTS events_device_date ON events(device,created);
+CREATE TABLE IF NOT EXISTS alerts(id INTEGER PRIMARY KEY AUTOINCREMENT, kind TEXT NOT NULL,
+ fingerprint TEXT NOT NULL, created INTEGER NOT NULL, acknowledged INTEGER NOT NULL DEFAULT 0);
+CREATE INDEX IF NOT EXISTS alerts_recent ON alerts(kind,fingerprint,created);
 CREATE TABLE IF NOT EXISTS audit(id INTEGER PRIMARY KEY, created INTEGER NOT NULL,
  actor TEXT NOT NULL, action TEXT NOT NULL, target TEXT NOT NULL);
 """
@@ -176,6 +184,10 @@ class Store:
                 c.execute("UPDATE commands SET status='cancelled',finished=? WHERE status IN ('queued','claimed')",
                           (self.clock(),))
                 c.execute("DELETE FROM config_ack")
+            if name == "recovery" and not enabled:
+                c.execute("UPDATE commands SET status='cancelled',finished=? WHERE action='restore_good' AND status IN ('queued','claimed')",(self.clock(),))
+            if name in {"trusted_helper","support"} and not enabled:
+                c.execute("UPDATE helper_codes SET used=1 WHERE used=0")
             self._audit(c, "flag_on" if enabled else "flag_off", name)
 
     def enroll(self, device, customer, body, aud=None):
@@ -194,15 +206,24 @@ class Store:
                 c.execute("DELETE FROM commands WHERE device=?", (device,))
                 c.execute("DELETE FROM remote_permissions WHERE device=?", (device,))
                 c.execute("DELETE FROM config_ack WHERE device=?", (device,))
+                c.execute("DELETE FROM helper_codes WHERE device=?", (device,))
                 c.execute("DELETE FROM configs WHERE scope='device' AND scope_id=?", (device,))
                 c.execute("DELETE FROM config_history WHERE scope='device' AND scope_id=?", (device,))
                 c.execute("DELETE FROM reports WHERE device=?", (device,))
                 c.execute("DELETE FROM events WHERE device=?", (device,))
                 c.execute("DELETE FROM device_state WHERE device=?", (device,))
+                c.execute("DELETE FROM pairing_audience WHERE device=?", (device,))
             c.execute("""INSERT INTO device_state(device,customer,checked,build,version,platform)
                 VALUES(?,?,?,?,?,?) ON CONFLICT(device) DO UPDATE SET checked=excluded.checked,
                 build=excluded.build,version=excluded.version,platform=excluded.platform""",
                 (device, customer, self.clock(), build, version, platform))
+            if aud is not None:
+                pairing=c.execute("SELECT audience FROM pairing_audience WHERE device=?",(device,)).fetchone()
+                if not pairing or pairing[0]!=aud:
+                    c.execute("UPDATE device_state SET consent=0 WHERE device=?",(device,))
+                    c.execute("DELETE FROM events WHERE device=?",(device,))
+                    c.execute("UPDATE helper_codes SET used=1 WHERE device=? AND audience<>?",(device,aud))
+                    c.execute("INSERT INTO pairing_audience VALUES(?,?) ON CONFLICT(device) DO UPDATE SET audience=excluded.audience",(device,aud))
             grant=c.execute("SELECT audience FROM remote_permissions WHERE device=?",(device,)).fetchone()
             if aud is not None and grant and grant[0]!=aud:
                 self._revoke_remote(c,device)
@@ -271,13 +292,19 @@ class Store:
         require(r is not None and (customer is None or r["customer"] == customer), "unknown device")
         return r
 
-    def consent(self, device, customer, enabled):
+    def consent(self, device, customer, enabled,aud=None):
         boolean(enabled)
         with self.tx() as c:
             self._device(c, device, customer)
+            self._monitor_audience(c,device,aud)
             c.execute("UPDATE device_state SET consent=? WHERE device=?", (int(enabled),device))
             if not enabled:
                 c.execute("DELETE FROM events WHERE device=?", (device,))
+
+    def _monitor_audience(self,c,device,aud):
+        if aud is not None:
+            row=c.execute("SELECT audience FROM pairing_audience WHERE device=?",(device,)).fetchone()
+            require(row is not None and row[0]==aud,"new pairing requires hello")
 
     def set_config(self, scope, scope_id, values, confirmed=False):
         choices(scope, {"global","customer","device"})
@@ -315,6 +342,7 @@ class Store:
         with self.tx() as c:
             self._device(c, device)
             require(self._flag(c,"remote") and self._remote_allowed(c,device), "remote disabled or no local consent")
+            if action=="restore_good": require(self._flag(c,"recovery"),"recovery disabled")
             c.execute("UPDATE commands SET status='expired',finished=? WHERE device=? AND status IN ('queued','claimed') AND expires<=?",(now,device,now))
             require(c.execute("SELECT COUNT(*) FROM commands WHERE device=? AND status IN ('queued','claimed')",(device,)).fetchone()[0]<10, "too many pending commands")
             cid=secrets.token_hex(16)
@@ -368,26 +396,77 @@ class Store:
         diagnostic=validate_diag(body["diagnostic"])
         now=self.clock()
         with self.tx() as c:
-            state=self._device(c,device,customer)
-            require(self._flag(c,"support"),"support disabled")
-            prior=c.execute("SELECT device,status,issue,diag FROM reports WHERE id=?",(rid,)).fetchone()
-            if prior:
-                require(prior[0]==device and prior[2]==issue and prior[3]==encode(diagnostic),"report conflict")
-                return {"id":rid,"status":prior[1]}
-            require(c.execute("SELECT COUNT(*) FROM reports WHERE device=? AND created>?",(device,now-86400)).fetchone()[0]<MAX_REPORTS_DAY,"report limit")
-            # Group *possible* common failures by issue + software/platform;
-            # never claim a provider outage from this fingerprint.
-            fingerprint=encode([issue,state["build"],state["platform"],diagnostic.get("error","unknown")])
-            incident=c.execute("""SELECT id FROM incidents WHERE fingerprint=? AND status IN ('open','working')
-                AND last_seen>? ORDER BY last_seen DESC LIMIT 1""",(fingerprint,now-1800)).fetchone()
-            iid=incident[0] if incident else secrets.token_hex(16)
-            if not incident:
-                c.execute("INSERT INTO incidents VALUES(?,?,?,?,?)",(iid,fingerprint,"open",now,now))
-            else:
-                c.execute("UPDATE incidents SET last_seen=? WHERE id=?",(now,iid))
-            c.execute("INSERT INTO reports VALUES(?,?,?,?,?,?,?,?)",
-                      (rid,device,customer,issue,now,"open",encode(diagnostic),iid))
-            return {"id":rid,"status":"open"}
+            return self._submit_report(c,device,customer,rid,issue,diagnostic,now)
+
+    def _submit_report(self,c,device,customer,rid,issue,diagnostic,now):
+        state=self._device(c,device,customer)
+        require(self._flag(c,"support"),"support disabled")
+        prior=c.execute("SELECT device,status,issue,diag FROM reports WHERE id=?",(rid,)).fetchone()
+        if prior:
+            require(prior[0]==device and prior[2]==issue and prior[3]==encode(diagnostic),"report conflict")
+            return {"id":rid,"status":prior[1]}
+        require(c.execute("SELECT COUNT(*) FROM reports WHERE device=? AND created>?",(device,now-86400)).fetchone()[0]<MAX_REPORTS_DAY,"report limit")
+        # Group *possible* common failures by issue + software/platform;
+        # never claim a provider outage from this fingerprint.
+        fingerprint=encode([issue,state["build"],state["platform"],diagnostic.get("error","unknown")])
+        incident=c.execute("""SELECT id FROM incidents WHERE fingerprint=? AND status IN ('open','working')
+            AND last_seen>? ORDER BY last_seen DESC LIMIT 1""",(fingerprint,now-1800)).fetchone()
+        iid=incident[0] if incident else secrets.token_hex(16)
+        if not incident:
+            c.execute("INSERT INTO incidents VALUES(?,?,?,?,?)",(iid,fingerprint,"open",now,now))
+        else:
+            c.execute("UPDATE incidents SET last_seen=? WHERE id=?",(now,iid))
+        c.execute("INSERT INTO reports VALUES(?,?,?,?,?,?,?,?)",
+                  (rid,device,customer,issue,now,"open",encode(diagnostic),iid))
+        if not incident:
+            c.execute("INSERT INTO alerts(kind,fingerprint,created) VALUES('report',?,?)",(iid,now))
+        return {"id":rid,"status":"open"}
+
+    @staticmethod
+    def _code_hash(code):
+        require(type(code) is str)
+        normalized=code.strip().lower().replace("-","")
+        require(re.fullmatch(r"[a-f0-9]{24}",normalized) is not None,"invalid code")
+        return hashlib.sha256(normalized.encode("ascii")).hexdigest()
+
+    def issue_helper(self,device,customer,aud,confirmed):
+        require(confirmed is True)
+        require(type(aud) is str and re.fullmatch(r"[a-f0-9]{64}",aud) is not None)
+        now=self.clock()
+        code=secrets.token_hex(12)
+        with self.tx() as c:
+            self._device(c,device,customer)
+            require(self._flag(c,"trusted_helper") and self._flag(c,"support"),"helper disabled")
+            require(c.execute("SELECT COUNT(*) FROM helper_codes WHERE device=? AND created>?",(device,now-86400)).fetchone()[0]<4,"code limit")
+            c.execute("UPDATE helper_codes SET used=1 WHERE device=? AND used=0",(device,))
+            c.execute("INSERT INTO helper_codes VALUES(?,?,?,?,?,?,0)",(self._code_hash(code),device,customer,aud,now,now+900))
+        return {"code":code,"expires":now+900}
+
+    def revoke_helper(self,device,customer):
+        with self.tx() as c:
+            self._device(c,device,customer)
+            c.execute("UPDATE helper_codes SET used=1 WHERE device=? AND used=0",(device,))
+        return {"ok":True}
+
+    def helper_scope(self,code):
+        h=self._code_hash(code);now=self.clock()
+        with self.tx() as c:
+            require(self._flag(c,"trusted_helper") and self._flag(c,"support"),"helper disabled")
+            row=c.execute("SELECT device,customer,audience FROM helper_codes WHERE hash=? AND used=0 AND expires>?",(h,now)).fetchone()
+            require(row is not None,"code unavailable")
+            return tuple(row)
+
+    def use_helper(self,code,scope,issue,confirmed):
+        h=self._code_hash(code);now=self.clock()
+        choices(issue,ISSUES);require(confirmed is True)
+        with self.tx() as c:
+            require(self._flag(c,"trusted_helper") and self._flag(c,"support"),"helper disabled")
+            row=c.execute("SELECT device,customer,audience FROM helper_codes WHERE hash=? AND used=0 AND expires>?",(h,now)).fetchone()
+            require(row is not None and tuple(row)==tuple(scope),"code unavailable")
+            dev,customer,_=row
+            result=self._submit_report(c,dev,customer,secrets.token_hex(16),issue,{},now)
+            c.execute("UPDATE helper_codes SET used=1 WHERE hash=?",(h,))
+            return result
 
     def reports(self, device, customer):
         with self.tx() as c:
@@ -403,36 +482,61 @@ class Store:
             c.execute("UPDATE reports SET status=? WHERE incident=?",(status,incident))
             self._audit(c,"incident_"+status,incident)
 
-    def event(self, device, customer, body):
+    def event(self, device, customer, body,aud=None):
         exact(body,{"id","event","error"})
         eid=key(body["id"])
         event=choices(body["event"],EVENTS); error=choices(body["error"],ERRORS); now=self.clock()
         with self.tx() as c:
             state=self._device(c,device,customer)
+            self._monitor_audience(c,device,aud)
             require(state["consent"] and self._flag(c,"monitor"),"telemetry disabled")
             prior=c.execute("SELECT device,event,error FROM events WHERE id=?",(eid,)).fetchone()
             if prior:
                 require(tuple(prior)==(device,event,error),"event conflict"); return
             require(c.execute("SELECT COUNT(*) FROM events WHERE device=? AND created>?",(device,now-86400)).fetchone()[0]<MAX_EVENTS_DAY,"event limit")
             c.execute("INSERT INTO events VALUES(?,?,?,?,?,?,?)",(eid,device,event,error,now,state["build"],state["platform"]))
+            if event in {"playback_error","network_error","playlist_error","repair_failed","app_crash"}:
+                fp=encode([event,error,state["build"],state["platform"]])
+                cluster=c.execute("""SELECT COUNT(*) n,COUNT(DISTINCT device) devices FROM events
+                    WHERE event=? AND error=? AND build=? AND platform=? AND created>?""",
+                    (event,error,state["build"],state["platform"],now-1800)).fetchone()
+                if cluster["n"]>=3 and cluster["devices"]>=2 and not c.execute(
+                    "SELECT 1 FROM alerts WHERE kind='cluster' AND fingerprint=? AND created>? LIMIT 1",(fp,now-3600)).fetchone():
+                    c.execute("INSERT INTO alerts(kind,fingerprint,created) VALUES('cluster',?,?)",(fp,now))
 
+
+    def alerts(self):
+        with self.tx() as c:
+            count=c.execute("SELECT COUNT(*) FROM alerts WHERE acknowledged=0").fetchone()[0]
+            recent=[dict(r) for r in c.execute("SELECT id,kind,created,acknowledged FROM alerts ORDER BY id DESC LIMIT 50")]
+            return {"unread":count,"recent":recent}
+    def acknowledge_alert(self, alert_id):
+        number(alert_id)
+        with self.tx() as c:
+            c.execute("UPDATE alerts SET acknowledged=1 WHERE id=?",(alert_id,))
     def summary(self, days=1):
         number(days,1,7)
         since=self.clock()-days*86400
         with self.tx() as c:
             events=[dict(r) for r in c.execute("""SELECT event,COUNT(*) n,COUNT(DISTINCT device) devices FROM events
                 WHERE created>? GROUP BY event ORDER BY event""",(since,))]
+            clusters=[dict(r) for r in c.execute("""SELECT event,error,build,platform,COUNT(*) n,COUNT(DISTINCT device) devices
+                FROM events WHERE created>? AND event IN ('playback_error','network_error','playlist_error','repair_failed','app_crash')
+                GROUP BY event,error,build,platform HAVING COUNT(*)>=3 AND COUNT(DISTINCT device)>=2
+                ORDER BY devices DESC,n DESC LIMIT 50""",(since,))]
             issues=[dict(r) for r in c.execute("SELECT issue,COUNT(*) n,COUNT(DISTINCT customer) customers FROM reports WHERE created>? GROUP BY issue",(since,))]
             commands=[dict(r) for r in c.execute("SELECT status,COUNT(*) n FROM commands WHERE created>? GROUP BY status",(since,))]
             incidents=[dict(r) for r in c.execute("""SELECT i.id,i.status,i.first_seen,i.last_seen,
                 COUNT(r.id) reports,COUNT(DISTINCT r.customer) customers FROM incidents i JOIN reports r ON r.incident=i.id
                 WHERE i.last_seen>? GROUP BY i.id ORDER BY customers DESC,i.last_seen DESC LIMIT 100""",(since,))]
-            return {"days":days,"events":events,"issues":issues,"commands":commands,"incidents":incidents}
+            return {"days":days,"events":events,"issues":issues,"commands":commands,"incidents":incidents,"clusters":clusters}
 
     def prune(self):
         now=self.clock()
         with self.tx() as c:
             c.execute("DELETE FROM events WHERE created<?",(now-14*86400,))
+            c.execute("DELETE FROM alerts WHERE created<?",(now-90*86400,))
+            c.execute("DELETE FROM helper_codes WHERE expires<?",(now-86400,))
             c.execute("DELETE FROM reports WHERE status='resolved' AND created<?",(now-90*86400,))
             c.execute("DELETE FROM commands WHERE status IN ('success','failed','expired','cancelled') AND created<?",(now-90*86400,))
             c.execute("DELETE FROM command_results WHERE id NOT IN (SELECT id FROM commands)")

@@ -112,7 +112,7 @@ app("ui/V122PlaybackInfo.kt",'''                Row(Modifier.fillMaxWidth(), hor
                     TextButton(onClick = onDismiss, modifier = Modifier.focusRequester(close).v114FocusRing().testTag("playback-info-close")) {''')
 
 # Manual alternative uses the already grouped profile/channel and existing tune arbitration.
-for name in ("V2100ManualStream.kt","V2100Banner.kt"):
+for name in ("V2100ManualStream.kt","V2100Banner.kt","V2100SelfHeal.kt"):
     shutil.copyfile(here/name,main/"ui"/name)
 uitest=root/"app/src/test/java/de/epimediahub/app/ui"
 for name in ("V2100ManualStreamTest.kt","V2100CareUiTest.kt"):
@@ -521,4 +521,11 @@ app("ui/V1100Monitor.kt",'''        if (!buffering && (out > previous || audioOn
             }
         } else healthySince=0L
         previous = out''')
+# Only local SQLite metadata failures trigger an automatic refresh request;
+# ordinary provider/network/auth failures remain under the existing scheduler.
+app("MainViewModel.kt",'''                 }catch(_:Exception){
+                    V1110CacheStatus.set(profile,kind,"Abruffehler · erneuter Versuch")''',
+    '''                 }catch(error:Exception){
+                    if(error is android.database.sqlite.SQLiteException)V2100SelfHeal.failure("refresh_vod")
+                    V1110CacheStatus.set(profile,kind,"Abruffehler · erneuter Versuch")''')
 print("EpiCare overlay applied; production pin:",bool(pin))
