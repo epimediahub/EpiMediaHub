@@ -4,6 +4,7 @@ on:
     branches: [feature/managed-app-updates-20261226]
     paths:
       - '.github/workflows/android-v2005-shelf-managed-release.yml'
+      - 'android/signed-qa/shelf-v2005/**'
   workflow_dispatch:
 permissions:
   contents: read

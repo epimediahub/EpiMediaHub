@@ -63,8 +63,10 @@ class V2005ShelfUiTest {
             assertTrue(rating.height > 0f && rating.bottom <= caption.bottom + 1f)
             assertTrue(compose.onNodeWithText("TV-TESTREGAL", useUnmergedTree = true).fetchSemanticsNode().boundsInRoot.height > 0f)
             // Compare clipped and raw height: a partial card/row cannot pass.
-            assertEquals(row.getUnclippedBoundsInRoot().height.value, rowBounds.height / compose.density.density, 2f)
-            assertEquals(cardNode.getUnclippedBoundsInRoot().height.value, card.height / compose.density.density, 2f)
+            val rawRow = row.getUnclippedBoundsInRoot()
+            val rawCard = cardNode.getUnclippedBoundsInRoot()
+            assertEquals((rawRow.bottom - rawRow.top).value, rowBounds.height / compose.density.density, 2f)
+            assertEquals((rawCard.bottom - rawCard.top).value, card.height / compose.density.density, 2f)
         }
     }
 }
