@@ -159,9 +159,10 @@ internal fun V2100CareHost(active: Boolean, allowed: Boolean, isTv: Boolean, sen
                             idle={latestIdle() && !opened},
                             seniorManaged={V1100SimplePreferences.legacyManaged(context)},execute=latestExecute)
                     }
-                    if(selfHealEnabled && latestIdle() && !opened && latestAllowed()){
+                    if(selfHealEnabled && latestIdle() && !opened && latestAllowed && android.os.SystemClock.elapsedRealtime()<leaseUntil){
                         V2100SelfHeal.next(current)?.let{cmd->
-                            val ok=latestIdle() && client.token==current && selfHealEnabled && latestExecute(cmd)
+                            val ok=latestIdle() && !opened && latestAllowed && client.token==current && selfHealEnabled &&
+                                android.os.SystemClock.elapsedRealtime()<leaseUntil && latestExecute(cmd)
                             V2100Telemetry.record(if(ok)"repair_ok" else "repair_failed",if(ok)"none" else "unknown")
                         }
                     }
