@@ -1,0 +1,87 @@
+{% extends "cc/base.html" %}
+{% block title %}EpiScene {{ titles[unit] }}{% endblock %}
+{% block body_class %}legacy{% endblock %}
+{% block content %}
+<p class="crumbs"><a href="{{ url_for('v082_skip_dashboard') }}">EpiScene</a></p>
+<div class="head"><h1>{{ titles[unit] }}</h1></div>
+<nav class="tabs" aria-label="Berichte"><a href="{{ url_for('episcene_report_page') }}">Tagesbericht</a>{% for key,title in titles.items() %}<a href="{{ url_for('episcene_period_page',unit=key) }}"{% if key==unit %} aria-current="page"{% endif %}>{{ title }}</a>{% endfor %}</nav>
+  {% if report %}
+  <p class="muted">{{ report.label }} · {{ report.start[:10] }} bis {{ report.end[:10] }} · Stichtag 07:00 Uhr in Berlin</p>
+  <div class="tools">
+    <form method="get">
+      <label for="label">Zeitraum</label>
+      <select id="label" name="label">
+      {% for label in labels %}<option value="{{ label }}"{% if label==report.label %} selected{% endif %}>{{ label }}</option>{% endfor %}
+      </select>
+      <button type="submit">Öffnen</button>
+    </form>
+    <a href="{{ url_for('episcene_period_json',unit=unit,label=report.label) }}">JSON herunterladen</a>
+  </div>
+  <section class="card" aria-labelledby="coverage">
+    <h2 id="coverage">Datenabdeckung</h2>
+    <p><strong>{{ report.coverage.available_days }} von {{ report.coverage.expected_days }}</strong> Tagesberichten verfügbar. <strong>{{ approval_count(report) }}</strong> automatische Freigaben.</p>
+    {% if report.coverage.missing %}<p class="warning">Fehlende Tagesberichte · {{ report.coverage.missing|join(', ') }}</p>{% endif %}
+    {% if report.coverage.incomplete %}<p class="warning">Teilweise erfasste Tage · {{ report.coverage.incomplete|join(', ') }}</p>{% endif %}
+  </section>
+  {% for pid,lane in report.playlists.items() %}
+  <section class="card" aria-labelledby="playlist-{{ pid }}">
+    <h2 id="playlist-{{ pid }}">{{ lane.name }}</h2>
+    <p>{{ lane.attempts }} Versuche für {{ lane.episodes }} unterschiedliche Folgen · {{ lane.repeated_attempts }} Wiederholungen</p>
+    <div class="scroll" tabindex="0"><table>
+      <thead><tr><th>Abschnitt</th><th>Vorschläge</th><th>Auto-Freigaben</th><th>Korrekturen</th><th>Manuelle Referenz verwendet</th><th>Freigabequote</th></tr></thead>
+      <tbody>{% for kind,stats in lane.segments.items() %}
+      <tr>
+        <th scope="row">{{ segments.get(kind,kind) }}</th><td>{{ stats.get('new_proposals',0) }}</td>
+        <td>{{ stats.get('automatic_approvals',0) }}</td><td>{{ stats.get('corrections',0) }}</td>
+        <td>{{ stats.get('with_manual_reference',0) }}</td>
+        <td>{% if stats.approval_rate.fraction is not none %}{{ '%.1f'|format(stats.approval_rate.fraction*100)|replace('.',',') }} % ({{ stats.approval_rate.approved }}/{{ stats.approval_rate.fully_checked }}){% else %}Offen{% endif %}</td>
+      </tr>
+      {% endfor %}</tbody>
+    </table></div>
+    <p class="muted">Die Quote bezieht sich auf eindeutige Kandidaten mit vollständig protokollierter Prüfung.</p>
+    {% for kind,stats in lane.segments.items() if stats.first_blockers %}
+      <details><summary>{{ segments.get(kind,kind) }} · Gründe je geprüftem Kandidat</summary>
+        <ul>{% for reason,count in stats.first_blockers|dictsort(by='value',reverse=true) %}<li>{{ count }} · {{ reasons.get(reason,reason) }}</li>{% endfor %}</ul>
+      </details>
+    {% endfor %}
+    {% if lane.phase_errors %}
+      <details><summary>Analysefehler und Rückstellungen</summary>
+        <ul>{% for reason,stats in lane.phase_errors.items() %}<li>{{ stats.attempts }} Versuche · {{ reason }} · {{ stats.report_days|join(', ') }}</li>{% endfor %}</ul>
+      </details>
+    {% endif %}
+  </section>
+  {% endfor %}
+  {% if report.get('weeks') %}
+  <section class="card"><h2>Verlauf nach Kalenderwoche</h2>
+    <div class="scroll" tabindex="0"><table><thead><tr><th>Woche</th><th>Tagesberichte</th><th>Auto-Freigaben</th></tr></thead>
+    <tbody>{% for week in report.weeks %}<tr><th scope="row">{{ week.label }}</th><td>{{ week.coverage.available_days }}/{{ week.coverage.expected_days }}</td><td>{{ approval_count(week) }}</td></tr>{% endfor %}</tbody></table></div>
+  </section>
+  {% endif %}
+  {% if report.verified_worker_builds %}
+  <section class="card"><h2>Bestätigte Worker-Versionen</h2>
+    {% for build,components in report.verified_worker_builds.items() %}
+    <details><summary><code>{{ build[:16] }}</code></summary>
+      <ul>{% for filename,digest in components.items() %}<li>{{ filename }} · <code>{{ digest }}</code></li>{% endfor %}</ul>
+      <ul>{% for lane in report.playlists.values() %}<li>{{ lane.name }} · {{ lane.worker_attempts.get(build,0) }} Versuche
+        {% for kind,stats in lane.segments.items() if build in stats.candidate_checks_by_worker %}<br>{{ segments.get(kind,kind) }} · {{ stats.candidate_checks_by_worker[build].approved }} Freigaben bei {{ stats.candidate_checks_by_worker[build].checked }} protokollierten Kandidaten{% endfor %}
+      </li>{% endfor %}</ul>
+    </details>
+    {% endfor %}
+  </section>
+  {% endif %}
+  {% if report.candidate_decisions %}
+  <section class="card"><h2>Freigabeentscheidungen</h2>
+    <details><summary>{{ report.candidate_decisions|length }} eindeutige Kandidaten</summary>
+    <div class="scroll" tabindex="0"><table><thead><tr><th>Marker</th><th>Playlist</th><th>Abschnitt</th><th>Ergebnis</th><th>Manuelle Referenzen</th></tr></thead>
+    <tbody>{% for item in report.candidate_decisions[:150] %}<tr><th scope="row">#{{ item.record_id }}</th>
+      <td>{{ report.playlists.get(item.playlist_id|string,{}).get('name','Offen') }}</td><td>{{ segments.get(item.segment_type,item.segment_type) }}</td>
+      <td>{% if item.outcome=='approved' %}Freigegeben{% else %}{{ reasons.get(item.first_blocker,item.first_blocker) }}{% endif %}</td>
+      <td>{% for ref in item.manual_references_used %}#{{ ref }}{% set origin=item.reference_origins.get(ref,item.reference_origins.get(ref|string)) %}{% if origin=='device' %} (App){% elif origin=='reviewed' %} (manuell bestätigt){% endif %}{% if not loop.last %}, {% endif %}{% else %}–{% endfor %}</td></tr>{% endfor %}</tbody></table></div>
+    {% if report.candidate_decisions|length>150 %}<p class="muted">Die vollständige Liste steht im JSON.</p>{% endif %}
+    </details>
+  </section>
+  {% endif %}
+  {% else %}
+    <section class="card"><p>Für diesen Zeitraum liegt noch kein Bericht vor.</p></section>
+  {% endif %}
+{% endblock %}

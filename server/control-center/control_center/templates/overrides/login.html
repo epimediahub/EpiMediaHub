@@ -1,0 +1,4 @@
+{% extends "cc/base.html" %}
+{% block title %}Admin-Anmeldung{% endblock %}
+{% block body_class %}login{% endblock %}
+{% block content %}<div class="brand">{% include "brand_mark_v081.html" %}</div><h1>Admin-Anmeldung</h1><form method="post">{% if error %}<p class="flash error" role="alert">{{ error }}</p>{% endif %}<label>Passwort<input type="password" name="password" autocomplete="current-password" required autofocus></label><button type="submit" class="primary wide">Anmelden</button></form>{% endblock %}

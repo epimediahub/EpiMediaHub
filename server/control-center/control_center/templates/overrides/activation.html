@@ -1,0 +1,10 @@
+{% extends "cc/base.html" %}
+{% block title %}Einrichtungscode{% endblock %}
+{% block content %}{% set base='/reseller' if request.path.startswith('/reseller') else '/admin' %}
+<p class="crumbs"><a href="{{ base }}/kunden/{{ customer.id }}">{{ customer.name }}</a></p>
+<h1>Einrichtungscode</h1>
+<section class="panel center"><img class="qr" src="{{ qr_data }}" alt="QR-Code zur Einrichtung" width="220" height="220"><p class="code">{{ code }}</p><p>Gültig bis {{ expires_at|cc_when }}. Nur einmal verwendbar.</p></section>
+<p>Vor Ort den QR-Code scannen. Aus der Ferne gibt der Kunde den Code in der App ein.</p>
+<details class="more"><summary>Anmeldeadresse anzeigen</summary><p class="break">{{ activation_url }}</p></details>
+<p><a class="button primary" href="{{ base }}/kunden/{{ customer.id }}">Fertig</a></p>
+{% endblock %}
