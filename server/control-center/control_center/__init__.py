@@ -33,3 +33,9 @@ def install(app, db):
     install_shell(app, db, support)
     install_pages(app, db, store, support)
     install_support(app, db, support, authenticate, campaign)
+    from epicare_service.signatures import EnvelopeSigner
+    from .messages import install_messages
+    install_messages(app, db, store, support, authenticate, EnvelopeSigner.load(directory / "signer.pem"))
+
+    from .domain_switch import install_domain_switch
+    install_domain_switch(app, db)

@@ -95,3 +95,20 @@ html{scroll-padding-top:16px;scroll-padding-bottom:90px}.tabs{gap:0}.tabs a{padd
 @media(max-height:480px) and (max-width:950px){.bottom a,.bottom button{min-height:46px;flex-direction:row;gap:6px}.bottom .count{position:static}}
 @media(prefers-reduced-motion:no-preference){button,a.item,.side a{transition:background-color .12s,border-color .12s}}
 @media(forced-colors:active){.count,.primary{border:1px solid}:focus-visible{outline:3px solid}}
+
+/* Domainwechsel und Kommunikation */
+.domain-pair{display:flex;flex-wrap:wrap;gap:8px;align-items:center;overflow-wrap:anywhere}
+.domain-pair strong{min-width:0;color:var(--text);overflow-wrap:anywhere}
+.domain-pair span{color:var(--soft)}
+.domain-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.domain-stats>div{background:var(--raised);border-radius:8px;padding:12px;min-width:0;display:grid;gap:4px}
+.domain-stats strong{font-size:1.55rem;font-variant-numeric:tabular-nums}
+.domain-stats span{font-size:.875rem;color:var(--soft)}
+.domain-history{display:grid;gap:10px;border-top:1px solid var(--line);padding-top:16px;min-width:0}
+.message-thread-link{display:flex;align-items:center;gap:12px;text-decoration:none;padding:12px;min-width:0}
+.message-thread-link>div{min-width:0;flex:1}
+.chat-bubble{background:var(--raised);padding:12px;border-radius:10px;justify-self:start;max-width:min(100%,650px);min-width:0}
+.chat-bubble.own{justify-self:end;background:#133048;border:1px solid #285577}
+.message-body{white-space:pre-wrap;overflow-wrap:anywhere}
+.bottom button[data-open="mehr"]{position:relative}
+.bottom button[data-open="mehr"] .count{position:absolute;top:3px;right:4px}

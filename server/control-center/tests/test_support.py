@@ -22,13 +22,13 @@ class Base(unittest.TestCase):
     def setUp(self):
         with db() as con:
             con.execute("PRAGMA foreign_keys=OFF")
-            for t in ("lifetime_licenses", "license_subjects", "annual_device_licenses", "credit_transactions", "credit_orders", "customer_playlists", "pairings", "activations",
+            for t in ("cc_domain_rows","cc_domain_runs","lifetime_licenses", "license_subjects", "annual_device_licenses", "credit_transactions", "credit_orders", "customer_playlists", "pairings", "activations",
                       "update_campaigns", "update_reports", "devices", "audit_log"):
                 con.execute(f"DELETE FROM {t}")
             con.execute("DELETE FROM customers WHERE name<>'__EPIMEDIAHUB_UNASSIGNED__'")
             con.execute("DELETE FROM resellers")
         with STORE.tx() as c:
-            for t in (*TABLES, "reports", "incidents", "events", "alerts", "commands", "command_results", "device_state", "pairing_audience", "remote_permissions", "helper_codes"):
+            for t in (*TABLES, "cc_notice_devices","cc_notices","cc_messages", "reports", "incidents", "events", "alerts", "commands", "command_results", "device_state", "pairing_audience", "remote_permissions", "helper_codes"):
                 c.execute(f"DELETE FROM {t}")
         self.ids = I.seed(APP)
         self.device = APP.test_client()

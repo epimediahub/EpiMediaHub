@@ -99,6 +99,44 @@
   const reveal = () => { const el = location.hash.length > 1 && document.getElementById(decodeURIComponent(location.hash.slice(1))); if (el instanceof HTMLDetailsElement) el.open = true; };
   addEventListener("hashchange", reveal); reveal();
 
+  // Private Nachrichten: nur Anzahl, keine Inhalte im Browserhinweis.
+  const messageUrl = self.dataset.messageAlerts;
+  if (messageUrl) {
+    let lastUnread = null;
+    async function pollMessages() {
+      try {
+        const response = await fetch(messageUrl, {credentials:"same-origin", cache:"no-store"});
+        if (!response.ok) return;
+        const {unread} = await response.json();
+        if (!Number.isInteger(unread) || unread < 0) return;
+        $$("[data-message-count]").forEach(b => { b.textContent = unread; b.hidden = unread === 0; });
+        if (lastUnread !== null && unread > lastUnread && "Notification" in window && Notification.permission === "granted") {
+          try { new Notification("EpiMediaHub", {body:"Neue private Nachricht im Dashboard.", tag:"epimediahub-message"}); } catch {}
+        }
+        lastUnread = unread;
+      } catch {}
+    }
+    pollMessages(); setInterval(pollMessages, 30000);
+  }
+  $$("[data-notice-preview]").forEach(select => {
+    const form = select.form, status = form.querySelector("[data-notice-count]"), mode = form.querySelector("[name=mode]");
+    let sequence=0;
+    async function update() {
+      const current=++sequence;
+      if (!select.value) return;
+      status.textContent="Empfänger werden geprüft …";
+      try {
+        const response=await fetch(select.dataset.noticePreview+"?"+new URLSearchParams({target:select.value}),{credentials:"same-origin",cache:"no-store"});
+        if (!response.ok) throw 0;
+        const d=await response.json();
+        if(current===sequence)status.textContent=d.devices+" Geräte bei "+d.customers+" Kunden.";
+      } catch { if(current===sequence)status.textContent="Vorschau nicht verfügbar."; }
+    }
+    select.addEventListener("change",update);
+    mode.addEventListener("change",()=>{form.dataset.confirm=mode.value==="interrupt"?"Mitteilung sofort anzeigen und laufende Wiedergaben unterbrechen?":"Mitteilung ohne Wiedergabeunterbrechung senden?";});
+    update();
+  });
+
   // Hinweise nur bei geöffnetem Dashboard, ohne Drittanbieter und ohne Falldaten in der Mitteilung
   const url = self.dataset.alerts, button = document.getElementById("hinweise"), status = document.getElementById("hinweis-status");
   if (!url) return;

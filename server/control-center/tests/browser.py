@@ -45,6 +45,12 @@ PAGES = {
           "geraet": f"/reseller/geraete/{ids['dA2']}", "lizenzen": "/reseller/credits", "vpn": "/reseller/vpn"},
     None: {"admin-login": "/admin/login", "reseller-login": "/reseller/login"},
 }
+PAGES["admin"].update({"domainwechsel":"/admin/domainwechsel","nachrichten":"/admin/nachrichten","chat":f"/admin/nachrichten/{ids['rA']}","mitteilungen":"/admin/mitteilungen"})
+PAGES["A"].update({"nachrichten":"/reseller/nachrichten/dialog","mitteilungen":"/reseller/mitteilungen"})
+M=APP.extensions["control_center_messages"]
+M.send(ids["rA"],None,"Ein Test der privaten Nachrichten mit einem besonders langen Satz für kleine Smartphone-Bildschirme.")
+M.send(ids["rA"],ids["rA"],"Vielen Dank für die Unterstützung.")
+M.notice(None,"all",0,"Wartungsinformation","Am Nachmittag sind kurzzeitig Wartungsarbeiten geplant.","normal",24,"yes")
 SIZES = [(320, 640), (360, 740), (390, 844), (430, 932), (768, 1024), (1280, 800), (1440, 900), (1920, 1080), (844, 390), (640, 450)]   # letzter Wert = 1280x900 bei 200 % Zoom
 KEEP = {(320, 640), (390, 844), (768, 1024), (1440, 900)}
 MEASURE = """() => {

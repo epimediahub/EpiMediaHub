@@ -28,11 +28,13 @@ NAV = {
         ("Reseller", "/admin/reseller", "shop", False), ("Lizenzen", "/admin/credits", "key", False),
         ("VPN", "/admin/vpn", "shield", False), ("App-Updates", "/admin/app-updates", "update", False),
         ("Fernwartung", "/admin/epicare", "tool", False), ("EpiScene", "/admin/skip", "scene", False),
-        ("System", "/admin/system", "pulse", False)],
+        ("Nachrichten", "/admin/nachrichten", "message", False), ("Kundenmitteilungen", "/admin/mitteilungen", "bell", False),
+        ("Domainwechsel", "/admin/domainwechsel", "globe", False), ("System", "/admin/system", "pulse", False)],
     "reseller": [
         ("Übersicht", "/reseller", "home", True), ("Support", "/reseller/support", "support", True),
         ("Kunden", "/reseller/kunden", "users", True), ("Geräte", "/reseller/geraete", "device", True),
-        ("Lizenzen", "/reseller/credits", "key", False), ("VPN", "/reseller/vpn", "shield", False)],
+        ("Lizenzen", "/reseller/credits", "key", False), ("VPN", "/reseller/vpn", "shield", False), ("Nachrichten", "/reseller/nachrichten", "message", False),
+        ("Kundenmitteilungen", "/reseller/mitteilungen", "bell", False)],
 }
 ALSO_ACTIVE = {"/admin/system": ("/admin/diagnostics",)}
 
@@ -102,7 +104,11 @@ def install_shell(app, db, support):
         except Exception:       # Support-Ausfall darf die Verwaltung nicht blockieren
             app.logger.exception("control center: support counts unavailable")
             todo = None
-        return {"cc": {"role": who, "name": name, "todo": todo, "home": "/" + who,
+        try:
+            unread = app.extensions["control_center_messages"].unread(reseller)
+        except Exception:
+            unread = 0
+        return {"cc": {"message_count": unread, "message_url": f"/{who}/nachrichten/ungelesen", "role": who, "name": name, "todo": todo, "home": "/" + who,
                        "nav": [dict(label=l, href=h, icon=i, primary=p, active=active(h)) for l, h, i, p in NAV[who]],
                        "logout": url_for("logout" if who == "admin" else "v080_reseller_logout"),
                        "alerts": f"/{who}/support/hinweise"}}

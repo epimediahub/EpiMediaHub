@@ -1,0 +1,11 @@
+{% extends "cc/base.html" %}
+{% block title %}Nachrichten{% endblock %}
+{% block content %}
+<div class="head"><h1>{{ partner.name if role=='admin' else 'Nachrichten an EpiMediaHub' }}</h1>{% if role=='admin' %}<a href="/admin/nachrichten">Alle Gespräche</a>{% endif %}</div>
+<section class="panel stack" aria-label="Gespräch">
+{% for r in rows %}<article class="chat-bubble {% if r.sender==role %}own{% endif %}"><p class="sub">{{ 'Du' if r.sender==role else ('EpiMediaHub' if r.sender=='admin' else partner.name) }} · {{ r.created|cc_when }}</p><p class="message-body">{{ r.body }}</p></article>{% else %}<p class="sub">Noch keine Nachrichten.</p>{% endfor %}
+{% if partner.enabled %}
+<form method="post" class="stack"><label>Nachricht<textarea name="body" rows="4" maxlength="1000" required placeholder="Nachricht schreiben"></textarea></label><p class="sub">Keine Zugangsdaten oder vertraulichen Kundendaten senden.</p><button class="primary" type="submit">Senden</button></form>
+{% else %}<p>Dieser Reseller ist gesperrt.</p>{% endif %}
+</section>
+{% endblock %}
