@@ -1,0 +1,33 @@
+name: EpiMediaHub 2.1 · stage verified APKs for device test
+on:
+  push:
+    branches: [feature/epicare-2.1-complete]
+    paths:
+      - '.github/workflows/epicare-21-stage-candidate.yml'
+permissions:
+  contents: write
+  actions: read
+concurrency:
+  group: epimediahub-android-stable-publish
+  cancel-in-progress: false
+jobs:
+  stage-candidate:
+    if: github.repository == 'epimediahub/EpiMediaHub' && github.ref == 'refs/heads/feature/epicare-2.1-complete'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: .github/scripts/stage-epicare-v2100.py
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Confirm Android signing verification tools
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses >/dev/null || true
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "build-tools;35.0.0"
+      - name: Stage tested candidate without touching the common updater
+        run: python3 -u .github/scripts/stage-epicare-v2100.py
