@@ -1,0 +1,3 @@
+# EpiMediaHub 2.1.1 integration candidate
+
+Development/QA branch only. No production-signed APK, update campaign or server rollout. The checksum-gated app overlay targets the provenance-verified 2.1.0 Android source, after the existing epicare overlay. The five-language presentation catalog is shared with the development Control Center. Known legacy application and dashboard strings still require localization coverage review. No media title or customer-authored text should be automatically translated. Test on TV, mobile, desktop and with real provider EPG data before promotion. The old self-contained server deployment script is deliberately unchanged and must not be used to deploy these new changes; an upgrade installer for the running Control Center is still required.
