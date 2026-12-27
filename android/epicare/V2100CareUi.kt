@@ -144,8 +144,8 @@ internal fun V2100CareHost(active: Boolean, allowed: Boolean, isTv: Boolean, sen
                             monitorSynced=monitorGrant
                     }
                     V2100Telemetry.configure(current,monitor && monitorSynced==true)
-                    if(grant && remoteSynced==true && latestIdle() && !opened && latestAllowed()) {
-                        coordinator.step(current,allowed={remoteGrant && remoteEnabled && latestAllowed() &&
+                    if(grant && remoteSynced==true && latestIdle() && !opened && latestAllowed) {
+                        coordinator.step(current,allowed={remoteGrant && remoteEnabled && latestAllowed &&
                             android.os.SystemClock.elapsedRealtime()<leaseUntil && client.token==current},
                             idle={latestIdle() && !opened},
                             seniorManaged={V1100SimplePreferences.legacyManaged(context)},execute=latestExecute)
@@ -284,7 +284,7 @@ internal fun V2100CarePanel(isTv:Boolean, senior:Boolean, accent:Color, onClose:
                                 "Facoltativo: tipi di errore e versione dell’app, senza credenziali, titoli o URL.",
                                 "Optional: share technical error categories and app version, no credentials, titles or URLs."))
                             action(v2100Text("Erlauben","Consenti","Allow"),Modifier.focusRequester(first)){
-                                onPermission(if(remote)"remote"else"monitor",true);stage="select"
+                                onPermission(if(remote)"remote" else "monitor",true);stage="select"
                             }
                             action(v2100Text("Abbrechen","Annulla","Cancel")){stage="select"}
                         }

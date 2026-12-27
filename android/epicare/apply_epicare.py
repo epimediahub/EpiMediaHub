@@ -505,7 +505,7 @@ app("ui/V1100Monitor.kt",'''            session.suspend(token)
             healthySince=0L
             windowMs = 0L''')
 app("ui/V1100Monitor.kt",'''        if (decision.next != null && vm.v1100Failover(route, decision.next)) return''',
-    '''        de.epimediahub.app.data.V2100Telemetry.record("playback_error",if(decision.reason==V1100Failover.Reason.BUFFERING || decision.reason==V1100Failover.Reason.STALL)"buffering"else"unknown")
+    '''        de.epimediahub.app.data.V2100Telemetry.record("playback_error",if(decision.reason==V1100Failover.Reason.BUFFERING || decision.reason==V1100Failover.Reason.STALL) "buffering" else "unknown")
         if (decision.next != null && vm.v1100Failover(route, decision.next)) {
             de.epimediahub.app.data.V2100Telemetry.record("smart_switch","none")
             return
