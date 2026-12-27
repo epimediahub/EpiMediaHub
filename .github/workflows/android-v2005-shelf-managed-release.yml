@@ -163,6 +163,12 @@ jobs:
           set -euo pipefail
           cd "$PROJECT_ROOT"
           gradle :app:compileDebugKotlin --no-daemon --stacktrace -Dorg.gradle.workers.max=2
+      - name: Preflight the new TV shelf regression tests
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$PROJECT_ROOT"
+          gradle :app:testDebugUnitTest --tests 'de.epimediahub.app.ui.V2005Shelf*Test' --no-daemon --stacktrace -Dorg.gradle.workers.max=2
       - name: Run complete Android unit tests
         shell: bash
         run: |

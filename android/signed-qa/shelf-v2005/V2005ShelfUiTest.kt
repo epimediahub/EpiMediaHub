@@ -4,8 +4,12 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.SideEffect
+import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.InputMode
+import androidx.compose.ui.platform.LocalInputModeManager
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createComposeRule
@@ -21,6 +25,7 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import org.robolectric.annotation.LooperMode
 
+@OptIn(ExperimentalComposeUiApi::class)
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [28], qualifiers = "de-rDE-w960dp-h540dp-land")
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -33,6 +38,8 @@ class V2005ShelfUiTest {
             MediaEntry("shelf-tv-movie", "Ein langer Filmtitel", MediaKind.MOVIE, rating = "8.4"),
             MediaEntry("shelf-tv-series", "Eine lange Serie", MediaKind.SERIES, rating = "7.6"))
         compose.setContent {
+            val input = LocalInputModeManager.current
+            SideEffect { input.requestInputMode(InputMode.Keyboard) }
             MaterialTheme {
                 CompositionLocalProvider(LocalV195PosterSize provides 1) {
                     V2005ShelfViewport(true, rememberLazyListState(), Modifier.width(720.dp).height(260.dp)) {
@@ -46,9 +53,11 @@ class V2005ShelfUiTest {
         compose.waitForIdle()
         movies.forEach { media ->
             val cardNode = compose.onNodeWithTag("poster-${media.resumeKey}", useUnmergedTree = true)
-            cardNode.assertExists().performSemanticsAction(SemanticsActions.RequestFocus) { it() }
+            cardNode.assertExists().performSemanticsAction(SemanticsActions.RequestFocus) { assertTrue("TV focus request rejected", it()) }
             compose.waitForIdle()
-            cardNode.assertIsFocused()
+            compose.mainClock.advanceTimeBy(500L)
+            compose.waitForIdle()
+            cardNode.assertIsFocused().assertIsDisplayed()
             val viewport = compose.onNodeWithTag("v2005-shelf-viewport", useUnmergedTree = true).fetchSemanticsNode().boundsInRoot
             val row = compose.onNodeWithTag("v2005-shelf-row-TV-TESTREGAL", useUnmergedTree = true)
             val rowBounds = row.fetchSemanticsNode().boundsInRoot
