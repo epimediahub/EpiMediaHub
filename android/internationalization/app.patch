@@ -127,11 +127,15 @@
      val finish={V1102Options.finish(context,version);seen=version}
      val lesson=chapters[index.coerceIn(0,chapters.lastIndex)]
      var phase by remember(lesson.id){mutableIntStateOf(0)}
-@@ -71,7 +71,7 @@
-                         Text("EpiGuide",color=Color.White,fontSize=if(senior)24.sp else 21.sp,fontWeight=FontWeight.Bold)
-                         Text(if(overview)"Alle Themen" else "${index+1} von ${chapters.size} · Schritt für Schritt",color=ink,fontSize=if(senior)16.sp else 12.sp,maxLines=1)
+@@ -69,9 +69,9 @@
                      }
+                     Column(Modifier.weight(1f)){
+                         Text("EpiGuide",color=Color.White,fontSize=if(senior)24.sp else 21.sp,fontWeight=FontWeight.Bold)
+-                        Text(if(overview)"Alle Themen" else "${index+1} von ${chapters.size} · Schritt für Schritt",color=ink,fontSize=if(senior)16.sp else 12.sp,maxLines=1)
+-                    }
 -                    if(!overview) V2000DialogAction("Themen",senior,accent,false,Modifier.testTag("guide-topics")){overview=true}
++                        Text(if(overview)epiText("Alle Themen") else epiText("{current} von {total} · Schritt für Schritt").replace("{current}",(index+1).toString()).replace("{total}",chapters.size.toString()),color=ink,fontSize=if(senior)16.sp else 12.sp,maxLines=1)
++                    }
 +                    if(!overview) V2000DialogAction(epiText("Themen"),senior,accent,false,Modifier.testTag("guide-topics")){overview=true}
                  }
                  if(!overview) LinearProgressIndicator(progress=(index+1f)/chapters.size,modifier=Modifier.fillMaxWidth().height(if(senior)6.dp else 4.dp),color=ink,trackColor=Color(0xFF35465A))
@@ -145,17 +149,29 @@
                      LaunchedEffect(Unit){delay(100);runCatching{indexFocus.requestFocus()}}
                  }else{
                      // Navigation remains outside the scroll area. Even the 960 × 540 dp
-@@ -118,7 +118,7 @@
-                             V2000DialogAction(if(index==0)"Schließen" else "Zurück",senior,accent,false,Modifier.weight(1f).testTag("guide-back")){
+@@ -115,23 +115,23 @@
+                     }
+                     if(wide){
+                         Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(8.dp)){
+-                            V2000DialogAction(if(index==0)"Schließen" else "Zurück",senior,accent,false,Modifier.weight(1f).testTag("guide-back")){
++                            V2000DialogAction(epiText(if(index==0)"Schließen" else "Zurück"),senior,accent,false,Modifier.weight(1f).testTag("guide-back")){
                                  val previous=V2006GuideContent.previousPage(index);if(previous==null)finish()else index=previous
                              }
 -                            V2000DialogAction("Überspringen",senior,accent,false,Modifier.weight(1f).testTag("guide-skip")){finish()}
+-                            V2000DialogAction(if(index==chapters.lastIndex)"Los geht’s" else "Weiter",senior,accent,true,Modifier.weight(1.1f).focusRequester(mainFocus).testTag("guide-next")){
 +                            V2000DialogAction(epiText("Überspringen"),senior,accent,false,Modifier.weight(1f).testTag("guide-skip")){finish()}
-                             V2000DialogAction(if(index==chapters.lastIndex)"Los geht’s" else "Weiter",senior,accent,true,Modifier.weight(1.1f).focusRequester(mainFocus).testTag("guide-next")){
++                            V2000DialogAction(epiText(if(index==chapters.lastIndex)"Los geht’s" else "Weiter"),senior,accent,true,Modifier.weight(1.1f).focusRequester(mainFocus).testTag("guide-next")){
                                  val next=V2006GuideContent.nextPage(index,chapters.size);if(next==null)finish()else index=next
                              }
-@@ -131,7 +131,7 @@
-                             V2000DialogAction(if(index==0)"Schließen" else "Zurück",senior,accent,false,Modifier.weight(1f).testTag("guide-back")){
+                         }
+                     }else{
+-                        V2000DialogAction(if(index==chapters.lastIndex)"Los geht’s" else "Weiter",senior,accent,true,Modifier.fillMaxWidth().focusRequester(mainFocus).testTag("guide-next")){
++                        V2000DialogAction(epiText(if(index==chapters.lastIndex)"Los geht’s" else "Weiter"),senior,accent,true,Modifier.fillMaxWidth().focusRequester(mainFocus).testTag("guide-next")){
+                             val next=V2006GuideContent.nextPage(index,chapters.size);if(next==null)finish()else index=next
+                         }
+                         Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(8.dp)){
+-                            V2000DialogAction(if(index==0)"Schließen" else "Zurück",senior,accent,false,Modifier.weight(1f).testTag("guide-back")){
++                            V2000DialogAction(epiText(if(index==0)"Schließen" else "Zurück"),senior,accent,false,Modifier.weight(1f).testTag("guide-back")){
                                  val previous=V2006GuideContent.previousPage(index);if(previous==null)finish()else index=previous
                              }
 -                            V2000DialogAction("Überspringen",senior,accent,false,Modifier.weight(1f).testTag("guide-skip")){finish()}
@@ -224,7 +240,13 @@
              Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(4.dp)){
                  labels.forEachIndexed{i,label->HomeTile(label,icons[i],phase==i,ink,senior,Modifier.weight(1f))}
              }
-@@ -238,20 +244,20 @@
+@@ -233,25 +239,25 @@
+             names.forEachIndexed{i,name->DemoCard(name,if(i==phase)"Aktiv" else "Sender",i==phase,ink,senior,Modifier.fillMaxWidth())}
+         }
+         Column(Modifier.weight(1f).background(Brush.verticalGradient(listOf(Color(0xFF25405C),Color(0xFF0A111B))),RoundedCornerShape(10.dp)).padding(10.dp),verticalArrangement=Arrangement.spacedBy(10.dp)){
+-            Image(painterResource(R.drawable.icon_live),null,Modifier.size(44.dp));DemoText(names[phase],senior,bold=true);DemoText("● LIVE",senior,green,true);DemoText("↑ ↓  Sender wechseln\nOK  Kanalliste",senior,pale)
++            Image(painterResource(R.drawable.icon_live),null,Modifier.size(44.dp));DemoText(names[phase],senior,bold=true);DemoText("● LIVE",senior,green,true);DemoText(epiText("↑ ↓  Sender wechseln\nOK  Kanalliste"),senior,pale)
+         }
      }
  }
  @Composable private fun EpgExample(phase:Int,ink:Color,senior:Boolean){
@@ -1452,7 +1474,7 @@
          clean(station).country?:clean(category).country?:countries[category.trim().uppercase(Locale.ROOT)]?:V2000Language.stationLanguage(station)
 --- a/app/src/main/java/de/epimediahub/app/ui/V1107SmartFunctionsDialog.kt
 +++ b/app/src/main/java/de/epimediahub/app/ui/V1107SmartFunctionsDialog.kt
-@@ -38,8 +38,8 @@
+@@ -38,20 +38,20 @@
          ){
              Column(Modifier.padding(20.dp).verticalScroll(rememberScrollState()),
                  verticalArrangement=Arrangement.spacedBy(9.dp)){
@@ -1463,9 +1485,11 @@
                  V1107SmartRow("EpiSmartStream","Stabilere Streams desselben Senders automatisch wählen",smart,onStream,Modifier.focusRequester(first))
                  V1107SmartRow("Smart Sport","Geeignete flüssige 50-FPS-Streams bevorzugen",sport,onSport)
                  V1107SmartRow("Smart On Demand","Passende Inhalte zur laufenden Sendung erkennen",demand,onDemand)
-@@ -47,11 +47,11 @@
-                     "EPG-Land · "+epgPlaylist,
-                     "Für bekannte EPG-Zuordnungen ohne Länderkennung: "+V2003EpgCountry.label(epgCountry),
+                 if(epgCountry!=null) V1107SmartRow(
+-                    "EPG-Land · "+epgPlaylist,
+-                    "Für bekannte EPG-Zuordnungen ohne Länderkennung: "+V2003EpgCountry.label(epgCountry),
++                    epiText("EPG-Land · ")+epgPlaylist,
++                    epiText("Für bekannte EPG-Zuordnungen ohne Länderkennung: ")+V2003EpgCountry.label(epgCountry),
                      null,onEpgCountry)
 -                Text("Smart On Demand · Diagnose",color=Color.White,fontWeight=FontWeight.SemiBold,fontSize=14.sp)
 +                Text(epiText("Smart On Demand · Diagnose"),color=Color.White,fontWeight=FontWeight.SemiBold,fontSize=14.sp)
@@ -1478,6 +1502,20 @@
                  cacheStatus.values.forEach{row->Text(row,color=Color(0xFFD1DCE8),fontSize=12.sp)}
                  V1107SmartRow("Videothek-Cache aktualisieren","Alle Xtream-Playlisten · Filme und Serien · alle 24 Stunden",null,onRefresh)
                  V1107SmartRow("Zurück","Zu den Einstellungen",null,onClose)
+@@ -72,10 +72,10 @@
+     ){
+         Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically){
+             Column(Modifier.weight(1f)){
+-                Text(title,color=Color.White,fontSize=17.sp,fontWeight=FontWeight.Bold)
+-                Text(description,color=Color(0xFFDCE5EE),fontSize=13.sp)
++                Text(epiText(title),color=Color.White,fontSize=17.sp,fontWeight=FontWeight.Bold)
++                Text(epiText(description),color=Color(0xFFDCE5EE),fontSize=13.sp)
+             }
+-            if(enabled!=null)Text(if(enabled)"Ein" else "Aus",color=Color.White,
++            if(enabled!=null)Text(epiText(if(enabled)"Ein" else "Aus"),color=Color.White,
+                 fontWeight=FontWeight.Bold,modifier=Modifier.padding(start=12.dp))
+         }
+     }
 --- a/app/src/main/java/de/epimediahub/app/ui/V079Home.kt
 +++ b/app/src/main/java/de/epimediahub/app/ui/V079Home.kt
 @@ -412,7 +412,7 @@
@@ -3303,16 +3341,36 @@
          LazyColumn(
              state = state,
              modifier = Modifier.fillMaxSize().padding(16.dp),
-@@ -583,7 +587,7 @@
+@@ -571,8 +575,8 @@
+         ) {
+             item {
+                 FocusCard(
+-                    "Seniorenmodus · " + if (mode.enabled) "Ein" else "Aus",
+-                    if (mode.managed) "Im Dashboard festgelegt" else "Große Tasten und eine Zeile pro Sender",
++                    epiText("Seniorenmodus")+" · "+epiText(if(mode.enabled) "Ein" else "Aus"),
++                    epiText(if(mode.managed) "Im Dashboard festgelegt" else "Große Tasten und eine Zeile pro Sender"),
+                     R.drawable.icon_settings,
+                     accent = accent,
+                     modifier = rememberedModifier(0),
+@@ -583,21 +587,21 @@
              }
              item {
                  FocusCard(
 -                    "EpiMediaHub Smart-Funktionen",
+-                    if(de.epimediahub.app.data.V2100RemoteState.current.technicalLock==true) "Vom Support verwaltet"
+-                    else "${listOf(smart,sport,ondemand).count{it}} von 3 aktiv · Einstellungen öffnen",
 +                    epiText("EpiMediaHub Smart-Funktionen"),
-                     if(de.epimediahub.app.data.V2100RemoteState.current.technicalLock==true) "Vom Support verwaltet"
-                     else "${listOf(smart,sport,ondemand).count{it}} von 3 aktiv · Einstellungen öffnen",
++                    if(de.epimediahub.app.data.V2100RemoteState.current.technicalLock==true) epiText("Vom Support verwaltet")
++                    else epiText("{active} von 3 aktiv · Einstellungen öffnen").replace("{active}",listOf(smart,sport,ondemand).count{it}.toString()),
                      R.drawable.icon_settings, accent = accent,
-@@ -597,7 +601,7 @@
+                     modifier = rememberedModifier(1),
+                     onClick = { smartMenu = true }
+                 )
+             }
+             item {
+-                FocusCard("EpiGuide","Interaktive Anleitung · Bedienung und Funktionen",R.drawable.icon_live,accent=accent,
++                FocusCard("EpiGuide",epiText("Interaktive Anleitung · Bedienung und Funktionen"),R.drawable.icon_live,accent=accent,
+                     modifier=rememberedModifier(2),onClick={V1102Options.request(modeContext)})
              }
              item {
                  FocusCard(
@@ -3321,33 +3379,39 @@
                      u.themeCatalog?.themes?.get(u.themeId)?.label.orEmpty(),
                      R.drawable.icon_settings,
                      accent = accent,
-@@ -607,7 +611,7 @@
+@@ -607,8 +611,8 @@
              }
              item {
                  FocusCard(
 -                    "Playlists verwalten",
+-                    u.playlists.size.toString() + " gespeichert",
 +                    epiText("Playlists verwalten"),
-                     u.playlists.size.toString() + " gespeichert",
++                    epiText("Gespeicherte Playlists: {count}").replace("{count}",u.playlists.size.toString()),
                      R.drawable.icon_playlist,
                      accent = accent,
-@@ -617,7 +621,7 @@
+                     modifier = rememberedModifier(4),
+@@ -617,8 +621,8 @@
              }
              item {
                  FocusCard(
 -                    "Kategorien verwalten",
+-                    "Live TV · Filme · Serien",
 +                    epiText("Kategorien verwalten"),
-                     "Live TV · Filme · Serien",
++                    epiText("Live TV · Filme · Serien"),
                      R.drawable.icon_live,
                      accent = accent,
-@@ -633,7 +637,7 @@
+                     modifier = rememberedModifier(5),
+@@ -633,8 +637,8 @@
              }
              item {
                  FocusCard(
 -                    "Gerät & Dashboard",
+-                    if (u.webAdminRunning) "Aktiv · " + u.webAdminUrl else "Kopplung · Websetup · Fernverwaltung",
 +                    epiText("Gerät & Dashboard"),
-                     if (u.webAdminRunning) "Aktiv · " + u.webAdminUrl else "Kopplung · Websetup · Fernverwaltung",
++                    if (u.webAdminRunning) epiText("Aktiv")+" · "+u.webAdminUrl else epiText("Kopplung · Websetup · Fernverwaltung"),
                      R.drawable.icon_playlist,
                      accent = accent,
+                     modifier = rememberedModifier(7),
 @@ -643,7 +647,7 @@
              }
              item {
@@ -3366,25 +3430,36 @@
                      lang(u.preferredSubtitleLanguage),
                      R.drawable.icon_settings,
                      accent = accent,
-@@ -663,7 +667,7 @@
+@@ -663,8 +667,8 @@
              }
              item {
                  FocusCard(
 -                    "App-Update",
+-                    "Automatisch alle 24h oder jetzt manuell prüfen",
 +                    epiText("App-Update"),
-                     "Automatisch alle 24h oder jetzt manuell prüfen",
++                    epiText("Automatisch alle 24h oder jetzt manuell prüfen"),
                      R.drawable.icon_settings,
                      accent = accent,
+                     modifier = rememberedModifier(10),
 @@ -672,7 +676,7 @@
                  )
              }
              item {
 -                FocusCard("Kindersicherung & PIN", if (u.parentalSettings.hasPin) "18+-Schutz · optionale Menüsperre" else "Eigene vierstellige PIN festlegen",
-+                FocusCard(epiText("Kindersicherung & PIN"), if (u.parentalSettings.hasPin) "18+-Schutz · optionale Menüsperre" else "Eigene vierstellige PIN festlegen",
++                FocusCard(epiText("Kindersicherung & PIN"), epiText(if(u.parentalSettings.hasPin) "18+-Schutz · optionale Menüsperre" else "Eigene vierstellige PIN festlegen"),
                      R.drawable.icon_settings, accent = accent, modifier = rememberedModifier(11),
                      onClick = { vm.navigate(Screen.ParentalSettings) })
              }
-@@ -704,22 +708,22 @@
+@@ -688,7 +692,7 @@
+                     Column(Modifier.padding(20.dp)) {
+                         Text("Android v" + de.epimediahub.app.BuildConfig.VERSION_NAME, fontWeight = FontWeight.Bold)
+                         Text(
+-                            "SmartTube · Fokus-Wiederherstellung · Dashboard",
++                            epiText("SmartTube · Fokus-Wiederherstellung · Dashboard"),
+                             color = Color.White.copy(.62f)
+                         )
+                     }
+@@ -704,36 +708,36 @@
      BackHandler{vm.back()}
      LaunchedEffect(Unit){if(!u.webAdminRunning)vm.startWebAdmin()}
      Column(Modifier.fillMaxSize()){
@@ -3413,11 +3488,26 @@
                      }else{
                          if(u.error.isNotBlank())Text(u.error,color=MaterialTheme.colorScheme.error,modifier=Modifier.padding(vertical=8.dp))
                          Button(onClick={vm.startWebAdmin()},colors=ButtonDefaults.buttonColors(containerColor=accent),shape=MaterialTheme.shapes.medium,
-@@ -733,7 +737,7 @@
- }
- 
- @Composable
+             modifier = Modifier.v114FocusRing()
+-        ){Text("QR-Websetup starten")}
+-                    }
+-                }
+-            }
+-        }
+-    }
+-}
+-
+-@Composable
 -fun ThemesScreen(vm:MainViewModel,accent:Color,isTv:Boolean){val u by vm.ui.collectAsState();val cat=u.themeCatalog?:return;BackHandler{vm.back()};Column(Modifier.fillMaxSize()){EpiTopBar("DESIGNS",R.drawable.brand_header,{vm.back()});LazyColumn(Modifier.fillMaxSize().padding(14.dp)){cat.groups.forEach{g->item{Text(g.label,color=accent,fontSize=20.sp,fontWeight=FontWeight.Bold,modifier=Modifier.padding(top=15.dp,bottom=8.dp))};items(g.themes){id->val t=cat.themes[id]?:return@items;FocusCard(t.label,if(id==u.themeId)"Aktiv" else "",vm.themeRepo().markRes(id),accent=color(t.accent),onClick={vm.selectTheme(id)},modifier=Modifier.fillMaxWidth().padding(bottom=8.dp))}}}}}
++        ){Text(epiText("QR-Websetup starten"))}
++                    }
++                }
++            }
++        }
++    }
++}
++
++@Composable
 +fun ThemesScreen(vm:MainViewModel,accent:Color,isTv:Boolean){val u by vm.ui.collectAsState();val cat=u.themeCatalog?:return;BackHandler{vm.back()};Column(Modifier.fillMaxSize()){EpiTopBar(epiText("DESIGNS"),R.drawable.brand_header,{vm.back()});LazyColumn(Modifier.fillMaxSize().padding(14.dp)){cat.groups.forEach{g->item{Text(g.label,color=accent,fontSize=20.sp,fontWeight=FontWeight.Bold,modifier=Modifier.padding(top=15.dp,bottom=8.dp))};items(g.themes){id->val t=cat.themes[id]?:return@items;FocusCard(t.label,if(id==u.themeId)"Aktiv" else "",vm.themeRepo().markRes(id),accent=color(t.accent),onClick={vm.selectTheme(id)},modifier=Modifier.fillMaxWidth().padding(bottom=8.dp))}}}}}
  
  @Composable fun EmptyState(title:String,subtitle:String){Box(Modifier.fillMaxSize(),contentAlignment=Alignment.Center){GlassPanel(Modifier.fillMaxWidth(.82f).widthIn(max=620.dp)){Column(Modifier.padding(28.dp),horizontalAlignment=Alignment.CenterHorizontally){Text(title,fontSize=24.sp,fontWeight=FontWeight.Bold);Text(subtitle,color=Color.White.copy(.65f),modifier=Modifier.padding(top=8.dp))}}}}
@@ -3483,6 +3573,26 @@
                  }
              }
          )
+--- a/app/src/main/java/de/epimediahub/app/ui/V149QuickMenu.kt
++++ b/app/src/main/java/de/epimediahub/app/ui/V149QuickMenu.kt
+@@ -69,7 +69,7 @@
+             shape = RoundedCornerShape(0.dp, 0.dp, 10.dp, 10.dp)
+         ) {
+             Box(Modifier.padding(horizontal = 18.dp), contentAlignment = Alignment.Center) {
+-                Text(if (open) "SCHNELLMENÜ  ▲" else "SCHNELLMENÜ  ▼",
++                Text(epiText("SCHNELLMENÜ") + if(open) "  ▲" else "  ▼",
+                     fontSize = if (isTv) 12.sp else 10.sp, fontWeight = FontWeight.Bold)
+             }
+         }
+@@ -175,7 +175,7 @@
+             verticalArrangement = Arrangement.Center) {
+             Text(symbol, fontSize = if (isTv) 27.sp else 22.sp, fontWeight = FontWeight.Bold)
+             Spacer(Modifier.height(3.dp))
+-            Text(label, fontSize = if (isTv) 12.sp else 10.sp,
++            Text(epiText(label), fontSize = if (isTv) 12.sp else 10.sp,
+                 fontWeight = FontWeight.Bold, maxLines = 1, textAlign = TextAlign.Center)
+         }
+     }
 --- a/app/src/main/java/de/epimediahub/app/ui/V106SmartTubePlayer.kt
 +++ b/app/src/main/java/de/epimediahub/app/ui/V106SmartTubePlayer.kt
 @@ -160,7 +160,7 @@

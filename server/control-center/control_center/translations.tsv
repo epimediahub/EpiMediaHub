@@ -712,3 +712,21 @@ Offene Credit-Bestellungen	Pending credit orders	Ordini di crediti in sospeso	Be
 Offene VPN-Bestellungen	Pending VPN orders	Ordini VPN in sospeso	Bekleyen VPN siparişleri	Oczekujące zamówienia VPN
 Geräte mit Sync-Fehler	Devices with sync errors	Dispositivi con errori di sincronizzazione	Senkronizasyon hatası olan cihazlar	Urządzenia z błędami synchronizacji
 Credits: neue Lifetime-Lizenzen sind erst nach einer Bestellung möglich	Credits: order more before issuing new lifetime licences	Crediti: ordina nuovi crediti prima di emettere licenze a vita	Kredi: yeni ömür boyu lisans vermeden önce kredi sipariş edin	Kredyty: zamów kolejne przed wydaniem nowych licencji bezterminowych
+Los geht’s	Let’s go	Cominciamo	Başlayalım	Zaczynamy
+{current} von {total} · Schritt für Schritt	{current} of {total} · Step by step	{current} di {total} · Passo dopo passo	{current} / {total} · Adım adım	{current} z {total} · Krok po kroku
+{active} von 3 aktiv · Einstellungen öffnen	{active} of 3 enabled · Open settings	{active} di 3 attive · Apri impostazioni	3 özellikten {active} tanesi etkin · Ayarları aç	Aktywne: {active} z 3 · Otwórz ustawienia
+Gespeicherte Playlists: {count}	Saved playlists: {count}	Playlist salvate: {count}	Kayıtlı oynatma listeleri: {count}	Zapisane playlisty: {count}
+Live TV · Filme · Serien	Live TV · Movies · Series	TV in diretta · Film · Serie	Canlı TV · Filmler · Diziler	Telewizja na żywo · Filmy · Seriale
+SmartTube · Fokus-Wiederherstellung · Dashboard	SmartTube · Focus restoration · Dashboard	SmartTube · Ripristino del focus · Pannello	SmartTube · Odak geri yükleme · Dashboard	SmartTube · Przywracanie fokusu · Panel
+QR-Websetup starten	Start QR web setup	Avvia configurazione web con QR	QR koduyla web kurulumunu başlat	Uruchom konfigurację web przez QR
+Stabilere Streams desselben Senders automatisch wählen	Automatically choose more stable streams for the same channel	Seleziona automaticamente gli stream più stabili dello stesso canale	Aynı kanalın daha kararlı yayınını otomatik seç	Automatycznie wybieraj stabilniejsze strumienie tego samego kanału
+Geeignete flüssige 50-FPS-Streams bevorzugen	Prefer suitable smooth 50 FPS streams	Preferisci gli stream adatti e fluidi a 50 fps	Uygun ve akıcı 50 FPS yayınları tercih et	Preferuj odpowiednie płynne strumienie 50 FPS
+Passende Inhalte zur laufenden Sendung erkennen	Find on-demand content matching the current programme	Rileva i contenuti on demand corrispondenti al programma in corso	Yayınlanan programa uygun isteğe bağlı içerikleri bul	Wykrywaj treści VOD odpowiadające aktualnemu programowi
+EPG-Land · 	TV guide country · 	Paese della guida TV · 	TV rehberi ülkesi · 	Kraj przewodnika TV · 
+Für bekannte EPG-Zuordnungen ohne Länderkennung: 	For known TV guide matches without a country prefix: 	Per gli abbinamenti noti della guida TV senza prefisso nazionale: 	Ülke kodu olmayan bilinen TV rehberi eşleşmeleri için: 	Dla znanych dopasowań przewodnika TV bez kodu kraju: 
+Videothek-Cache aktualisieren	Refresh video library cache	Aggiorna la cache della videoteca	Video arşivi önbelleğini güncelle	Odśwież pamięć podręczną biblioteki VOD
+Alle Xtream-Playlisten · Filme und Serien · alle 24 Stunden	All Xtream playlists · Movies and series · Every 24 hours	Tutte le playlist Xtream · Film e serie · Ogni 24 ore	Tüm Xtream listeleri · Film ve diziler · 24 saatte bir	Wszystkie playlisty Xtream · Filmy i seriale · Co 24 godziny
+Zu den Einstellungen	Go to settings	Vai alle impostazioni	Ayarlara git	Przejdź do ustawień
+SCHNELLMENÜ	QUICK MENU	MENU RAPIDO	HIZLI MENÜ	SZYBKIE MENU
+Wetter & Ort	Weather & location	Meteo e posizione	Hava durumu ve konum	Pogoda i lokalizacja
+Server wechseln	Switch server	Cambia server	Sunucuyu değiştir	Zmień serwer

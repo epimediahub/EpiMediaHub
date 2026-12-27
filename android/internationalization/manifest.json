@@ -13,7 +13,7 @@
   },
   "app/src/main/java/de/epimediahub/app/ui/V2006VisualGuide.kt": {
     "before": "57a4a528faafa0bda83afb45685d34b736793e8cc7138ef869e20e3ed7343f72",
-    "after": "8ffd08ffaff1a67fca88ce13d3a0914d6b0dbf1710678285ec15fe3e2af19c17"
+    "after": "5e762a446eeffe5261c1a377bae1fbe934fbe11aea889327c04a6e7c537ee200"
   },
   "app/src/main/java/de/epimediahub/app/ui/V195LibraryPreview.kt": {
     "before": "a5c449da2345adf08d06c7cbf07941ed116b4fda510f056eb293d05829798138",
@@ -141,7 +141,7 @@
   },
   "app/src/main/java/de/epimediahub/app/ui/V1107SmartFunctionsDialog.kt": {
     "before": "fa8506f8a7dafd01c57a225d98e8bce2f76235749d66578e728dfbd609bd1f27",
-    "after": "1cbfb9488eba946a62cef507537c5cbb398be484d6918c53cb4cc18cdfebf195"
+    "after": "a2a2f63b676d61c2144a3b4ea703c271c2ae873cda25664ac4b14e412d7e335a"
   },
   "app/src/main/java/de/epimediahub/app/ui/V079Home.kt": {
     "before": "31d931b6d2b18e7580c62ab77a238203ac78fcb516d82db947f789d7a6b0aaff",
@@ -277,11 +277,15 @@
   },
   "app/src/main/java/de/epimediahub/app/ui/Screens.kt": {
     "before": "b84c3c83f509ad1f9abf3425cc972f11c9412cc5f72bdba7509b6c1e0b5ef32f",
-    "after": "1833cad08414f0c32090922870f2403548a593a42dd1f002a10fef9c87587d12"
+    "after": "eac908059e7cb8e89bc4b2c87ab0740b4f1048b2fbd1f60057848d46ee3aa8a6"
   },
   "app/src/main/java/de/epimediahub/app/ui/V108SmartTubeShell.kt": {
     "before": "ba1fe4930144cf62e2f7c89e9516f9d3df916ed889de831d0506dbd206e5a064",
     "after": "2fc9676ff6ae9bc2e22dafd802592dbe30edc4d2bef9e434a1ffac0392d064fa"
+  },
+  "app/src/main/java/de/epimediahub/app/ui/V149QuickMenu.kt": {
+    "before": "34a5dcd009a6c983e9766bbec05a84a6b71485d861698bcfb46f66b3a98fa937",
+    "after": "d20f9e4259429f59cb83a5747bfde12dc9b284b0e7daabf3ba0f39966dd8156e"
   },
   "app/src/main/java/de/epimediahub/app/ui/V106SmartTubePlayer.kt": {
     "before": "c1dc152768a6bf47d2f5bdef345fb138d7da0486c19a6feb1deb8e84e41713b9",
@@ -353,6 +357,6 @@
   },
   "app/src/main/assets/epi_ui_translations.tsv": {
     "before": null,
-    "after": "a0728389ba8a2fcc33fe6094b80018180b20ca0c8d81ed646b92a30ea0c6c335"
+    "after": "71956753c1252764bc50600036eec8b5f02fa5efff03dcdd82a5e30f40272164"
   }
 }
