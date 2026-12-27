@@ -53,3 +53,16 @@ class ContextReports(Base):
         b,r=self.send(issue="epg_wrong",context={"kind":"live","scope":"single","title":"Canale 5"})
         self.assertEqual(r.status_code,200)
         self.assertNotEqual(self.case_of(a),self.case_of(b))
+
+    def test_all_languages_render_both_roles(self):
+        for role, client, routes in (
+            ("admin", self.admin, ("", "/support", "/mitteilungen", "/nachrichten")),
+            ("reseller", self.a, ("", "/support", "/mitteilungen", "/nachrichten/dialog")),
+        ):
+            for language in ("de", "en", "it", "tr", "pl"):
+                r=I.post(client,"/"+role+"/sprache",lang=language,return_to="/"+role)
+                self.assertEqual(r.status_code,303)
+                for route in routes:
+                    result=client.get("/"+role+route)
+                    self.assertEqual(result.status_code,200)
+                    self.assertIn(f'lang="{language}"',result.get_data(as_text=True))
