@@ -17,9 +17,9 @@ sender banner, no permanent overlay, no change to default zap priority.
 | Area | Scope | State |
 |---|---|---|
 | Data and control core | Isolated SQLite, bounded consent-driven data, settings revisions, safe command states, grouping, reports | Implemented; store/signature unit tests passed |
-| Server/API | Existing pairing auth, signed envelopes, protected CSRF dashboard, summaries, support status | Implemented draft; route CI required; no live deployment |
-| App transport/security | Fixed HTTPS endpoint, pinned RSA public key, audience/expiry, replay journal, scoped execution, real foreground checks/Not-Aus | Open |
-| Support UX | 4 simple/3 senior choices, optional secondary selection, confirm data, local queue, status, home and banner access, outside-app form | Open |
+| Server/API | Existing pairing auth, signed envelopes, protected CSRF dashboard, summaries, support status | Implemented; 18 store, signature and Flask API tests passed; no live deployment |
+| App transport/security | Fixed HTTPS endpoint, pinned RSA public key, audience/expiry, replay journal, scoped execution, real foreground checks/Not-Aus | HTTPS and pinned verification implemented; remote executor not yet wired; Android QA pending |
+| Support UX | 4 simple/3 senior choices, optional secondary selection, confirm data, local queue, status, home and banner access, outside-app form | On-device support picker, confirm, bounded paired offline queue, status, quick menu, senior home, settings and playback info implemented; UI QA and remaining entry points pending |
 | SmartStream | Existing single connection, priority arbitration, same station alternatives, +1 exclusion, RAW/VIP preserved, manual banner focus, learned ranking | Open |
 | Automatic diagnosis/repair | Network & player checks, bounded retry, last known good, safe restore, test stream from own authorized source, outcome feedback | Open |
 | Setup and protection | Profiles, constrained senior settings, recovery mode, secure device swap, optional authorized helper, training | Open |
@@ -54,3 +54,7 @@ Use the already verified 2.0.5 pipeline's checksum-pinned canonical source,
 apply its existing 2.0.3 startup/series, managed app-updates, 2.0.4 posters and
 2.0.5 shelf overlays. Do not copy stale dashboard source to production.
 No existing release is modified by this QA branch.
+
+### Android QA track
+
+Private compile, existing unit suite, EpiCare signature checks and debug assembly only. No official signing, release publication or updater promotion. A blank pin deliberately disables API access in internal builds.
