@@ -1,0 +1,26 @@
+{% set sm = (v1100_states|default({}, true)).get(device.id) %}
+{% if sm %}
+<form method="post" action="{{ url_for('v1100_set_mode', device_id=device.id) }}" aria-label="Seniorenmodus für {{ device.display_name or device.device_id }}"
+      style="grid-column:1/-1;flex:1 0 100%;box-sizing:border-box;min-width:0;display:flex;align-items:center;flex-wrap:wrap;gap:8px;padding:10px;border:1px solid #274159;border-radius:9px;background:#101c2b">
+  <input type="hidden" name="owner" value="{{ sm.customer_id }}">
+  <input type="hidden" name="revision" value="{{ sm.revision }}">
+  <div style="flex:1 1 200px;display:grid;gap:4px;min-width:0;justify-items:start">
+    <label for="simple-mode-{{ device.id }}" style="font-size:14px;line-height:1.3;color:#f0f7ff"><strong>Seniorenmodus</strong></label>
+    {% if sm.reported_revision == sm.revision %}
+      <span class="sync-state ok" title="Zuletzt geändert am {{ sm.reported_at }}">Gerät meldet {{ 'Ein' if sm.reported else 'Aus' }}</span>
+    {% elif sm.revision %}
+      <span class="sync-state pending" style="white-space:normal">Bestätigung ausstehend{% if sm.reported is not none %} · zuletzt {{ 'Ein' if sm.reported else 'Aus' }}{% endif %}</span>
+    {% else %}
+      <span style="font-size:11px;line-height:1.4;color:#bbccde">Noch keine Rückmeldung · ab App 1.1</span>
+    {% endif %}
+  </div>
+  <div style="display:flex;flex:1 1 252px;min-width:0;flex-wrap:wrap;gap:7px;align-items:center">
+    <select name="policy" id="simple-mode-{{ device.id }}" style="min-width:0;flex:2 1 144px;min-height:40px;max-width:100%;padding:6px 8px;font-size:13px;border-radius:7px;color:#eff8ff;background:#15263e;border:1px solid #6889ab">
+      {% for value, label in [('local', 'Am Gerät wählen'), ('on', 'Einschalten'), ('off', 'Ausschalten')] %}
+        <option value="{{ value }}" {% if sm.policy == value %}selected{% endif %}>{{ label }}</option>
+      {% endfor %}
+    </select>
+    <button type="submit" class="button button-secondary button-small" style="flex:1 1 94px;width:auto;min-height:40px;font-size:12px">Übernehmen</button>
+  </div>
+</form>
+{% endif %}
