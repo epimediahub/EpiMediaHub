@@ -1,0 +1,28 @@
+name: EpiCare 2.1 – internal integration QA (no publication)
+on:
+  push:
+    branches: [feature/epicare-2.1-complete]
+    paths:
+      - 'server/epicare/**'
+      - '.github/workflows/epicare-21-internal-qa.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  backend-qa:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install locked test dependencies
+        run: python -m pip install --disable-pip-version-check Flask==3.1.1 cryptography==45.0.7
+      - name: Run EpiCare database, signature and route integration tests
+        working-directory: server/epicare
+        run: python -m unittest -v
+      - name: Syntax check
+        run: python -m compileall -q server/epicare

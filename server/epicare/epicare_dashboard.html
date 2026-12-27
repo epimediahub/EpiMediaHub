@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="de">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EpiCare – EpiMediaHub</title>
+<style>
+:root{color-scheme:dark;--bg:#0b111c;--panel:#131e30;--muted:#aab8cf;--accent:#77b7ff;--line:#2b3c54}
+*{box-sizing:border-box} body{margin:0;background:var(--bg);color:#f3f6fa;font:15px/1.5 system-ui,sans-serif}
+main{max-width:1180px;margin:auto;padding:20px} header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+h1{font-size:clamp(23px,5vw,34px);margin:0} h2{margin:0 0 12px;font-size:19px} a{color:var(--accent)}
+section{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;margin:18px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:12px}.muted{color:var(--muted)}
+.table-scroll{overflow:auto} table{width:100%;border-collapse:collapse;min-width:500px} th,td{padding:9px;text-align:left;border-bottom:1px solid var(--line);white-space:nowrap}
+form{display:flex;gap:8px;align-items:center;flex-wrap:wrap} label{display:flex;gap:6px;align-items:center}
+select,button,input{font:inherit;background:#182941;color:#f3f6fa;border:1px solid #405977;border-radius:8px;padding:8px;min-width:0;max-width:100%}
+button{color:#fff;background:#234b7a;cursor:pointer}.off{color:#ffcca3}.on{color:#a7e6bf}.flag{padding:10px;border:1px solid var(--line);border-radius:8px;justify-content:space-between}
+caption{text-align:left;color:var(--muted);padding:4px} strong{font-weight:650}
+</style></head>
+<body><main>
+<header><h1>EpiCare</h1><a href="/admin">Zum Dashboard</a></header>
+{% for category,message in get_flashed_messages(with_categories=true) %}<section role="status">{{message}}</section>{% endfor %}
+<section><h2>Übersicht · letzte 24 Stunden</h2>
+<div class="grid">
+  <div><strong>{{daily.incidents|length}}</strong><div class="muted">Vorfälle im Berichtsfenster (max. 100)</div></div>
+  <div><strong>{{devices|length}}</strong><div class="muted">Erfasste Geräte (max. 200)</div></div>
+  <div><strong>{{daily.issues|sum(attribute='n')}}</strong><div class="muted">Fehlermeldungen</div></div>
+</div></section>
+<section><h2>Vorfälle</h2><p class="muted">Gruppierung nach Fehler, Version und Plattform; keine bestätigte Ursachenanalyse.</p>
+<div class="table-scroll"><table><thead><tr><th>Vorfall</th><th>Status</th><th>Kunden</th><th>Meldungen</th><th>Aktion</th></tr></thead><tbody>
+{% for i in daily.incidents %}<tr><td>{{i.id[:8]}}</td><td>{{i.status}}</td><td>{{i.customers}}</td><td>{{i.reports}}</td><td>
+<form method="post"><input type="hidden" name="_epicare_csrf" value="{{csrf}}"><input type="hidden" name="action" value="resolve"><input type="hidden" name="incident" value="{{i.id}}"><select name="status"><option value="working">In Bearbeitung</option><option value="resolved">Gelöst</option><option value="open">Offen</option></select><button>Speichern</button></form>
+</td></tr>{% else %}<tr><td colspan="5">Keine Vorfälle im Berichtsfenster.</td></tr>{% endfor %}</tbody></table></div></section>
+<section><h2>Geräte und Fernwartung</h2><p class="muted">Nur gekoppelte Geräte. Letzter Kontakt ist kein Live-Status.</p>
+<div class="table-scroll"><table><thead><tr><th>Gerät</th><th>Plattform</th><th>Version</th><th>Diagnose-Zustimmung</th><th>Befehl</th></tr></thead><tbody>
+{% for d in devices %}<tr><td>#{{d.device}}</td><td>{{d.platform}}</td><td>{{d.version}} · {{d.build}}</td><td>{{'Ja' if d.consent else 'Nein'}}</td><td>
+<form method="post"><input type="hidden" name="_epicare_csrf" value="{{csrf}}"><input type="hidden" name="action" value="command"><input type="hidden" name="device" value="{{d.device}}">
+<select name="command"><option value="diagnose">Diagnose</option><option value="refresh_playlist">Playlist aktualisieren</option><option value="refresh_epg">EPG aktualisieren</option><option value="refresh_vod">Videothek aktualisieren</option><option value="restore_good">Letzten guten Zustand wiederherstellen</option><option value="clear_owned_cache">App-Cache neu aufbauen</option></select>
+<label><input name="confirm" type="checkbox" value="BESTÄTIGEN" required>Bestätigen</label><button>Auftrag</button></form>
+</td></tr>{% else %}<tr><td colspan="5">Noch keine EpiCare-Geräte.</td></tr>{% endfor %}</tbody></table></div></section>
+<section><h2>Funktionssteuerung / Not-Aus</h2><div class="grid">
+{% for flag,enabled in flags|dictsort %}<form class="flag" method="post"><input type="hidden" name="_epicare_csrf" value="{{csrf}}"><input type="hidden" name="action" value="flag"><input type="hidden" name="flag" value="{{flag}}"><input type="hidden" name="enabled" value="{{'off' if enabled else 'on'}}"><span><strong>{{flag}}</strong> <span class="{{'on' if enabled else 'off'}}">{{'Aktiv' if enabled else 'Aus'}}</span></span><label><input name="confirm" type="checkbox" value="BESTÄTIGEN" required>Bestätigen</label><button>{{'Aus' if enabled else 'Ein'}}</button></form>{% endfor %}
+</div></section>
+<section><h2>Berichte</h2><div class="grid">
+{% for period,report in [('Tagesbericht',daily),('Wochenbericht',weekly)] %}
+<div><h3>{{period}}</h3><div class="table-scroll"><table style="min-width:220px"><thead><tr><th>Ereignis</th><th>Anzahl</th></tr></thead><tbody>{% for r in report.events %}<tr><td>{{r.event}}</td><td>{{r.n}}</td></tr>{% endfor %}{% for r in report.commands %}<tr><td>Aufträge · {{r.status}}</td><td>{{r.n}}</td></tr>{% endfor %}</tbody></table></div></div>{% endfor %}
+</div></section>
+</main></body></html>
