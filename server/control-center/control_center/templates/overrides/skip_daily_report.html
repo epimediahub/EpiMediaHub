@@ -2,7 +2,7 @@
 {% block title %}EpiScene Tagesbericht{% endblock %}
 {% block body_class %}legacy{% if request.args.get('embedded') %} embedded{% endif %}{% endblock %}
 {% block content %}
-<p class="crumbs"><a href="{{ url_for('v082_skip_dashboard') }}" target="_top">EpiScene</a></p>
+<p class="crumbs"><a href="{{ url_for('v082_skip_dashboard') }}" target="_top">{{ _("EpiScene") }}</a></p>
 <div class="head"><h1>Tagesbericht</h1></div>
 <nav class="tabs" aria-label="Berichte"><a href="{{ url_for('episcene_report_page') }}" aria-current="page" target="_top">Tagesbericht</a><a href="{{ url_for('episcene_period_page',unit='day') }}" target="_top">Freigabediagnose</a><a href="{{ url_for('episcene_period_page',unit='week') }}" target="_top">Woche</a><a href="{{ url_for('episcene_period_page',unit='month') }}" target="_top">Monat</a></nav>
 <form class="tools" method="get"><label>Berichtsdatum<select name="day" aria-label="Berichtsdatum">{% for day in days %}<option value="{{ day }}" {% if report and report.day==day %}selected{% endif %}>{{ day }}</option>{% endfor %}</select></label><button type="submit">Bericht anzeigen</button></form>

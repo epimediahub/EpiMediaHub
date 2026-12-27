@@ -42,6 +42,8 @@ CREATE TABLE IF NOT EXISTS cc_cases(
 CREATE INDEX IF NOT EXISTS cc_cases_reseller ON cc_cases(reseller,status,updated);
 CREATE INDEX IF NOT EXISTS cc_cases_queue ON cc_cases(level,status,updated);
 CREATE INDEX IF NOT EXISTS cc_cases_device ON cc_cases(device,issue,created);
+CREATE TABLE IF NOT EXISTS cc_report_context(report TEXT PRIMARY KEY, digest TEXT NOT NULL, details TEXT NOT NULL, created INTEGER NOT NULL);
+CREATE TABLE IF NOT EXISTS cc_case_context(case_id TEXT PRIMARY KEY, digest TEXT NOT NULL, details TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS cc_case_reports(report TEXT PRIMARY KEY, case_id TEXT NOT NULL, created INTEGER NOT NULL);
 CREATE INDEX IF NOT EXISTS cc_case_reports_case ON cc_case_reports(case_id);
 CREATE TABLE IF NOT EXISTS cc_history(id INTEGER PRIMARY KEY AUTOINCREMENT, case_id TEXT NOT NULL, created INTEGER NOT NULL,
@@ -72,7 +74,7 @@ CREATE TABLE IF NOT EXISTS cc_alerts(id INTEGER PRIMARY KEY AUTOINCREMENT, audie
 CREATE UNIQUE INDEX IF NOT EXISTS cc_alerts_once ON cc_alerts(audience,kind,case_id) WHERE acknowledged=0;
 CREATE TABLE IF NOT EXISTS cc_prefs(audience INTEGER PRIMARY KEY, quiet_from INTEGER NOT NULL, quiet_to INTEGER NOT NULL);
 """
-TABLES = ("cc_cases", "cc_case_reports", "cc_history", "cc_escalations", "cc_questions", "cc_commands", "cc_updates",
+TABLES = ("cc_report_context", "cc_case_context", "cc_cases", "cc_case_reports", "cc_history", "cc_escalations", "cc_questions", "cc_commands", "cc_updates",
           "cc_permissions", "cc_origins", "cc_confirmations", "cc_known", "cc_alerts", "cc_prefs")
 
 
@@ -248,10 +250,13 @@ class SupportStore:
                 self._pruned = self.now
 
     def _adopt(self, c, con, report):
-        twin = c.execute(f"""SELECT * FROM cc_cases WHERE device=? AND customer=? AND issue=? AND
+        ctx = c.execute("SELECT digest,details FROM cc_report_context WHERE report=?", (report["id"],)).fetchone()
+        digest = ctx["digest"] if ctx else ""
+        twin = c.execute(f"""SELECT k.* FROM cc_cases k LEFT JOIN cc_case_context x ON x.case_id=k.id
+            WHERE device=? AND customer=? AND issue=? AND COALESCE(x.digest,'')=? AND
             (status IN {OPEN_SQL} OR (status='resolved' AND resolved>? AND solution NOT IN ('device_moved','device_removed')))
             ORDER BY created DESC LIMIT 1""",
-                         (report["device"], report["customer"], report["issue"], self.now - MERGE_REOPEN)).fetchone()
+                         (report["device"], report["customer"], report["issue"], digest, self.now - MERGE_REOPEN)).fetchone()
         if twin:
             c.execute("INSERT INTO cc_case_reports VALUES(?,?,?)", (report["id"], twin["id"], report["created"]))
             if twin["status"] == "resolved":
@@ -271,6 +276,8 @@ class SupportStore:
                   (case_id, report["device"], report["customer"], report["issue"], report["incident"], report["diag"],
                    level, route.reseller, route.reason, report["created"], self.now))
         c.execute("INSERT INTO cc_case_reports VALUES(?,?,?)", (report["id"], case_id, report["created"]))
+        if ctx:
+            c.execute("INSERT INTO cc_case_context VALUES(?,?,?)",(case_id,digest,ctx["details"]))
         case = c.execute("SELECT * FROM cc_cases WHERE id=?", (case_id,)).fetchone()
         self._log(c, case, "customer", None, "created", scope=route.reseller, reason=route.reason)
         self._alert(c, route.reseller, "new_case", case_id)
@@ -308,9 +315,10 @@ class SupportStore:
     def _prune(self, c):
         old = self.now - RETENTION
         for (cid,) in c.execute("SELECT id FROM cc_cases WHERE status='resolved' AND resolved<?", (old,)).fetchall():
-            for table in ("cc_case_reports", "cc_history", "cc_escalations", "cc_questions", "cc_commands", "cc_updates", "cc_alerts"):
+            for table in ("cc_case_context", "cc_case_reports", "cc_history", "cc_escalations", "cc_questions", "cc_commands", "cc_updates", "cc_alerts"):
                 c.execute(f"DELETE FROM {table} WHERE case_id=?", (cid,))
             c.execute("DELETE FROM cc_cases WHERE id=?", (cid,))
+        c.execute("DELETE FROM cc_report_context WHERE report NOT IN (SELECT id FROM reports)")
         c.execute("DELETE FROM cc_alerts WHERE created<?", (old,))
         c.execute("DELETE FROM cc_known WHERE incident NOT IN (SELECT id FROM incidents)")
 
@@ -346,7 +354,8 @@ class SupportStore:
             params = (reseller,)
         with self.db() as con, self.store.tx() as c:
             rows = [dict(r) for r in c.execute(f"""SELECT k.*,(SELECT COUNT(*) FROM cc_case_reports m WHERE m.case_id=k.id) reports,
-                EXISTS(SELECT 1 FROM cc_known n WHERE n.incident=k.incident) known FROM cc_cases k WHERE {clause}
+                EXISTS(SELECT 1 FROM cc_known n WHERE n.incident=k.incident) known,
+                COALESCE((SELECT details FROM cc_case_context x WHERE x.case_id=k.id),'{{}}') context FROM cc_cases k WHERE {clause}
                 ORDER BY priority DESC,CASE status WHEN 'reopened' THEN 0 WHEN 'escalated' THEN 1 WHEN 'new' THEN 2 ELSE 3 END,updated DESC LIMIT ?""",
                                                (*params, limit))]
             if reseller is not None:   # auch gelöste Fälle verschwinden, sobald die Zuständigkeit endet
@@ -354,6 +363,7 @@ class SupportStore:
                 rows = [r for r in rows if live[r["device"]].reseller == reseller and live[r["device"]].customer == r["customer"]]
         for row in rows:
             row["diag"] = json.loads(row["diag"])
+            row["context"] = json.loads(row["context"])
         return rows
 
     def counts(self, reseller=None):
@@ -375,6 +385,8 @@ class SupportStore:
         with self.db() as con, self.store.tx() as c:
             row = self._case(c, con, case_id, reseller)
             case = dict(row, diag=json.loads(row["diag"]))
+            ctx=c.execute("SELECT details FROM cc_case_context WHERE case_id=?",(case_id,)).fetchone()
+            case["context"]=json.loads(ctx[0]) if ctx else {}
             scope, params = ("AND scope=?", (case_id, reseller)) if reseller is not None else ("", (case_id,))
             case["history"] = [dict(r, detail=json.loads(r["detail"])) for r in c.execute(
                 f"SELECT * FROM cc_history WHERE case_id=? {scope} ORDER BY id DESC", params)]
@@ -676,7 +688,7 @@ class SupportStore:
                 FROM incidents i JOIN cc_cases k ON k.incident=i.id AND k.status IN {OPEN_SQL} LEFT JOIN cc_known n ON n.incident=i.id
                 GROUP BY i.id ORDER BY customers DESC,i.last_seen DESC LIMIT 100""")]
         for r in rows:
-            issue, build, platform, error = json.loads(r.pop("fingerprint"))
+            issue, build, platform, error = json.loads(r.pop("fingerprint"))[:4]
             r.update(issue=issue, build=build, platform=platform, error=error)
         return rows
 
@@ -709,10 +721,13 @@ class SupportStore:
         with self.store.tx() as c:
             out = []
             for k in c.execute("SELECT * FROM cc_cases WHERE device=? AND customer=? ORDER BY updated DESC LIMIT 20", (device, customer)).fetchall():
-                q = c.execute("SELECT id,template FROM cc_questions WHERE case_id=? AND state='open'", (k["id"],)).fetchone()
-                state = "resolved" if k["status"] == "resolved" else "question" if q else "working"
-                out.append({"id": k["id"], "issue": k["issue"], "state": state, "text": K.CUSTOMER_TEXT[state], "created": k["created"],
-                            "question": {"id": q["id"], "text": K.QUESTIONS[q["template"]]} if q else None})
+                q = c.execute("SELECT id,template FROM cc_questions WHERE case_id=? AND state='open' AND expires>?", (k["id"],self.now)).fetchone()
+                ctx = c.execute("SELECT details FROM cc_case_context WHERE case_id=?", (k["id"],)).fetchone()
+                state = ("resolved" if k["status"]=="resolved" else "question" if q else
+                         "forwarded" if k["status"]=="escalated" else "received" if k["status"] in ("new","reopened") else "working")
+                out.append({"id":k["id"],"issue":k["issue"],"state":state,"text":K.CUSTOMER_TEXT[state],"created":k["created"],
+                            "context":json.loads(ctx[0]) if ctx else {},
+                            "question":{"id":q["id"],"template":q["template"],"text":K.QUESTIONS[q["template"]]} if q else None})
             return out
 
     def answer(self, device, customer, question, answer):

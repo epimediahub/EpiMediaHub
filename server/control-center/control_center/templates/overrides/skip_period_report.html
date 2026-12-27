@@ -1,8 +1,8 @@
 {% extends "cc/base.html" %}
-{% block title %}EpiScene {{ titles[unit] }}{% endblock %}
+{% block title %}{{ _("EpiScene") }} {{ titles[unit] }}{% endblock %}
 {% block body_class %}legacy{% endblock %}
 {% block content %}
-<p class="crumbs"><a href="{{ url_for('v082_skip_dashboard') }}">EpiScene</a></p>
+<p class="crumbs"><a href="{{ url_for('v082_skip_dashboard') }}">{{ _("EpiScene") }}</a></p>
 <div class="head"><h1>{{ titles[unit] }}</h1></div>
 <nav class="tabs" aria-label="Berichte"><a href="{{ url_for('episcene_report_page') }}">Tagesbericht</a>{% for key,title in titles.items() %}<a href="{{ url_for('episcene_period_page',unit=key) }}"{% if key==unit %} aria-current="page"{% endif %}>{{ title }}</a>{% endfor %}</nav>
   {% if report %}
@@ -72,7 +72,7 @@
   {% if report.candidate_decisions %}
   <section class="card"><h2>Freigabeentscheidungen</h2>
     <details><summary>{{ report.candidate_decisions|length }} eindeutige Kandidaten</summary>
-    <div class="scroll" tabindex="0"><table><thead><tr><th>Marker</th><th>Playlist</th><th>Abschnitt</th><th>Ergebnis</th><th>Manuelle Referenzen</th></tr></thead>
+    <div class="scroll" tabindex="0"><table><thead><tr><th>Marker</th><th>{{ _("Playlist") }}</th><th>Abschnitt</th><th>Ergebnis</th><th>Manuelle Referenzen</th></tr></thead>
     <tbody>{% for item in report.candidate_decisions[:150] %}<tr><th scope="row">#{{ item.record_id }}</th>
       <td>{{ report.playlists.get(item.playlist_id|string,{}).get('name','Offen') }}</td><td>{{ segments.get(item.segment_type,item.segment_type) }}</td>
       <td>{% if item.outcome=='approved' %}Freigegeben{% else %}{{ reasons.get(item.first_blocker,item.first_blocker) }}{% endif %}</td>

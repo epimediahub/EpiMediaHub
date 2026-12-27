@@ -1,7 +1,7 @@
 {% extends "cc/base.html" %}
-{% block title %}Domainwechsel{% endblock %}
+{% block title %}{{ _("Domainwechsel") }}{% endblock %}
 {% block content %}
-<div class="head"><h1>Domainwechsel</h1></div>
+<div class="head"><h1>{{ _("Domainwechsel") }}</h1></div>
 <p class="sub">Eine Provider-Domain zentral in allen verwalteten Kunden-Playlists ersetzen. Zugangsdaten, Ports und URL-Pfade bleiben unverändert.</p>
 <section class="panel stack">
 <h2>Umstellung vorbereiten</h2>
@@ -17,7 +17,7 @@
 <section class="panel stack">
 <h2>Vorschau</h2>
 <p class="domain-pair"><strong>{{ old }}</strong><span>nach</span><strong>{{ new }}</strong></p>
-<div class="domain-stats"><div><strong>{{ preview.customers }}</strong><span>Kunden</span></div><div><strong>{{ preview.devices }}</strong><span>aktive Geräte</span></div><div><strong>{{ preview.playlists }}</strong><span>Playlists</span></div></div>
+<div class="domain-stats"><div><strong>{{ preview.customers }}</strong><span>{{ _("Kunden") }}</span></div><div><strong>{{ preview.devices }}</strong><span>aktive Geräte</span></div><div><strong>{{ preview.playlists }}</strong><span>Playlists</span></div></div>
 {% if preview.records %}
 <details><summary>Betroffene Kunden anzeigen</summary><ul>{% for name in preview.names[:50] %}<li>{{ name }}</li>{% endfor %}</ul>{% if preview.customers>50 %}<p>und {{ preview.customers-50 }} weitere.</p>{% endif %}</details>
 <p>Die Konfiguration wird beim nächsten Geräte-Sync übernommen. Geräte, die offline sind, folgen später. Lokal hinzugefügte Playlists und historische Backups bleiben unverändert.</p>
@@ -34,7 +34,7 @@
 {% for r in rows %}
 <article class="domain-history">
 <p class="domain-pair"><strong>{{ r.old_host }}</strong><span>nach</span><strong>{{ r.new_host }}</strong></p>
-<p class="sub">{{ r.created|cc_when }} · {{ r.customers }} Kunden · {{ r.devices }} Geräte</p>
+<p class="sub">{{ r.created|cc_when }} · {{ r.customers }} Kunden · {{ r.devices }} {{ _("Geräte") }}</p>
 {% if r.rolled_back %}<p>Zurückgenommen am {{ r.rolled_back|cc_when }}</p>{% else %}
 <form method="post" data-confirm="Diese Domain-Umstellung rückgängig machen? Bei zwischenzeitlichen Änderungen wird der Vorgang sicher abgebrochen." data-danger>
 <input type="hidden" name="action" value="rollback"><input type="hidden" name="id" value="{{ r.id }}"><input type="hidden" name="confirm" value="yes"><button type="submit">Rückgängig machen</button></form>{% endif %}

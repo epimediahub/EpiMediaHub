@@ -37,7 +37,7 @@ def install_support(app, db, support, authenticate, campaign):
         if issue in K.ISSUES:
             rows = [r for r in rows if r["issue"] == issue]
         if term:
-            rows = [r for r in rows if term in f"{r['customer_name']} {r['device_name']} {r['id'][:8]} {r['reseller_name'] or ''}".casefold()]
+            rows = [r for r in rows if term in f"{r['customer_name']} {r['device_name']} {r['id'][:8]} {r['reseller_name'] or ''} {r.get('context',{}).get('title','')} {r.get('context',{}).get('playlist','')}".casefold()]
         return render_template("cc/inbox.html", role=role, view=view, views=VIEWS[role], rows=rows, counts=support.counts(reseller), q=term, issue=issue, quiet=support.alerts(reseller))
 
     def case(role, case_id):
@@ -219,7 +219,7 @@ def install_support(app, db, support, authenticate, campaign):
         if request.method == "POST" and response.status_code == 200 and request.path in ("/v1/device/epicare", "/epicare/help"):
             try:
                 body = request.get_json(silent=True) if request.is_json else None
-                if request.path == "/epicare/help" or (isinstance(body, dict) and body.get("action") == "report"):
+                if request.path == "/epicare/help" or (isinstance(body, dict) and body.get("action") in ("report","report_context")):
                     support.sync()
             except Exception:      # die Meldung ist gespeichert, der nächste Aufruf holt die Zuordnung nach
                 app.logger.exception("control center: routing deferred")

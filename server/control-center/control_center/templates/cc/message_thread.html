@@ -1,5 +1,5 @@
 {% extends "cc/base.html" %}
-{% block title %}Nachrichten{% endblock %}
+{% block title %}{{ _("Nachrichten") }}{% endblock %}
 {% block content %}
 <div class="head"><h1>{{ partner.name if role=='admin' else 'Nachrichten an EpiMediaHub' }}</h1>{% if role=='admin' %}<a href="/admin/nachrichten">Alle Gespräche</a>{% endif %}</div>
 <section class="panel stack" aria-label="Gespräch">

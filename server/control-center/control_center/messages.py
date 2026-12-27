@@ -244,6 +244,16 @@ def install_messages(app,db,store,support,authenticate,signer):
         body=request.get_json(silent=True)
         if not isinstance(body,dict):return original()
         action=body.get("action")
+        if action=="report_context":
+            from .report_context import submit
+            auth=request.headers.get("Authorization","")
+            with db() as con:row=authenticate(con,auth)
+            if row is None or str(row[2]).lower() not in ANDROID:return jsonify(error="device_not_authorized"),401
+            try:
+                if set(body)!={"action","payload"}:raise Refused("invalid")
+                result=submit(store,int(row[0]),int(row[1]),audience(auth[7:].strip()),body["payload"])
+                return jsonify(result)
+            except (ValueError,TypeError,NotFound):return jsonify(error="invalid_or_unavailable"),400
         if action=="notice_ack":
             auth=request.headers.get("Authorization","")
             with db() as con:row=authenticate(con,auth)
@@ -270,6 +280,7 @@ def install_messages(app,db,store,support,authenticate,signer):
             signed=json.loads(unb64(data["envelope"]["body"]))
             if signed["aud"]!=aud or signed["kind"]!="snapshot":return response
             snap=signed["payload"]
+            snap["support_context"]=1
             snap["notices"]=msg.fetch(int(row[0]),int(row[1]),aud)
             data["envelope"]=signer.sign("snapshot",aud,store.clock(),snap)
             return jsonify(data)

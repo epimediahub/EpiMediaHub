@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="de">
+<html lang="{{ cc_language }}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -9,27 +9,28 @@
 {% block head %}{% endblock %}
 </head>
 <body class="{% if cc %}with-nav{% endif %} {% block body_class %}{% endblock %}">
-<a class="skip-link" href="#inhalt">Zum Inhalt springen</a>
+<a class="skip-link" href="#inhalt">{{ _("Zum Inhalt springen") }}</a>
 {% include "cc/icons.html" %}
 {% if cc %}
-<aside class="side" aria-label="Hauptnavigation">
+<aside class="side" aria-label="{{ _('Hauptnavigation') }}">
   <a class="brand" href="{{ cc.home }}">{% include "brand_mark_v081.html" %}</a>
   <nav>{% for n in cc.nav %}<a href="{{ n.href }}" {% if n.active %}aria-current="page"{% endif %}><svg aria-hidden="true"><use href="#n-{{ n.icon }}"/></svg><span>{{ n.label }}</span>{% if n.icon=='message' %}<b class="count" data-message-count {% if not cc.message_count %}hidden{% endif %}>{{ cc.message_count }}</b>{% endif %}{% if n.icon=='support' and cc.todo %}<b class="count" data-support-count>{{ cc.todo }}<span class="sr"> zu erledigen</span></b>{% endif %}</a>{% endfor %}</nav>
-  <div class="side-foot"><span class="account">{{ cc.name }}</span><form method="post" action="{{ cc.logout }}"><button class="link" type="submit">Abmelden</button></form></div>
+  <div class="side-foot">{% set lang_id="desktop" %}{% include "cc/locale_menu.html" %}<span class="account">{{ cc.name }}</span><form method="post" action="{{ cc.logout }}"><button class="link" type="submit">{{ _("Abmelden") }}</button></form></div>
 </aside>
-<header class="topbar"><a class="brand" href="{{ cc.home }}">{% include "brand_mark_v081.html" %}</a><span class="account">{{ cc.name }}</span></header>
+<header class="topbar"><a class="brand" href="{{ cc.home }}">{% include "brand_mark_v081.html" %}</a><div class="top-tools"><span class="account">{{ cc.name }}</span>{% set lang_id="mobile" %}{% include "cc/locale_menu.html" %}</div></header>
 {% endif %}
 <main id="inhalt" tabindex="-1">
-{% with messages = get_flashed_messages(with_categories=true) %}{% if messages %}<div class="flashes">{% for category, message in messages %}<p class="flash {{ category }}" role="{{ 'alert' if category in ('error','warning') else 'status' }}">{{ message }}</p>{% endfor %}</div>{% endif %}{% endwith %}
+{% if not cc %}{% set lang_id="login" %}{% include "cc/locale_menu.html" %}{% endif %}
+{% with messages = get_flashed_messages(with_categories=true) %}{% if messages %}<div class="flashes">{% for category, message in messages %}<p class="flash {{ category }}" role="{{ 'alert' if category in ('error','warning') else 'status' }}">{{ _(message) }}</p>{% endfor %}</div>{% endif %}{% endwith %}
 {% block content %}{% endblock %}
 </main>
 {% if cc %}
-<nav class="bottom" aria-label="Schnellzugriff">{% for n in cc.nav if n.primary %}<a href="{{ n.href }}" {% if n.active %}aria-current="page"{% endif %}><svg aria-hidden="true"><use href="#n-{{ n.icon }}"/></svg><span>{{ n.label }}</span>{% if n.icon=='message' %}<b class="count" data-message-count {% if not cc.message_count %}hidden{% endif %}>{{ cc.message_count }}</b>{% endif %}{% if n.icon=='support' and cc.todo %}<b class="count" data-support-count>{{ cc.todo }}<span class="sr"> zu erledigen</span></b>{% endif %}</a>{% endfor %}<button type="button" data-open="mehr"><svg aria-hidden="true"><use href="#n-more"/></svg><span>Mehr</span><b class="count" data-message-count {% if not cc.message_count %}hidden{% endif %}>{{ cc.message_count }}</b></button></nav>
-<dialog id="mehr" class="sheet" aria-label="Weitere Bereiche"><header><h2>Weitere Bereiche</h2><button type="button" class="ghost" data-close>Schließen</button></header>
+<nav class="bottom" aria-label="{{ _('Schnellzugriff') }}">{% for n in cc.nav if n.primary %}<a href="{{ n.href }}" {% if n.active %}aria-current="page"{% endif %}><svg aria-hidden="true"><use href="#n-{{ n.icon }}"/></svg><span>{{ n.label }}</span>{% if n.icon=='message' %}<b class="count" data-message-count {% if not cc.message_count %}hidden{% endif %}>{{ cc.message_count }}</b>{% endif %}{% if n.icon=='support' and cc.todo %}<b class="count" data-support-count>{{ cc.todo }}<span class="sr"> zu erledigen</span></b>{% endif %}</a>{% endfor %}<button type="button" data-open="mehr"><svg aria-hidden="true"><use href="#n-more"/></svg><span>{{ _("Mehr") }}</span><b class="count" data-message-count {% if not cc.message_count %}hidden{% endif %}>{{ cc.message_count }}</b></button></nav>
+<dialog id="mehr" class="sheet" aria-label="{{ _('Weitere Bereiche') }}"><header><h2>{{ _("Weitere Bereiche") }}</h2><button type="button" class="ghost" data-close>{{ _("Schließen") }}</button></header>
 <nav>{% for n in cc.nav if not n.primary %}<a href="{{ n.href }}" {% if n.active %}aria-current="page"{% endif %}><svg aria-hidden="true"><use href="#n-{{ n.icon }}"/></svg><span>{{ n.label }}</span>{% if n.icon=="message" %}<b class="count" data-message-count {% if not cc.message_count %}hidden{% endif %}>{{ cc.message_count }}</b>{% endif %}</a>{% endfor %}</nav>
-<form method="post" action="{{ cc.logout }}"><button type="submit" class="wide">Abmelden</button></form></dialog>
+<form method="post" action="{{ cc.logout }}"><button type="submit" class="wide">{{ _("Abmelden") }}</button></form></dialog>
 {% endif %}
-<dialog id="bestaetigen" class="modal" aria-labelledby="bestaetigen-titel"><h2 id="bestaetigen-titel">Bitte bestätigen</h2><p data-confirm-text></p><p data-confirm-impact class="impact" hidden></p><div class="row end"><button type="button" class="ghost" data-close>Abbrechen</button><button type="button" class="primary" data-confirm-yes>Ausführen</button></div></dialog>
+<dialog id="bestaetigen" class="modal" aria-labelledby="bestaetigen-titel"><h2 id="bestaetigen-titel">{{ _("Bitte bestätigen") }}</h2><p data-confirm-text></p><p data-confirm-impact class="impact" hidden></p><div class="row end"><button type="button" class="ghost" data-close>{{ _("Abbrechen") }}</button><button type="button" class="primary" data-confirm-yes>{{ _("Ausführen") }}</button></div></dialog>
 <script src="{{ url_for('static', filename='control-center.js', v='3') }}" defer {% if cc %}data-alerts="{{ cc.alerts }}" data-message-alerts="{{ cc.message_url }}"{% endif %}></script>
 {% block scripts %}{% endblock %}
 </body>

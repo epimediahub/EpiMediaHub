@@ -1,9 +1,9 @@
 {% extends "cc/base.html" %}
-{% block title %}Vorfälle{% endblock %}
+{% block title %}{{ _("Vorfälle") }}{% endblock %}
 {% block content %}
-<div class="head"><h1>Support</h1></div>{% include "cc/support_tabs.html" %}
+<div class="head"><h1>{{ _("Support") }}</h1></div>{% include "cc/support_tabs.html" %}
 <p>Meldungen mit gleichem Fehlerbild, gleicher Version und Plattform innerhalb von 30 Minuten. Das ist ein Verdacht, keine bestätigte Ursache.</p>
-{% for i in rows %}<section class="panel" id="v-{{ i.id }}"><div class="head"><h2>{{ K.ISSUES.get(i.issue,i.issue) }}</h2><b>{{ i.customers }} {{ 'Kunde' if i.customers==1 else 'Kunden' }}</b></div><dl class="facts"><div><dt>Version</dt><dd>Build {{ i.build }} · {{ K.PLATFORMS.get(i.platform,i.platform) }}</dd></div><div><dt>Fehler</dt><dd>{{ K.ERRORS.get(i.error,i.error) }}</dd></div><div><dt>Offene Fälle</dt><dd>{{ i.cases }}{% if i.resellers>1 %}, verteilt auf {{ i.resellers }} Reseller{% endif %}</dd></div><div><dt>Zeitraum</dt><dd>{{ i.first_seen|cc_when }} bis {{ i.last_seen|cc_when }}</dd></div></dl>
+{% for i in rows %}<section class="panel" id="v-{{ i.id }}"><div class="head"><h2>{{ K.ISSUES.get(i.issue,i.issue) }}</h2><b>{{ i.customers }} {{ 'Kunde' if i.customers==1 else _('Kunden') }}</b></div><dl class="facts"><div><dt>Version</dt><dd>{{ _("Build") }} {{ i.build }} · {{ K.PLATFORMS.get(i.platform,i.platform) }}</dd></div><div><dt>Fehler</dt><dd>{{ K.ERRORS.get(i.error,i.error) }}</dd></div><div><dt>Offene Fälle</dt><dd>{{ i.cases }}{% if i.resellers>1 %}, verteilt auf {{ i.resellers }} {{ _("Reseller") }}{% endif %}</dd></div><div><dt>Zeitraum</dt><dd>{{ i.first_seen|cc_when }} bis {{ i.last_seen|cc_when }}</dd></div></dl>
 <form method="post" class="filters" action="/admin/support/vorfaelle/{{ i.id }}"><input type="hidden" name="aktion" value="known"><label>Hinweis für betroffene Reseller<input name="note" maxlength="160" value="{{ i.note or '' }}" placeholder="z. B. Ursache gefunden, Update folgt"></label><button type="submit">Hinweis speichern</button></form>
 <form method="post" action="/admin/support/vorfaelle/{{ i.id }}" data-confirm="Offene Fälle: {{ i.cases }}, betroffene Kunden: {{ i.customers }}. Alle werden als gelöst gemeldet, auch die bei Resellern."><input type="hidden" name="aktion" value="resolve"><input type="hidden" name="confirm" value="ja"><button type="submit">{{ 'Fall' if i.cases==1 else 'Alle ' ~ i.cases ~ ' Fälle' }} lösen</button></form></section>
 {% else %}<div class="panel calm"><p><strong>Keine offenen Vorfälle.</strong></p></div>{% endfor %}

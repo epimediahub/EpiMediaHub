@@ -24,17 +24,17 @@ ANCHOR = re.compile(r"(customer|device|reseller)-(\d+)\Z")
 NAV = {
     "admin": [
         ("Übersicht", "/admin", "home", True), ("Support", "/admin/support", "support", True),
-        ("Kunden", "/admin/kunden", "users", True), ("Geräte", "/admin/geraete", "device", True),
+        ("Kunden", "/admin/kunden", "users", True), ("Geräte", "/admin/geraete", "device", False),
         ("Reseller", "/admin/reseller", "shop", False), ("Lizenzen", "/admin/credits", "key", False),
         ("VPN", "/admin/vpn", "shield", False), ("App-Updates", "/admin/app-updates", "update", False),
         ("Fernwartung", "/admin/epicare", "tool", False), ("EpiScene", "/admin/skip", "scene", False),
-        ("Nachrichten", "/admin/nachrichten", "message", False), ("Kundenmitteilungen", "/admin/mitteilungen", "bell", False),
+        ("Nachrichten", "/admin/nachrichten", "message", False), ("Mitteilungen", "/admin/mitteilungen", "bell", True),
         ("Domainwechsel", "/admin/domainwechsel", "globe", False), ("System", "/admin/system", "pulse", False)],
     "reseller": [
         ("Übersicht", "/reseller", "home", True), ("Support", "/reseller/support", "support", True),
-        ("Kunden", "/reseller/kunden", "users", True), ("Geräte", "/reseller/geraete", "device", True),
+        ("Kunden", "/reseller/kunden", "users", True), ("Geräte", "/reseller/geraete", "device", False),
         ("Lizenzen", "/reseller/credits", "key", False), ("VPN", "/reseller/vpn", "shield", False), ("Nachrichten", "/reseller/nachrichten", "message", False),
-        ("Kundenmitteilungen", "/reseller/mitteilungen", "bell", False)],
+        ("Mitteilungen", "/reseller/mitteilungen", "bell", True)],
 }
 ALSO_ACTIVE = {"/admin/system": ("/admin/diagnostics",)}
 
@@ -88,7 +88,8 @@ def install_shell(app, db, support):
         if not who or getattr(request.url_rule, "endpoint", None) == "static":
             return {"cc": None}
         reseller = int(session["reseller_id"]) if who == "reseller" else None
-        name = "Administrator"
+        from .i18n import tr
+        name = tr("Administrator")
         if reseller is not None:
             with db() as con:
                 row = con.execute("SELECT name,branding_name FROM resellers WHERE id=? AND enabled=1", (reseller,)).fetchone()
@@ -109,7 +110,7 @@ def install_shell(app, db, support):
         except Exception:
             unread = 0
         return {"cc": {"message_count": unread, "message_url": f"/{who}/nachrichten/ungelesen", "role": who, "name": name, "todo": todo, "home": "/" + who,
-                       "nav": [dict(label=l, href=h, icon=i, primary=p, active=active(h)) for l, h, i, p in NAV[who]],
+                       "nav": [dict(label=tr(l), href=h, icon=i, primary=p, active=active(h)) for l, h, i, p in NAV[who]],
                        "logout": url_for("logout" if who == "admin" else "v080_reseller_logout"),
                        "alerts": f"/{who}/support/hinweise"}}
 

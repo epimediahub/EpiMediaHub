@@ -1,20 +1,21 @@
 {% extends "cc/base.html" %}{% import "cc/parts.html" as p with context %}
-{% block title %}Übersicht{% endblock %}
+{% block title %}{{ _("Übersicht") }}{% endblock %}
 {% block content %}
-<div class="head"><h1>Übersicht</h1><form class="search" role="search" action="/{{ role }}/kunden"><label class="sr" for="suche">Kunde, Gerät oder Playlist suchen</label><input id="suche" type="search" name="q" placeholder="Kunde, Gerät oder Playlist"><button type="submit">Suchen</button></form></div>
+<div class="head"><h1>{{ _("Übersicht") }}</h1><form class="search" role="search" action="/{{ role }}/kunden"><label class="sr" for="suche">{{ _("Kunde, Gerät oder Playlist suchen") }}</label><input id="suche" type="search" name="q" placeholder="{{ _('Kunde, Gerät oder Playlist') }}"><button type="submit">{{ _("Suchen") }}</button></form></div>
+<div class="tools cc-shortcuts"><a class="button primary" href="/{{ role }}/mitteilungen">{{ _('Kundenmitteilung senden') }}</a><a class="button" href="/{{ role }}/nachrichten">{{ _('Nachrichten') }}</a><a class="button" href="/{{ role }}/geraete">{{ _('Geräte') }}</a>{% if role=='admin' %}<a class="button" href="/admin/app-updates">{{ _('App-Updates') }}</a><a class="button" href="/admin/domainwechsel">{{ _('Domainwechsel') }}</a>{% endif %}</div>
 <div class="cols">
-<section aria-labelledby="h-faelle"><div class="head"><h2 id="h-faelle">Zu erledigen</h2><a href="/{{ role }}/support">Alle Fälle</a></div>
+<section aria-labelledby="h-faelle"><div class="head"><h2 id="h-faelle">{{ _("Zu erledigen") }}</h2><a href="/{{ role }}/support">{{ _("Alle Fälle") }}</a></div>
 {% if cases %}<ul class="list panel">{% for c in cases %}{{ p.case_row(c,role) }}{% endfor %}</ul>{% if counts.todo>cases|length %}<p><a href="/{{ role }}/support">{{ counts.todo-cases|length }} weitere anzeigen</a></p>{% endif %}
-{% else %}<div class="panel calm"><p><strong>Kein Fall wartet auf dich.</strong></p><p>{% if role=='admin' %}Direktkunden, Eskalationen und ungeklärte Zuständigkeiten erscheinen hier.{% else %}Neue Meldungen deiner Kunden erscheinen hier automatisch.{% endif %}</p></div>{% endif %}
+{% else %}<div class="panel calm"><p><strong>{{ _("Kein Fall wartet auf dich.") }}</strong></p><p>{% if role=='admin' %}{{ _("Direktkunden, Eskalationen und ungeklärte Zuständigkeiten erscheinen hier.") }}{% else %}{{ _("Neue Meldungen deiner Kunden erscheinen hier automatisch.") }}{% endif %}</p></div>{% endif %}
 <p class="sub">{% if role=='admin' %}{{ counts.reseller }} offen bei Resellern · {{ counts.waiting }} warten auf Kunde oder Fix{% else %}{{ counts.escalated }} beim Admin · {{ counts.waiting }} warten auf Kunden{% endif %}</p>
 </section>
 <div class="stack">
-{% if role=='admin' and incidents %}<section aria-labelledby="h-inc"><div class="head"><h2 id="h-inc">Mehrere Kunden betroffen</h2><a href="/admin/support/vorfaelle">Vorfälle</a></div><ul class="list panel">{% for i in incidents %}<li><a class="item" href="/admin/support/vorfaelle#v-{{ i.id }}"><span class="item-main"><strong>{{ K.ISSUES.get(i.issue,i.issue) }}</strong><span class="sub">Build {{ i.build }} · {{ K.PLATFORMS.get(i.platform,i.platform) }}</span></span><span class="item-side"><b>{{ i.customers }} Kunden</b></span></a></li>{% endfor %}</ul></section>{% endif %}
-<section aria-labelledby="h-auf"><h2 id="h-auf">Weitere Aufgaben</h2>{% if tasks %}<ul class="list panel">{% for n,text,href in tasks %}<li><a class="item" href="{{ href }}"><span class="item-main">{{ text }}</span><b class="num">{{ n }}</b></a></li>{% endfor %}</ul>{% else %}<p class="panel calm">Nichts offen.</p>{% endif %}</section>
-<section aria-labelledby="h-best"><h2 id="h-best">Bestand</h2><dl class="facts panel">
-<div><dt>Kunden</dt><dd><a href="/{{ role }}/kunden">{{ facts.customers }}{% if facts.customer_limit %} von {{ facts.customer_limit }}{% endif %}</a></dd></div>
-<div><dt>Geräte</dt><dd><a href="/{{ role }}/geraete">{{ facts.devices }}{% if facts.device_limit %} von {{ facts.device_limit }}{% endif %}</a></dd></div>
+{% if role=='admin' and incidents %}<section aria-labelledby="h-inc"><div class="head"><h2 id="h-inc">{{ _("Mehrere Kunden betroffen") }}</h2><a href="/admin/support/vorfaelle">{{ _("Vorfälle") }}</a></div><ul class="list panel">{% for i in incidents %}<li><a class="item" href="/admin/support/vorfaelle#v-{{ i.id }}"><span class="item-main"><strong>{{ K.ISSUES.get(i.issue,i.issue) }}</strong><span class="sub">{{ _("Build") }} {{ i.build }} · {{ K.PLATFORMS.get(i.platform,i.platform) }}</span></span><span class="item-side"><b>{{ i.customers }} {{ _("Kunden") }}</b></span></a></li>{% endfor %}</ul></section>{% endif %}
+<section aria-labelledby="h-auf"><h2 id="h-auf">{{ _("Weitere Aufgaben") }}</h2>{% if tasks %}<ul class="list panel">{% for n,text,href in tasks %}<li><a class="item" href="{{ href }}"><span class="item-main">{{ text }}</span><b class="num">{{ n }}</b></a></li>{% endfor %}</ul>{% else %}<p class="panel calm">{{ _("Nichts offen.") }}</p>{% endif %}</section>
+<section aria-labelledby="h-best"><h2 id="h-best">{{ _("Bestand") }}</h2><dl class="facts panel">
+<div><dt>{{ _("Kunden") }}</dt><dd><a href="/{{ role }}/kunden">{{ facts.customers }}{% if facts.customer_limit %} von {{ facts.customer_limit }}{% endif %}</a></dd></div>
+<div><dt>{{ _("Geräte") }}</dt><dd><a href="/{{ role }}/geraete">{{ facts.devices }}{% if facts.device_limit %} von {{ facts.device_limit }}{% endif %}</a></dd></div>
 {% if role=='reseller' %}<div><dt>Credits</dt><dd><a href="/reseller/credits">{{ facts.credits }}</a></dd></div>{% endif %}
-<div><dt>Sync ausstehend</dt><dd><a href="/{{ role }}/geraete?filter=wartet">{{ facts.sync_pending }}</a></dd></div></dl><p class="sub">Stand beim Laden der Seite.</p></section>
+<div><dt>{{ _("Sync ausstehend") }}</dt><dd><a href="/{{ role }}/geraete?filter=wartet">{{ facts.sync_pending }}</a></dd></div></dl><p class="sub">{{ _("Stand beim Laden der Seite.") }}</p></section>
 </div></div>
 {% endblock %}

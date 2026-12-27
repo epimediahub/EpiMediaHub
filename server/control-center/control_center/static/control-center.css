@@ -112,3 +112,5 @@ html{scroll-padding-top:16px;scroll-padding-bottom:90px}.tabs{gap:0}.tabs a{padd
 .message-body{white-space:pre-wrap;overflow-wrap:anywhere}
 .bottom button[data-open="mehr"]{position:relative}
 .bottom button[data-open="mehr"] .count{position:absolute;top:3px;right:4px}
+
+.locale-menu{display:flex;align-items:center;gap:4px;min-width:0}.locale-menu select{width:auto;max-width:100%;min-width:0;flex:1}.locale-menu button{padding:4px 10px;flex:none}.top-tools{display:flex;flex-direction:column;align-items:flex-end;min-width:0;gap:4px}.side-foot{min-width:0}.cc-shortcuts{margin:0 0 16px}.bottom a span,.bottom button span{text-align:center;overflow-wrap:anywhere;white-space:normal;line-height:1.15}

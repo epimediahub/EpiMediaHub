@@ -31,6 +31,8 @@ def install(app, db):
     install_templates(app)
     install_session_guard(app, db, lambda: core.ADMIN_PASSWORD)
     install_shell(app, db, support)
+    from .i18n import install_locale
+    install_locale(app)
     install_pages(app, db, store, support)
     install_support(app, db, support, authenticate, campaign)
     from epicare_service.signatures import EnvelopeSigner

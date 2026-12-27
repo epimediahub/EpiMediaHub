@@ -7,6 +7,7 @@ ISSUES = {
     "epg_wrong": "TV-Programm falsch", "vod_unavailable": "Film oder Serie startet nicht",
     "subtitle": "Untertitel", "vpn": "VPN", "app_error": "App-Fehler", "other": "Anderes Problem",
     "setup": "Einrichtung", "device_swap": "Gerätetausch",
+    "wrong_language": "Falsche Sprache", "wrong_metadata": "Falsches Poster oder Beschreibung", "scene_wrong": "Intro- oder Abspannerkennung fehlerhaft",
 }
 STATUS = {
     "new": "Neu", "accepted": "Übernommen", "working": "In Bearbeitung",
@@ -15,7 +16,7 @@ STATUS = {
 }
 STATUS_TONE = {"new": "info", "reopened": "warn", "escalated": "warn", "waiting_customer": "idle",
                "waiting_fix": "idle", "resolved": "ok"}
-CUSTOMER_TEXT = {"working": "Wir kümmern uns", "question": "Bitte kurz antworten", "resolved": "Gelöst"}
+CUSTOMER_TEXT = {"received":"Eingegangen","forwarded":"Weitergeleitet","working": "Wir kümmern uns", "question": "Bitte kurz antworten", "resolved": "Gelöst"}
 SOLUTIONS = {
     "network": "Internet oder WLAN beim Kunden behoben", "app_restart": "App oder Gerät neu gestartet",
     "alternative": "Anderen Stream im Senderbanner gewählt", "maintenance": "App-Wartung hat geholfen",
@@ -37,7 +38,7 @@ REPEATABLE = {"yes": "Ja", "no": "Nein", "unknown": "Unbekannt"}
 RETURN_REASONS = {"known_solution": "Bekannte Lösung genügt", "need_info": "Angaben fehlen",
                   "customer_side": "Ursache liegt beim Kunden", "fixed": "Behoben, bitte beim Kunden prüfen"}
 QUESTIONS = {
-    "still": "Besteht das Problem noch?", "all_channels": "Sind alle Sender betroffen?",
+    "one_channel": "Betrifft es nur diesen Sender?", "still": "Besteht das Problem noch?", "all_channels": "Sind alle Sender betroffen?",
     "other_apps": "Funktionieren andere Apps mit Internet?", "restarted": "Hast du das Gerät schon neu gestartet?",
     "since_update": "Trat es nach einem Update auf?", "other_title": "Startet ein anderer Film?",
     "vpn_off": "Geht es ohne VPN?", "loud": "Ist der Ton am Fernseher eingeschaltet?",
@@ -89,6 +90,9 @@ GUIDES = {
     "epg_wrong": (["Uhrzeit und Zeitzone am Gerät prüfen.", "TV-Programm neu laden lassen."], ["refresh_epg"], ["all_channels"]),
     "vod_unavailable": (["Einen anderen Titel testen.", "Videothek neu laden lassen."], ["refresh_vod", "diagnose"], ["other_title", "other_apps"]),
     "subtitle": (["In der Wiedergabe-Info die Untertitelspur prüfen.", "Anderen Titel testen."], ["diagnose"], ["other_title"]),
+    "wrong_language": (["In der Wiedergabe-Info verfügbare Tonspuren prüfen.", "Erwartete und tatsächliche Sprache vergleichen."], ["diagnose"], ["other_title","still"]),
+    "wrong_metadata": (["Prüfen, ob Titel und Beschreibung zum Inhalt passen."], ["refresh_vod"], ["still"]),
+    "scene_wrong": (["Staffel, Folge und Fehlerbild prüfen."], ["diagnose"], ["still"]),
     "vpn": (["VPN in der App aus- und wieder einschalten.", "Laufzeit unter VPN prüfen."], ["diagnose"], ["vpn_off", "other_apps"]),
     "app_error": ([*_BASE, "Prüfen, ob ein App-Update verfügbar ist."], ["diagnose", "clear_owned_cache"], ["restarted", "since_update"]),
     "setup": (["Kopplungscode in der App öffnen.", "Code hier unter „Gerät verbinden“ eingeben."], [], ["other_apps"]),
@@ -104,3 +108,7 @@ HISTORY = {
     "command": "Wartungsauftrag angelegt", "cancelled": "Wartungsaufträge abgebrochen", "note": "Notiz",
     "confirm": "Zuständigkeit bestätigt", "priority": "Priorität geändert", "update": "App-Update empfohlen",
 }
+
+SCOPES={"single":"Nur dieser Inhalt","multiple":"Mehrere Inhalte","all":"Alle Inhalte","unknown":"Weiß nicht","season":"Ganze Staffel","series":"Ganze Serie"}
+MEDIA_KINDS={"live":"Sender","movie":"Film","series":"Serie","episode":"Folge"}
+LANGUAGES={"de":"Deutsch","en":"Englisch","it":"Italienisch","tr":"Türkisch","pl":"Polnisch","es":"Spanisch","fr":"Französisch","pt":"Portugiesisch","ar":"Arabisch","ru":"Russisch","sq":"Albanisch","hr":"Kroatisch","sr":"Serbisch","el":"Griechisch","nl":"Niederländisch","other":"Andere Sprache","unknown":"Weiß nicht"}
