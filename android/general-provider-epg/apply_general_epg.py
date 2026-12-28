@@ -148,8 +148,10 @@ edit(m,'''            if (v2102CurrentDirect(p,item,_ui.value.epg[item.id].orEmp
                     currentCoroutineContext().ensureActive()
                     val short=XtreamClient(p).shortEpg(item.id)
                     val now=System.currentTimeMillis()/1000
-                    val overlap=xml.count{it.start<=now && now<it.end}>1
-                    val full=if(overlap || V163Epg.current(short,now)==null)
+                    val direct=V163Epg.current(short,now)
+                    val currentXml=V163Epg.current(xml,now)
+                    val agrees=direct!=null && currentXml!=null && V2113EpgPolicy.matches(direct,currentXml)
+                    val full=if(!agrees)
                         EpgParityClient.fullEpg(p,item.id) else emptyList()
                     V2113EpgPolicy.resolve(short,full,xml,source.borrowed,System.currentTimeMillis()/1000)
                 }

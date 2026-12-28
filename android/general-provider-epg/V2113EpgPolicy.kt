@@ -79,10 +79,22 @@ internal object V2113EpgPolicy {
         val active = rows.filter { it.start <= now && now < it.end }
         if (active.isEmpty()) return null // no reliable current reference, retain existing policy
         val raw = distinct(short + full).filter { it.end >= now - 36*3600 && it.start <= now + 30*3600 }
-        if (active.size == 1) return Resolution(rows,raw,borrowed)
+        val rawCurrent = raw.filter { it.start <= now && now < it.end }
+        // A provider with a healthy, agreeing raw timeline must not be changed.
+        if (active.size == 1 && rawCurrent.size == 1 && matches(rawCurrent.single(),active.single())) {
+            return Resolution(rows,raw,borrowed)
+        }
+        // A proven offset is per channel and requires distinct title/time pairs.
+        // No blind preference for XML on providers with unexplained disagreements.
+        val shift = offset(full,rows)
+        if (active.size == 1) {
+            if (rawCurrent.isEmpty() || shift != null && shift != 0L)
+                return Resolution(rows,raw,borrowed || shift != null && shift != 0L)
+            // A differing direct current title/window and no proven shift is a conflict.
+            return Resolution(distinct(rows+rawCurrent),emptyList(),true)
+        }
         // Overlap is real even on XMLTV. A uniquely matching corrected SHORT
         // response may inform presentation, but never silently approve automation.
-        val shift = offset(full,rows)
         val corrected = if (shift == null) emptyList() else distinct(short).filter {
             it.start + shift <= now && now < it.end + shift
         }

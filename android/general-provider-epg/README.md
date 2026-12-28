@@ -20,11 +20,12 @@ The reported EpiSmart 403 public / 404 local remains a separate route/auth diagn
   refresh at two hours, failed fetch backoff 15 minutes. Exact XMLTV IDs, strict
   explicit UTC offsets, no redirect, no credentials logged. 96 MiB decompressed,
   50,000 rows, 105-second deadline; reject incomplete feeds rather than use a prefix.
-- Reference available: use real XMLTV rows directly for the display. For competing
-  current rows, compare full Xtream schedule to XMLTV for a strongly supported
-  per-channel offset, then prefer a uniquely matching corrected short-feed row
-  only for display. If not unique, keep actual competing entries and label the
-  conflict in the primary banner/live info/senior programme panel.
+- Reference available: use real XMLTV rows directly when raw agrees, has no current
+  event, or a strong per-channel offset is demonstrated. Do not blindly choose
+  between conflicting current raw and XML entries on an unverified provider.
+  For competing current XML rows, prefer a uniquely matching corrected short-feed
+  row only for display. If not unique, keep actual competing entries and label
+  the conflict in the primary banner/live info/senior programme panel.
 - No global minus-three-hours setting, no alteration of provider archive timestamps.
   Preserve existing behavior when no XMLTV current reference exists, except
   previously controlled reference gaps do not switch back to potentially shifted data.

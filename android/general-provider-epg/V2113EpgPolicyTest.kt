@@ -21,6 +21,12 @@ class V2113EpgPolicyTest {
         assertEquals("Programme 0",V163Epg.current(result.rows,t+100)?.title)
         assertFalse(result.allowsAutomation(t+100))
     }
+    @Test fun provenShiftWinsEvenIfWrongRawCurrentExists(){
+        val now=t+4*3600+100
+        val result=V2113EpgPolicy.resolve(raw(10800).take(12),raw(10800),xml,false,now)!!
+        assertEquals("Programme 4",V163Epg.current(result.rows,now)?.title)
+        assertFalse(result.allowsAutomation(now))
+    }
     @Test fun exactRawCurrentPreservesTrustEligibility(){
         val result=V2113EpgPolicy.resolve(raw(0),emptyList(),xml,false,t+100)!!
         assertTrue(result.allowsAutomation(t+100))
@@ -33,6 +39,12 @@ class V2113EpgPolicyTest {
     }
     @Test fun ambiguousWithoutShortEvidenceStaysAmbiguous(){
         val result=V2113EpgPolicy.resolve(emptyList(),raw(10800),xml+EpgItem("Other programme","",t,t+1800),false,t+100)!!
+        assertNull(V163Epg.current(result.rows,t+100))
+        assertFalse(result.allowsAutomation(t+100))
+    }
+    @Test fun unexplainedConflictingReferenceDoesNotChooseOne(){
+        val raw=listOf(EpgItem("Different show","",t,t+3600))
+        val result=V2113EpgPolicy.resolve(raw,emptyList(),xml,false,t+100)!!
         assertNull(V163Epg.current(result.rows,t+100))
         assertFalse(result.allowsAutomation(t+100))
     }
