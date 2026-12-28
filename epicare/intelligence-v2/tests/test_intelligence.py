@@ -136,4 +136,23 @@ class TestIntelligence(unittest.TestCase):
         for d in (3,4):
             self.event(d,self.ident(),"detected","provider","none","9"*64)
         self.assertEqual(self.intel.view()["incidents"],[])
+    def test_all_repair_actions_and_retry_network(self):
+        from intelligence import PROBLEMS, ACTION_KEYS
+        self.flags(enabled=True,**{a:True for a in ACTION_KEYS})
+        for problem,actions in PROBLEMS.items():
+            action=next((a for a in actions if a!="none"),None)
+            if action is None:continue
+            self.assertTrue(self.intel.policy(3,10,self.aud(3))["actions"][action])
+            episode=self.ident()
+            for stage in ("detected","started","applied","verified"):
+                self.event(3,episode,stage,problem,action)
+        self.assertEqual(self.intel.view()["stats"]["verified"],len(ACTION_KEYS))
+    def test_action_revocation_blocks_new_attempt(self):
+        self.flags(enabled=True,retry_network=True)
+        episode=self.ident()
+        self.event(3,episode,"detected","network","retry_network")
+        self.flags(enabled=True)
+        with self.assertRaises(ValueError):
+            self.event(3,episode,"started","network","retry_network")
+        self.assertFalse(self.intel.policy(3,10,self.aud(3))["actions"]["retry_network"])
 if __name__=="__main__":unittest.main()

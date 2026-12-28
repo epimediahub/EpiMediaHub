@@ -17,7 +17,7 @@ PROBLEMS = {
     "epg": {"refresh_epg", "none"},
     "vod": {"refresh_vod", "none"},
     "playlist": {"refresh_playlist", "none"},
-    "network": {"none"},
+    "network": {"retry_network", "none"},
     "vpn": {"vpn_reconnect", "none"},
     "provider": {"none"},
     "configuration": {"restore_good", "none"},

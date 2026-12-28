@@ -1,28 +1,25 @@
-# EpiCare Intelligence / EpiCare 2.0 – Entwicklungsentwurf
+# EpiCare Intelligence / 2.1.4 – isolierter QA-Kandidat
 
-**Nicht freigegeben.** Separater Quellcode-Entwurf auf dem Stand des 2.1.3-QA-Zweigs. Keine Änderung der APK-Version, kein Build-Workflow, keine Hetzner-Installation, keine Aktivierung einer Updatekampagne. Die bisherigen EpiCare-Schalter bleiben unverändert.
+**Keine Veröffentlichung oder Hetzner-Installation.** Die Workflow-Datei baut nur einen QA-Kandidaten für den bestehenden offiziellen App-Namen und Signaturschlüssel. Alle neuen serverseitigen Schalter sind standardmäßig AUS. Das Live-Dashboard und laufende Updatekampagnen bleiben unverändert.
 
-## Enthalten
+## Funktionsumfang und Grenzen
 
-- Additiver SQLite-Vorfallverlauf mit getrennten Zuständen erkannt, gestartet, ausgeführt, nachweislich behoben, fehlgeschlagen, offen und wieder verfügbar.
-- Signierte, 30 Sekunden gültige gerätegebundene Richtlinie; Standard alle neuen Flags AUS. Bestehende Gerätefreigaben, Server-Schalter und Authentifizierung bleiben erforderlich.
-- In-Memory Android-Journal: begrenzte Warteschlange, gleiche Playlist/Medienart, keine Reparatur bei laufender Wiedergabe, 20 Minuten Abkühlzeit, keine Zugangsdaten/Titel/URLs im Protokoll.
-- Erste echte Reparatur: erneuter Import der betroffenen Film- oder Serienbibliothek nach lokaler SQLite-Störung; alter persistierter Katalog bleibt erhalten. Erfolg nur bei frischem vollständigem Import mit positiven Zeilen, nicht bei Annahme der Aktion.
-- Anbieter-Verdacht nur anhand expliziter 502/503/504-Antworten aller versuchten Katalog-Endpunkte; kein zusätzlicher Netzprobe-Aufruf. Erholung anhand frischer nichtleerer Vollkatalogantwort derselben Medienart. Der Server gleicht den Hash mit verwalteten Playlists des authentifizierten Kunden ab und verlangt zwei unterschiedliche Kunden. Verdacht ist keine bestätigte Ursache.
-- Separate Zustimmung für automatische Supportmeldungen; vorhandene Report-Obergrenze, Tickets, Benachrichtigungen und First-Level-Zuweisung über bestehenden SupportStore. Bei Erholung wird nur der automatisch erzeugte Report geschlossen; Kundenmeldungen bleiben bestehen. Die Zuweisung wird beim Abruf neu geprüft. Dashboard: Admin sieht alle aktuellen Zuständigkeiten, Reseller nur eigene; Anbieterkorrelation nur Admin.
-- DE/EN/IT/TR/PL: neue App-Zustimmungstexte und Dashboard-Statusübersetzung. EpiGuide-Erweiterung im bestehenden Fernwartungskapitel mit allen fünf Sprachen.
-- Andere Reparaturadapter sind bewusst nicht freigeschaltet: EPG, Playlist, Decoder, VPN, Speicher, SmartStream und Konfiguration dürfen nicht ohne spezifischen, geprüften Erfolgsnachweis als automatisch repariert ausgegeben werden. Bestehende SmartStream-/EpiCare-Funktionen arbeiten unabhängig weiter.
+- EpiCare-Journal: erkannt, gestartet, ausgeführt (Prüfung offen), nachweislich behoben, fehlgeschlagen, offen und wieder verfügbar. Nur eine frische, zum betroffenen Profil und Komponentenschlüssel passende Beobachtung darf einen Reparaturversuch bestätigen.
+- Signierte 30-Sekunden-Geräterichtlinie mit bestehenden Monitor-/Self-Heal-Schaltern, separater Zustimmung für automatische Supportmeldungen und Abbruch bei widerrufener Freigabe. Keine Übertragung von Playlist-IDs, Zugangsdaten, Titeln, URLs oder freien Logs.
+- VOD: scoped Neuimport lokaler Katalogstörungen in einer Nutzungspause; alter persistierter Katalog bleibt. EPG: erneuter Abruf für konkret betroffene Sender mit EPG-ID und wiederholtem Fehlschlag; vorhandene gültige Anzeige bleibt erhalten. Playlist/Netz: neuer Metadatenabruf nur im gewählten Profil und ohne neue Wiedergabe. Authentifizierungsfehler/Anbieterfehler lösen keine lokale Netzwerkreparatur aus.
+- Speicher: temporäre RAM-Caches nur bei gemeldetem Android-Speicherdruck freigeben, danach Druck erneut messen. VPN: nur zuvor verifizierte, ausgewählte VPN-Verbindung wiederherstellen, unter gültiger Richtlinie und ohne Wechsel auf direkte Verbindung. Kein Betriebssystem-weites Zurücksetzen.
+- SmartStream und Kompatibilitätsplayer: vorhandene, bereits autorisierte Wiederherstellung beobachten (kein zweiter Player); Exo-SmartStream bzw. VLC mit laufendem Videoausgang und Zeitfortschritt erst nach 30 Sekunden bestätigen. Konfiguration: bei Decoderfehler und belegter Änderung eines zuvor stabilen Remote-Player-Profils im Leerlauf zurücksetzen; Erfolg erst bei stabiler Wiedergabe im selben Stationskontext. Die Adapter decken nicht jeden möglichen Android-, Decoder-, VOD- oder VPN-Fehler ab.
+- Die EPG-/Poster-/Live-TV-Vorschau aus 2.1.3 bleiben erhalten. D-Pad-Links auf VOD-Postern folgt explizit der vorherigen Karte; erst links am Reihenanfang erfolgt Rückkehr zur aktiven Kategorie.
+- Provider-Verdacht nur bei expliziten 502/503/504-Antworten aller versuchten Katalog-Endpunkte und mindestens zwei unterschiedlichen Kunden mit autorisierten Playlists. Kein zusätzlicher Prüfstream und keine behauptete bestätigte Ursache.
+- Separate Zustimmung für automatische Meldungen; Routing über bestehendes Reseller-First-Level-/Admin-Supportsystem. Bei Erholung wird nur eine automatisch erstellte Meldung geschlossen, nie ein unabhängiges Kundenticket. Aktualisierte DE/EN/IT/TR/PL-Texte und EpiGuide-Kapitel.
+- Erneuter Routerwechsel, VPN-Profilimport oder Änderung einer Playlist durch den Kunden bleiben weiterhin normale Benutzeraktionen. EpiCare ändert keine Berechtigungen oder Zugangsdaten.
 
-## Prüfen / Staging
+## Prüfpfad
 
-Die beiden apply_intelligence.py-Skripte sind **nur** für isolierte Arbeitskopien. Die Android-Überlagerung erwartet die bereits angewandten EpiCare-/Internationalisierungs-/2.1.3-Overlays. Der Server erwartet eine isolierte Kopie mit den vorhandenen epicare_service- und control_center-Modulen. Die Skripte ersetzen nur eindeutige Anker, brechen bei Abweichungen ab und installieren nichts. Ein Produktions-Deployment mit Datenbanksicherung, vollständiger Regression, Rollback und Proxy-Prüfung muss separat vorbereitet werden.
-
+Python-Datenbanktests mit tatsächlichem Store und temporären SQLite-Datenbanken:
 ```sh
 EPICARE_STORE_DIR=server/epicare python -m unittest discover -s epicare/intelligence-v2/tests -v
 ```
+Die Python-Tests prüfen die Zustandsübergänge und Rechte mit simuliertem Geräte-/Reseller-Routing. Beide Server- und Android-Overlay-Skripte verwenden eindeutige Anker, um unpassende Quellstände nicht zu überschreiben. Lokale fragmentbasierte Integrationsprüfung erfolgreich; die tatsächliche vollständige Gradle-Kompilierung, Tests und signierte APK-Validierung laufen ausschließlich im QA-Workflow. Das reale Fire-TV-Verhalten und die Installation gegen den aktuellen Hetzner-Stand müssen danach separat überprüft werden.
 
-Der Python-Test benutzt die bestehende Store-Klasse und synthetische temporäre SQLite-Datenbanken. Besitzerwechsel werden durch einen Routing-Testdouble simuliert; die produktive Routing-Funktion wird durch das Modul verwendet. Acht Datenbanktests erfolgreich. Quelltext-Staging (Android-Integrationsanker und Server-Overlay) erfolgreich gegen lokale Prüffragmente; Android-Gradle-Kompilierung, Instrumentierung, vollständiger Support-Regressionstest und echtes Fire-TV-Gerät stehen noch aus. Kotlin-Testfälle wurden geschrieben und sind noch nicht ausgeführt. Anbieter-Abgleich gegen eine tatsächliche Playlist-Konfiguration ebenfalls offen.
-
-## EpiGuide-Anleitung
-
-EpiCare erkennt bestimmte technische Fehler automatisch. Wenn eine sichere Reparatur möglich ist, versucht die App diese in einer Nutzungspause im Hintergrund. Erst wenn die Kontrolle erfolgreich ist, gilt der Fehler als behoben. Unter Hilfe > Fernwartung & Einstellungen kannst du die Fehlerüberwachung und die automatische Meldung ungelöster Fehler an deinen zuständigen Support separat erlauben oder beenden. Dabei werden keine Titel oder Zugangsdaten weitergegeben. Deine Supportmeldungen und deren Bearbeitungsstatus findest du wie bisher in EpiCare unter Meine Meldungen. Bei einem Kunden mit Reseller ist zunächst der zuständige Reseller verantwortlich; er kann den Fall zum zentralen Support weiterleiten. Automatische Meldungen sind freiwillig. Die zwei neuen Anweisungstexte sind im bestehenden Fernwartungskapitel integriert; Darstellung und Fokus sind noch im echten Android-Build zu prüfen.
+Keine Produktionseinschaltung, bevor Serverinstallation mit konsistentem Backup, Regressionstest, Rollback und öffentlichen Schnittstellenprüfungen erfolgreich ist. 

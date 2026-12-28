@@ -127,7 +127,7 @@ staged[root/"app/src/test/java/de/epimediahub/app/data/V2130RepairEngineTest.kt"
 edit(ui/"V2006GuideContent.kt",
     '"Unter Fernwartung beenden kannst du die Freigabe jederzeit widerrufen. Andere Apps und Zugangsdaten sind nicht Teil der Fernwartung."),"Freigabe ausprobieren",2),',
     '"Unter Fernwartung beenden kannst du die Freigabe jederzeit widerrufen. Andere Apps und Zugangsdaten sind nicht Teil der Fernwartung.",\n'
-    '            "Wenn Fehlerüberwachung und automatische Reparaturen freigegeben sind, kann EpiCare einen fehlerhaften Film- oder Serienkatalog in einer Nutzungspause neu einlesen. Nur ein erfolgreicher neuer Abruf zählt als Reparatur.",\n'
+    '            "Wenn Fehlerüberwachung und automatische Reparaturen aktiviert sind, kann EpiCare in einer Nutzungspause einen fehlerhaften Katalog oder das TV-Programm erneut abrufen, den Speicher entlasten und eine zuvor sichere VPN-Verbindung wiederherstellen. Im Player kann EpiCare den vorhandenen Alternativstream oder Kompatibilitätsplayer überwachen. Erst eine erfolgreiche Kontrolle zählt als behoben.",\n'
     '            "Unter Automatische Meldungen erlauben kannst du ungelöste Fehler freiwillig an den zuständigen Support senden lassen. Einen offenen Fall findest du unter Meine Meldungen. Widerrufen kannst du die Freigabe im selben Menü."),"Freigabe ausprobieren",2),')
 # Current internationalization writes a German-key, five-column TSV.
 # Discover the exact catalog by its first two known keys; never patch arbitrary files.

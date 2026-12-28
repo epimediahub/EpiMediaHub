@@ -17,7 +17,7 @@ internal class V2130RepairEngine(
     private var enabled=false
     private val supported=mapOf("vod" to "refresh_vod", "epg" to "refresh_epg","playlist" to "refresh_playlist",
         "decoder" to "player_compatibility","memory" to "reduce_cache","vpn" to "vpn_reconnect",
-        "configuration" to "restore_good","stream" to "stream_alternative")
+        "configuration" to "restore_good","stream" to "stream_alternative","network" to "retry_network")
     fun configure(enabled:Boolean,actions:Set<String>) {
         this.enabled=enabled;this.actions=actions
         if(!enabled) { cases.clear();lastAttempt=null }
@@ -48,6 +48,19 @@ internal class V2130RepairEngine(
             it.ticket.action in implemented && it.ticket.action in actions}?:return null
         lastAttempt=now();transition(c,"started")
         return c.ticket
+    }
+    /** Journal an already-authorized player failover (existing SmartStream or
+     * compatibility engine). No second playback is created by the journal. */
+    fun existing(scope:Scope,problem:String):Ticket? {
+        if(!enabled)return null
+        if(scope !in cases)detect(scope,problem)
+        val c=cases[scope]?:return null
+        if(c.state!="detected" || c.ticket.action !in actions)return null
+        transition(c,"started")
+        return c.ticket
+    }
+    fun complete(ticket:Ticket,healthy:Boolean) {
+        if(cases[ticket.scope]?.ticket==ticket)observation(ticket.scope,healthy)
     }
     fun applied(ticket:Ticket,accepted:Boolean) {
         val c=cases[ticket.scope]?.takeIf{it.ticket==ticket && it.state=="started"}?:return

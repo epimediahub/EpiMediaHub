@@ -16,7 +16,8 @@ internal object V2130CareAgent {
     private var active=false
     private var until=0L
     private var lastExecution:Long?=null
-    private val implemented=setOf("refresh_vod")
+    private val implemented=setOf("refresh_vod","refresh_epg","refresh_playlist","retry_network","reduce_cache","vpn_reconnect","stream_alternative","player_compatibility","restore_good")
+    private val idleActions=implemented-setOf("stream_alternative","player_compatibility")
     @Synchronized fun clear(){
         pending.clear();engine.clear();owner="";active=false;until=0L
     }
@@ -51,12 +52,29 @@ internal object V2130CareAgent {
         val scope=V2130RepairEngine.Scope(profile,"provider:"+component+":"+digest)
         if(healthy)engine.observation(scope,true) else engine.detect(scope,"provider",digest)
     }
-    @Synchronized fun execute(profile:String,idle:Boolean,execute:(String,String)->Boolean) {
+    @Synchronized fun execute(profile:String,idle:Boolean,execute:(V2130RepairEngine.Ticket)->Boolean) {
         if(!enabled() || pending.size>88 || lastExecution?.let{SystemClock.elapsedRealtime()-it<20*60_000L}==true)return
-        val t=engine.next(profile,idle,implemented)?:return
+        val t=engine.next(profile,idle,idleActions)?:return
         lastExecution=SystemClock.elapsedRealtime()
-        val ok=runCatching{execute(t.scope.profile,t.scope.component)}.getOrDefault(false)
+        val ok=runCatching{execute(t)}.getOrDefault(false)
         engine.applied(t,ok)
+    }
+    @Synchronized fun complete(ticket:V2130RepairEngine.Ticket,healthy:Boolean){
+        if(enabled())engine.complete(ticket,healthy)
+    }
+    /** Existing player recovery may run independently of EpiCare. If the
+     * intelligence action is allowed, journal it; otherwise just observe. */
+    @Synchronized fun existing(profile:String,component:String,problem:String,accepted:Boolean){
+        if(!enabled())return
+        val scope=V2130RepairEngine.Scope(profile,component)
+        engine.existing(scope,problem)?.let{engine.applied(it,accepted)}
+    }
+    @Synchronized fun playerFailure(profile:String,component:String,problem:String) {
+        if(enabled()){
+            val scope=V2130RepairEngine.Scope(profile,component)
+            engine.detect(scope,problem)
+            engine.observation(scope,false)
+        }
     }
     @Synchronized fun payload(token:String):List<JSONObject> {
         if(!enabled() || owner!=V2100CareProtocol.audience(token))return emptyList()
