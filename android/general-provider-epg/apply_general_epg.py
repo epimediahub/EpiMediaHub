@@ -32,6 +32,11 @@ edit(m,'            if(corrected===proposed.epg)proposed else proposed.copy(epg=
             if(corrected===proposed.epg)proposed else proposed.copy(epg=corrected)''')
 edit(m,'            v2102ProviderGuides.clear()','            v2102ProviderGuides.clear()\n            v2113Reset()',2)
 edit(m,'        v2102ProviderGuides.clear()\n        v1100Stop()','        v2102ProviderGuides.clear()\n        v2113Reset()\n        v1100Stop()')
+# Keep the signed EpiCare maintenance command compatible with the new reference cache.
+if 'v163EpgRevision++;v163EpgQueue.clear();v2004EpgQueue.clear();v2004EpgChecked.clear()' in m.read_text():
+    edit(m,'v163EpgRevision++;v163EpgQueue.clear();v2004EpgQueue.clear();v2004EpgChecked.clear()',
+        'v163EpgRevision++;v163EpgQueue.clear();v2004EpgQueue.clear();v2004EpgChecked.clear();v2113Reset()')
+
 edit(m,'''            if (kind == MediaKind.LIVE) v191ScheduleSportIndex(
                 profile.id, catalogueKey(profile, MediaKind.LIVE), catalogue.rows)''','''            if (kind == MediaKind.LIVE) {
                 v191ScheduleSportIndex(profile.id, catalogueKey(profile, MediaKind.LIVE), catalogue.rows)
@@ -73,7 +78,7 @@ edit(m,'    private val v1103DirectGuides =','''    private fun v2113Reset() {
             if(revision!=v163EpgRevision || _ui.value.active!=profile || result==null || result.first.isEmpty())return@launch
             v2113Snapshot=V2113Snapshot(key,++v2113Serial,result.first,result.second)
             val state=_ui.value
-            val playing=(state.screen as? Screen.Player)?.item
+            val playing=((state.screen as? Screen.Player)?:state.liveBackgroundPlayer)?.item
             if(playing?.kind==MediaKind.LIVE)ensureEpg(playing,true)
             val visible=(state.items.asSequence()+state.catalogRows.values.asSequence().flatten())
                 .filter{it.kind==MediaKind.LIVE && it.id in state.epg && it.id!=playing?.id}
