@@ -21,8 +21,9 @@ ROME=BERLIN # shared XML/date helper expects a source timezone
 MAX_JSON=32*1024**2
 MAX_XML=96*1024**2
 DB="file:/var/lib/epimediahub/provisioning.db?mode=ro"
+CUSTOMER_ID=4
 OWNER="Daniel"
-DEVICE="Daniel Fire TV"
+DEVICE="Daniel FireTV"
 # Four reported failures plus four comparison stations. No provider-wide API sweep.
 STATIONS=("RTL","ZDF","ProSieben","Sat.1","Das Erste","RTLZWEI","VOX","Kabel Eins")
 ALIASES={
@@ -56,16 +57,16 @@ def inventory():
     with contextlib.closing(sqlite3.connect(DB,uri=True,timeout=10)) as db:
         db.execute("PRAGMA query_only=ON")
         rows=db.execute("""SELECT c.id FROM customers c JOIN devices d ON d.customer_id=c.id
-            WHERE c.name=? COLLATE NOCASE AND d.display_name=? COLLATE NOCASE
-            AND c.enabled=1 AND d.enabled=1""",(OWNER,DEVICE)).fetchall()
-        if len(rows)!=1:raise DiagnosticError("Aktiver Kunde/Gerät nicht eindeutig (Daniel / Daniel Fire TV)")
+            WHERE c.id=? AND c.name=? COLLATE NOCASE AND d.display_name=? COLLATE NOCASE
+            AND c.enabled=1 AND d.enabled=1""",(CUSTOMER_ID,OWNER,DEVICE)).fetchall()
+        if len(rows)!=1:raise DiagnosticError("Aktiver Kunde/Gerät nicht eindeutig (Kunde 4 / Daniel / Daniel FireTV)")
         playlists=db.execute("SELECT name,config_json FROM customer_playlists WHERE customer_id=? AND enabled=1",(rows[0][0],)).fetchall()
-        selected=[raw for name,raw in playlists if compact(name) in ("4k","4kiptv")]
+        selected=[raw for name,raw in playlists if str(name).strip().casefold()=="4k iptv"]
         if len(selected)!=1:raise DiagnosticError("Persönliche aktive 4K-Playlist fehlt oder ist mehrdeutig")
         cfg=json.loads(selected[0])
     if not isinstance(cfg,dict) or not all(isinstance(cfg.get(k),str) and cfg[k] for k in ("xtream_server","xtream_username","xtream_password")):
         raise DiagnosticError("Persönliche Xtream-Konfiguration unvollständig")
-    print("Nur Daniel / Daniel Fire TV / persönliche 4K-Playlist. Nur Metadaten; keine Streams, keine Änderungen.",flush=True)
+    print("Nur Kunde 4 / Daniel / Daniel FireTV / persönliche 4K-Playlist. Nur Metadaten; keine Streams, keine Änderungen.",flush=True)
     return cfg
 
 def check_url(url):
