@@ -122,6 +122,13 @@ edit(p,'            if (requestedCategory.isBlank()) throw failure','''         
 for name in ("V2130CareAgent.kt","V2130RepairEngine.kt"):
     staged[data/name]=(here/name).read_text()
 staged[root/"app/src/test/java/de/epimediahub/app/data/V2130RepairEngineTest.kt"]=(here/"V2130RepairEngineTest.kt").read_text()
+# Extend the existing remote-support chapter, retaining its original interactive
+# demonstration and the skin-specific scrolling layout.
+edit(ui/"V2006GuideContent.kt",
+    '"Unter Fernwartung beenden kannst du die Freigabe jederzeit widerrufen. Andere Apps und Zugangsdaten sind nicht Teil der Fernwartung."),"Freigabe ausprobieren",2),',
+    '"Unter Fernwartung beenden kannst du die Freigabe jederzeit widerrufen. Andere Apps und Zugangsdaten sind nicht Teil der Fernwartung.",\n'
+    '            "Wenn Fehlerüberwachung und automatische Reparaturen freigegeben sind, kann EpiCare einen fehlerhaften Film- oder Serienkatalog in einer Nutzungspause neu einlesen. Nur ein erfolgreicher neuer Abruf zählt als Reparatur.",\n'
+    '            "Unter Automatische Meldungen erlauben kannst du ungelöste Fehler freiwillig an den zuständigen Support senden lassen. Einen offenen Fall findest du unter Meine Meldungen. Widerrufen kannst du die Freigabe im selben Menü."),"Freigabe ausprobieren",2),')
 # Current internationalization writes a German-key, five-column TSV.
 # Discover the exact catalog by its first two known keys; never patch arbitrary files.
 candidates=[]
