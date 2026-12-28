@@ -189,7 +189,13 @@ edit(m,'''            if (v2102CurrentDirect(p,item,_ui.value.epg[item.id].orEmp
                 return@submit true
             val list''')
 edit(main/'data/V166EpgRows.kt','return events.distinctBy { it.start to it.title }.sortedBy { it.start }','return events.distinctBy { Triple(it.start,it.end,it.title) }.sortedBy { it.start }')
-edit(main/'data/XtreamClient.kt','"&stream_id=${enc(streamId)}"), now)\n        }.getOrDefault(emptyList())','"&stream_id=${enc(streamId)}"), now, limit=8192)\n        }.getOrDefault(emptyList())')
+p=main/'data/XtreamClient.kt'
+# The international overlay already raised the parser bound and limits cached
+# display rows; full reconciliation independently uses EpgParityClient.fullEpg.
+if '"&stream_id=${enc(streamId)}"), now, limit=8192).filter{it.end>now-3600}.take(256)' in p.read_text():
+    assert 'limit=8192' in (main/'data/EpgParityClient.kt').read_text()
+else:
+    edit(main/'data/XtreamClient.kt','"&stream_id=${enc(streamId)}"), now)\n        }.getOrDefault(emptyList())','"&stream_id=${enc(streamId)}"), now, limit=8192)\n        }.getOrDefault(emptyList())')
 edit(main/'ui/ParityScreens.kt','if (replay && profile != null) {','if (replay && profile != null && vm.v2113ArchiveAllowed(channel,event)) {')
 edit(main/'ui/ParityScreens.kt','val replay = profile?.let { EpgParityClient.catchupAvailable(it, channel, event) } == true','val replay = vm.v2113ArchiveAllowed(channel,event) && profile?.let { EpgParityClient.catchupAvailable(it, channel, event) } == true')
 # Show genuine overlapping programme titles, without synthesizing events.
