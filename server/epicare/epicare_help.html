@@ -1,0 +1,19 @@
+<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><title>EpiCare – Hilfe</title>
+<style>body{margin:0;background:#0b111c;color:#f3f6fa;font:17px/1.6 system-ui,sans-serif}main{max-width:640px;margin:auto;padding:20px}section{border:1px solid #2b3c54;background:#131e30;padding:18px;border-radius:12px;margin:16px 0}label{display:block;margin:10px 0}input,select,button{box-sizing:border-box;font:inherit;width:100%;padding:10px;background:#182941;color:white;border:1px solid #436286;border-radius:8px}input[type=checkbox]{width:auto;margin-right:8px}button{background:#234b7a}h1,h2{line-height:1.2}a{color:#77b7ff}</style></head>
+<body><main><h1>EpiCare · Hilfe</h1>
+<section><h2>Was funktioniert nicht?</h2>
+<details><summary>Kein Bild oder es ruckelt</summary><p>Prüfe, ob andere Apps Internet haben. Wähle im Live-TV-Senderbanner „Stream wechseln“, falls eine Alternative angeboten wird. Starte keine Wiedergabe in einer zweiten App gleichzeitig.</p></details>
+<details><summary>Kein Ton</summary><p>Prüfe Lautstärke und Stummschaltung. In der Wiedergabe-Info kannst du die Tonspur und den Player prüfen.</p></details>
+<details><summary>Film oder Serie startet nicht</summary><p>Prüfe einen anderen Titel. Wechsle bei Bedarf ins Hauptmenü und öffne die Videothek erneut.</p></details>
+<details><summary>Neues Gerät oder Einrichtung</summary><p>Nutze die offizielle EpiMediaHub-Kopplung. Bei einem Gerätetausch melde dich mit dem Support-Code des bisherigen Geräts. Eine Lizenz oder Playlist wird durch eine Fehlermeldung nicht automatisch übertragen.</p></details>
+</section>
+<section><h2>Problem melden</h2>
+<p>Eine Vertrauensperson kann mit einem einmaligen EpiCare-Hilfecode eine Meldung senden. Der Code läuft nach 15 Minuten ab, erlaubt nur eine Meldung und gibt keinen Zugriff auf das Gerät oder Konten.</p>
+{% if status=='sent' %}<p role="status">Die Meldung ist eingegangen. Der Status erscheint in der App.</p>{% elif status=='invalid' %}<p role="alert">Code abgelaufen, ungültig oder Meldung nicht verfügbar. Bitte einen neuen Code in der App anfordern.</p>{% endif %}
+{% set labels={'picture_stutter':'Bild ruckelt','no_picture':'Kein Bild','no_audio':'Kein Ton','av_sync':'Bild und Ton versetzt','live_unavailable':'Sender geht nicht','epg_wrong':'TV-Programm falsch','vod_unavailable':'Film oder Serie startet nicht','subtitle':'Untertitel','vpn':'VPN','app_error':'App-Fehler','other':'Anderes Problem','setup':'Einrichtung','device_swap':'Gerätetausch'} %}
+<form method="post"><input type="hidden" name="_epicare_help_csrf" value="{{csrf}}">
+<label>Hilfecode<input name="code" maxlength="30" autocomplete="off" required></label>
+<label>Problem<select name="issue">{% for issue in issues %}<option value="{{issue}}">{{labels.get(issue,issue)}}</option>{% endfor %}</select></label>
+<label><input name="confirm" type="checkbox" value="yes" required>Ich möchte diese Meldung an EpiCare senden. Keine Zugangsdaten eingeben.</label>
+<button>Meldung senden</button></form></section></main>
+<script src="/static/epicare_help.js" defer></script></body></html>

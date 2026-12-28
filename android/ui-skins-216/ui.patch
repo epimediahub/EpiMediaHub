@@ -1,0 +1,967 @@
+diff --git a/app/build.gradle.kts b/app/build.gradle.kts
+index 0f6e7fd..def401b 100644
+--- a/app/build.gradle.kts
++++ b/app/build.gradle.kts
+@@ -12,8 +12,8 @@ android {
+         applicationId = "de.epimediahub.app"
+         minSdk = 25
+         targetSdk = 35
+-        versionCode = 2105
+-        versionName = "2.1.5"
++        versionCode = 2106
++        versionName = "2.1.6"
+         buildConfigField("String", "EPICARE_KEY_DER_B64", "\"MIIBojANBgkqhkiG9w0BAQEFAAOCAY8AMIIBigKCAYEAtcv7Ma0C7eura0dglfsdC_ZZzruJp51UPgXoBXbwL964Bf1nDn12U6PNhKiOvi6brI_wcAjXlxoczft8rrdDi7y_42j6HMPVZfqkv5kcFHHWeb3pVfCLkGOOQ3j_kAcXjLEqB_jVS4OwAWr-hee0X3reilS5hcUdJd9J73McDBcHIEwk-Y8uRwCk5u8KR8KjSOuGFL-bYkTRpf9Gw3v-mBoD3CEo3AmV-loH7-GFVIpkl57d5fLJQs62VZovI-n-3yZ-pqfqYzZissWAzQlI8_1kIZGVb0fL6REmsKdZLOzlbdagCxdu1CFlpApro8k7zk8yL23guKk3ZHYm5yVvQSAE2z86Ox_2-ahZk0WlPIPqT1rmfBPVpHnHeX3d-vVhB7iwdTgZmfxHR1Rf-3GN-gOb-MAyrYr2Y9ylPoiE40pxq3S9iCR3JHJpbiPwvdMqihIn07aIA1EHl6L7nhurVWX6bVNuhLLGWi8LHVjL5u-S79TjD3yDHxA6ldYGPABrAgMBAAE\"")
+     }
+ 
+diff --git a/app/src/main/java/de/epimediahub/app/EpiMediaHubApp.kt b/app/src/main/java/de/epimediahub/app/EpiMediaHubApp.kt
+index 2f03044..7f7a363 100644
+--- a/app/src/main/java/de/epimediahub/app/EpiMediaHubApp.kt
++++ b/app/src/main/java/de/epimediahub/app/EpiMediaHubApp.kt
+@@ -79,6 +79,14 @@ fun EpiMediaHubApp(isTv: Boolean, vm: MainViewModel = viewModel()) {
+     var foreground by remember(lifecycleOwner) {
+         mutableStateOf(lifecycleOwner.lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED))
+     }
++    LaunchedEffect(dashboardPaired,foreground) {
++        if(!BuildConfig.DEBUG && foreground) {
++            while(true) {
++                vm.refreshPrivateSkinAccess()
++                delay(60_000L)
++            }
++        }
++    }
+     DisposableEffect(lifecycleOwner) {
+         val observer = LifecycleEventObserver { _, event ->
+             if (event == Lifecycle.Event.ON_START) {
+diff --git a/app/src/main/java/de/epimediahub/app/MainViewModel.kt b/app/src/main/java/de/epimediahub/app/MainViewModel.kt
+index 5bd1b13..e07ec02 100644
+--- a/app/src/main/java/de/epimediahub/app/MainViewModel.kt
++++ b/app/src/main/java/de/epimediahub/app/MainViewModel.kt
+@@ -100,7 +100,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
+             preferredAudioLanguage = prefs.preferredAudioLanguage,
+             preferredSubtitleLanguage = prefs.preferredSubtitleLanguage,
+             familyProtectionEnabled = true,
+-            familySkinsUnlocked = prefs.familySkinsUnlocked(),
++            familySkinsUnlocked = BuildConfig.DEBUG && prefs.familySkinsUnlocked(),
+             remoteMaintenanceUnlocked = prefs.remoteMaintenanceUnlocked(),
+             parentalSettings = parental.settings()
+         )
+@@ -794,6 +794,11 @@ fun setCategoryVisible(kind: MediaKind, categoryId: String, visible: Boolean) {
+ 
+     private fun enforceFamilyThemeGate() {
+         val state = _ui.value
++        if(!BuildConfig.DEBUG) {
++            val selected=state.themeCatalog?.themes?.get(state.themeId)
++            if(selected==null || selected.family)_ui.value=state.copy(themeId="default",familySkinsUnlocked=false)
++            return
++        }
+         val unlocked = prefs.familySkinsUnlocked()
+         val selected = state.themeCatalog?.themes?.get(state.themeId)
+         val privateSelected = selected?.family == true
+@@ -1082,7 +1087,7 @@ hiddenCategoryIds = emptySet(),
+ 
+     fun selectTheme(id: String) {
+         val theme = _ui.value.themeCatalog?.themes?.get(id) ?: return
+-        if (theme.family && !prefs.familySkinsUnlocked()) return
++        if (theme.family && !(if(BuildConfig.DEBUG) prefs.familySkinsUnlocked() else _ui.value.familySkinsUnlocked && de.epimediahub.app.data.V2150PrivateSkinPack.active)) return
+         prefs.themeId = id
+         set { it.copy(themeId = id, error = "") }
+     }
+@@ -2673,13 +2678,29 @@ hiddenCategoryIds = emptySet(),
+                 webAdminUrl = server?.localAddress ?: it.webAdminUrl,
+                 webAdminRemoteUrl = if (remoteAllowed) server?.remoteAddress.orEmpty() else "",
+                 familyProtectionEnabled = true,
+-                familySkinsUnlocked = prefs.familySkinsUnlocked(),
++                familySkinsUnlocked = if(BuildConfig.DEBUG) prefs.familySkinsUnlocked() else it.familySkinsUnlocked,
+                 remoteMaintenanceUnlocked = remoteAllowed
+             )
+         }
+     }
+ 
++    private var privateSkinRevision:String?=null
++    suspend fun refreshPrivateSkinAccess() {
++        if(BuildConfig.DEBUG)return
++        val context=getApplication<Application>()
++        val allowed=withContext(Dispatchers.IO){de.epimediahub.app.data.V2150PrivateSkinPack.refresh(context)}
++        val revision=if(allowed)de.epimediahub.app.data.V2150PrivateSkinPack.revision else null
++        if(allowed==_ui.value.familySkinsUnlocked && revision==privateSkinRevision)return
++        privateSkinRevision=revision
++        de.epimediahub.app.ui.V131SkinArtwork.invalidate()
++        val catalog=themes.load()
++        val desired=prefs.themeId
++        val selected=desired.takeIf{ catalog.themes[it]!=null && (allowed || catalog.themes[it]?.family==false) }?:"default"
++        set{it.copy(themeCatalog=catalog,themeId=selected,familySkinsUnlocked=allowed)}
++    }
++
+     fun unlockFamilySkins(pin: String): Boolean {
++        if(!BuildConfig.DEBUG)return false
+         if (!prefs.verifyFixedFamilyPin(pin)) return false
+         prefs.setFamilySkinsUnlocked(true)
+         set { it.copy(familyProtectionEnabled = true, familySkinsUnlocked = true, error = "") }
+diff --git a/app/src/main/java/de/epimediahub/app/data/ThemeRepository.kt b/app/src/main/java/de/epimediahub/app/data/ThemeRepository.kt
+index fbc4ad6..dc2f08d 100644
+--- a/app/src/main/java/de/epimediahub/app/data/ThemeRepository.kt
++++ b/app/src/main/java/de/epimediahub/app/data/ThemeRepository.kt
+@@ -2,6 +2,8 @@ package de.epimediahub.app.data
+ 
+ import android.content.Context
+ import de.epimediahub.app.R
++import de.epimediahub.app.BuildConfig
++import java.io.File
+ import de.epimediahub.app.ui.V131BaseTheme
+ import de.epimediahub.app.model.*
+ import org.json.JSONObject
+@@ -11,6 +13,23 @@ class ThemeRepository(private val context: Context) {
+ 
+     fun load(): ThemeCatalog {
+         val root = JSONObject(context.resources.openRawResource(R.raw.theme_catalog).bufferedReader().use { it.readText() })
++        if(!BuildConfig.DEBUG && V2150PrivateSkinPack.active) {
++            V2150PrivateSkinPack.file(context,"theme_catalog.json")?.let { pack ->
++                runCatching {
++                val privateRoot=JSONObject(pack.readText())
++                val targetGroups=root.getJSONArray("groups")
++                val privateGroups=privateRoot.getJSONArray("groups")
++                for(i in 0 until privateGroups.length())targetGroups.put(privateGroups.getJSONObject(i))
++                val targetThemes=root.getJSONObject("themes")
++                val privateThemes=privateRoot.getJSONObject("themes")
++                val keys=privateThemes.keys()
++                while(keys.hasNext()){
++                    val id=keys.next();val item=privateThemes.getJSONObject(id)
++                    if(item.optBoolean("family") && !targetThemes.has(id))targetThemes.put(id,item)
++                }
++                }
++            }
++        }
+         val groupsJson = root.getJSONArray("groups")
+         val themesJson = root.getJSONObject("themes")
+         val groups = buildList {
+@@ -29,7 +48,7 @@ class ThemeRepository(private val context: Context) {
+                 .substringAfterLast('/')
+                 .substringBeforeLast('.')
+             backgroundNames[id] = safe(background)
+-            themes[id] = ThemeInfo(id, t.optString("label", id), t.optString("group"), t.optString("accent", "#28A7F2"), t.optBoolean("family", false), t.optString("logo_url", ""))
++            themes[id] = ThemeInfo(id, t.optString("label", id), t.optString("group"), t.optString("accent", "#28A7F2"), t.optBoolean("family", false), if(t.optBoolean("family") && !BuildConfig.DEBUG) officialMarkFile(id)?.toURI()?.toString().orEmpty() else t.optString("logo_url", ""))
+         }
+         return ThemeCatalog(groups, themes)
+     }
+@@ -45,7 +64,10 @@ class ThemeRepository(private val context: Context) {
+         return if (mapped.isNotBlank()) drawable("theme_$mapped") else 0
+     }
+ 
+-    private fun isStandard(id: String) = id == "default" || id == "epi_blue" || id == "epi_red"
++    private fun isStandard(id: String) = id in setOf("default","epi_blue","midnight","aurora","royal_gold","epi_glass","epi_light")
++
++    fun officialMarkFile(id:String):File? = V2150PrivateSkinPack.mark(context,id)
++    fun hasMark(id:String):Boolean = officialMarkRes(id)!=0 || officialMarkFile(id)!=null
+ 
+     fun officialMarkRes(id: String): Int {
+         if (id.endsWith("__legends")) {
+diff --git a/app/src/main/java/de/epimediahub/app/data/V2150PrivateSkinPack.kt b/app/src/main/java/de/epimediahub/app/data/V2150PrivateSkinPack.kt
+new file mode 100644
+index 0000000..d99176e
+--- /dev/null
++++ b/app/src/main/java/de/epimediahub/app/data/V2150PrivateSkinPack.kt
+@@ -0,0 +1,98 @@
++package de.epimediahub.app.data
++
++import android.content.Context
++import org.json.JSONObject
++import java.io.File
++import java.net.HttpURLConnection
++import java.net.URL
++import java.security.MessageDigest
++import java.util.zip.ZipInputStream
++
++/** No bundled private payload in release. Only an authenticated, nonredirecting HTTPS
++ * response on the provisioning origin may authorize or install it. */
++internal object V2150PrivateSkinPack {
++    private const val MAX_BYTES=100L*1024*1024
++    private val hex=Regex("[a-f0-9]{64}")
++    @Volatile var active=false
++        private set
++    @Volatile var revision:String?=null
++        private set
++    private fun root(context:Context)=File(context.noBackupFilesDir,"epi-private-skins-v1")
++    fun file(context:Context,relative:String):File? =
++        if(active && validName(relative)) File(root(context),relative).takeIf{it.isFile} else null
++    fun mark(context:Context,id:String):File? {
++        val base=id.removeSuffix("__players").removeSuffix("__legends")
++        if(!Regex("[a-z0-9_]+").matches(base))return null
++        val names=buildList {
++            if(id.endsWith("__legends")) for(ext in listOf("png","webp","jpg"))add("marks/historical_"+base+"."+ext)
++            for(ext in listOf("png","webp","jpg"))add("marks/official_"+base+"."+ext)
++        }
++        return names.firstNotNullOfOrNull{file(context,it)}
++    }
++    fun validName(name:String):Boolean =
++        name in setOf("theme_catalog.json","skin_variants_v131.json","licenses/skin_artwork_v132_sources.json","licenses/skin_portraits_v131_sources.json") ||
++        Regex("""(?:marks|skin_portraits|skin_portraits_v132)/[A-Za-z0-9_-]+\.(?:png|webp|jpg|jpeg)""").matches(name)
++    private fun connection(path:String,token:String):HttpURLConnection =
++        (URL(SetupCodeProvisioning.PRODUCTION_BASE_URL+path).openConnection() as HttpURLConnection).apply{
++            connectTimeout=8000;readTimeout=20000;instanceFollowRedirects=false;useCaches=false
++            setRequestProperty("Authorization","Bearer "+token);setRequestProperty("Cache-Control","no-cache")
++        }
++    @Synchronized fun refresh(context:Context):Boolean {
++        val token=SetupCodeProvisioning.sessionToken(context)
++        if(token==null){active=false;root(context).deleteRecursively();return false}
++        val dir=root(context)
++        val digest=try {
++            val conn=connection("/v1/device/private-skins",token)
++            try {
++                if(conn.responseCode in listOf(401,403)){active=false;dir.deleteRecursively();return false}
++                if(conn.responseCode!=200){active=false;return false}
++                val response=JSONObject(conn.inputStream.bufferedReader().use{it.readText()})
++                if(!response.optBoolean("allowed")){active=false;dir.deleteRecursively();return false}
++                response.optString("sha256").takeIf(hex::matches)?:run{active=false;return false}
++            } finally {conn.disconnect()}
++        }catch(_:Exception){active=false;return false}
++        if(SetupCodeProvisioning.sessionToken(context)!=token){active=false;return false}
++        if(runCatching{File(dir,"sha256").takeIf{it.isFile}?.readText()}.getOrNull()==digest &&
++            File(dir,"theme_catalog.json").isFile && File(dir,"skin_variants_v131.json").isFile){revision=digest;active=true;return true}
++        active=false
++        val zip=File(context.noBackupFilesDir,"epi-private-skins.download")
++        val temp=File(context.noBackupFilesDir,"epi-private-skins.staging")
++        try {
++            temp.deleteRecursively();check(temp.mkdirs())
++            val md=MessageDigest.getInstance("SHA-256")
++            val conn=connection("/v1/device/private-skins/pack",token)
++            try {
++                check(conn.responseCode==200)
++                conn.inputStream.use{input->zip.outputStream().use{out->
++                    val buffer=ByteArray(32768);var count=0L
++                    while(true){val n=input.read(buffer);if(n<0)break;count+=n;check(count<=MAX_BYTES);md.update(buffer,0,n);out.write(buffer,0,n)}
++                }}
++            }finally{conn.disconnect()}
++            val actual=md.digest().joinToString(""){ "%02x".format(it.toInt() and 255) }
++            check(actual==digest)
++            ZipInputStream(zip.inputStream()).use{input->
++                var total=0L;var count=0
++                val seen=HashSet<String>()
++                while(true){
++                    val entry=input.nextEntry?:break
++                    check(!entry.isDirectory && validName(entry.name) && seen.add(entry.name) && ++count<=3000)
++                    val target=File(temp,entry.name);check(target.canonicalPath.startsWith(temp.canonicalPath+File.separator))
++                    target.parentFile?.mkdirs()
++                    target.outputStream().use{out->
++                        val buffer=ByteArray(32768)
++                        while(true){val n=input.read(buffer);if(n<0)break;total+=n;check(total<=MAX_BYTES);out.write(buffer,0,n)}
++                    };input.closeEntry()
++                }
++            }
++            val catalog=JSONObject(File(temp,"theme_catalog.json").readText());check(catalog.getJSONObject("themes").length()>0)
++            JSONObject(File(temp,"skin_variants_v131.json").readText()).getJSONArray("teams")
++            check(SetupCodeProvisioning.sessionToken(context)==token)
++            File(temp,"sha256").writeText(digest)
++            dir.deleteRecursively();check(temp.renameTo(dir))
++            revision=digest
++            active=true
++        } catch(_:Exception){ active=false }
++        finally {zip.delete();temp.deleteRecursively()}
++        return active
++    }
++}
+diff --git a/app/src/main/java/de/epimediahub/app/ui/Common.kt b/app/src/main/java/de/epimediahub/app/ui/Common.kt
+index 1f4fcc8..6062a21 100644
+--- a/app/src/main/java/de/epimediahub/app/ui/Common.kt
++++ b/app/src/main/java/de/epimediahub/app/ui/Common.kt
+@@ -47,17 +47,24 @@ fun ThemeBackdrop(
+ ) {
+     key(themeId) {
+         val accent = remember(themeId) { color(theme?.accent ?: "#28A7F2") }
+-        val watermark = remember(themeId) { repo.officialMarkRes(themeId) }
++        val watermark = remember(themeId) { repo.hasMark(themeId) }
+         val skinWorld = remember(themeId, theme?.group) {
+             V097SkinWorldFor(themeId, theme?.label.orEmpty(), theme?.group.orEmpty())
+         }
+ 
+-        Box(Modifier.fillMaxSize().background(Color(0xFF05080D))) {
++        val standard=V2150StandardSkins.get(themeId)
++        if(standard!=null) {
++            CompositionLocalProvider(LocalV2150StandardSkin provides standard) {
++                Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(standard.top,standard.middle,standard.bottom)))) {
++                    content()
++                }
++            }
++        } else Box(Modifier.fillMaxSize().background(Color(0xFF05080D))) {
+             V097SkinEnvironment(skinWorld, accent)
+ 
+             // Same photograph for every skin in the category. Only the
+             // transparent, centred original crest and menu accents change.
+-            if (skinWorld == V097SkinWorld.GARAGE && watermark != 0) {
++            if (skinWorld == V097SkinWorld.GARAGE && watermark) {
+                 // Dark factory marks need neutral showroom light behind them.
+                 Box(
+                     Modifier.align(Alignment.Center)
+@@ -69,9 +76,8 @@ fun ThemeBackdrop(
+             }
+             V131PortraitLayer(themeId)
+ 
+-            if (watermark != 0) {
+-                Image(
+-                    painter = painterResource(watermark),
++            if (watermark) {
++                V2150SkinMark(repo,themeId,
+                     contentDescription = null,
+                     modifier = Modifier.align(Alignment.Center)
+                         .fillMaxHeight(.62f)
+@@ -257,3 +263,13 @@ fun EpiTopBar(
+         }
+     }
+ }
++
++
++@Composable
++internal fun V2150SkinMark(repo:ThemeRepository,id:String,contentDescription:String?,modifier:Modifier=Modifier,
++    contentScale:ContentScale=ContentScale.Fit) {
++    val res=if(V2150StandardSkins.get(id)!=null)repo.markRes(id) else repo.officialMarkRes(id)
++    val file=repo.officialMarkFile(id)
++    if(res!=0)Image(painterResource(res),contentDescription,modifier,contentScale=contentScale)
++    else if(file!=null)AsyncImage(file,contentDescription,modifier,contentScale=contentScale)
++}
+diff --git a/app/src/main/java/de/epimediahub/app/ui/V060CinematicHub.kt b/app/src/main/java/de/epimediahub/app/ui/V060CinematicHub.kt
+index cb03f50..f534b2f 100644
+--- a/app/src/main/java/de/epimediahub/app/ui/V060CinematicHub.kt
++++ b/app/src/main/java/de/epimediahub/app/ui/V060CinematicHub.kt
+@@ -216,21 +216,11 @@ fun V060CinematicHubScreen(vm: MainViewModel, kind: MediaKind, accent: Color, is
+                 }
+ 
+                 BoxWithConstraints(Modifier.weight(1f).fillMaxHeight()) {
+-                val v197Height = maxHeight.value.toInt()
+-                val stageMode=if(largeVod)V2140VodStagePolicy.mode(maxHeight.value,maxWidth.value)
+-                    else V2140VodStagePolicy.Mode.COMPACT
+-                val v197PreviewHeight = when {
+-                    largeVod -> V2140VodStagePolicy.previewHeight(maxHeight.value,fontScale)
+-                    isTv -> V2005ShelfLayout.previewHeight(maxHeight.value,V197Layout.previewHeight(v197Height).toFloat(),fontScale)
+-                    else -> 0f
+-                }
+-                V2140VodStage(isTv,stageMode,v197PreviewHeight,V2140VodStagePolicy.sideWidth(maxWidth.value),
++                V2140VodStage(isTv && largeVod,
+                     preview={ previewModifier ->
+                         V195LibraryPreview(vm, if (v195OptionsOpen) null else v195Focused,
+-                            if (featuredMode || v195OptionsOpen) null else v196LastFocused,
+-                            hero, accent, v195Preferences.value, previewModifier, fullscreenRequest = v198FullscreenRequest,
+-                            parents = vodParents, stageMode=stageMode, featured=featuredMode && newest.isNotEmpty(),
+-                            previewEnabled=!v195OptionsOpen)
++                            accent, v195Preferences.value, previewModifier, fullscreenRequest = v198FullscreenRequest,
++                            parents = vodParents, previewEnabled=!v195OptionsOpen)
+                     }, shelves={ shelfModifier ->
+                 V2005ShelfViewport(
+                     isTv = isTv,
+diff --git a/app/src/main/java/de/epimediahub/app/ui/V079Themes.kt b/app/src/main/java/de/epimediahub/app/ui/V079Themes.kt
+index 1eaea3a..736a9fa 100644
+--- a/app/src/main/java/de/epimediahub/app/ui/V079Themes.kt
++++ b/app/src/main/java/de/epimediahub/app/ui/V079Themes.kt
+@@ -71,14 +71,13 @@ fun V079ThemesScreen(vm: MainViewModel, accent: Color, isTv: Boolean) {
+     var selectedGroupId by rememberSaveable {
+         mutableStateOf<String?>(V111MenuMemory.text("themes-group").takeIf { it.isNotBlank() })
+     }
+-    var unlockDialog by remember { mutableStateOf(false) }
+     val categories = remember(catalog, u.familySkinsUnlocked) {
+         if (!u.familySkinsUnlocked) emptyList() else catalog.groups.mapNotNull { group ->
+             if (group.id !in V099LeagueIds && group.id !in setOf("national_teams", "formula_1", "cars", "nba", "nfl")) {
+                 return@mapNotNull null
+             }
+             val originals = group.themes.mapNotNull { catalog.themes[it] }
+-                .filter { it.family && vm.themeRepo().officialMarkRes(it.id) != 0 }
++                .filter { it.family && vm.themeRepo().hasMark(it.id) }
+             if (originals.isEmpty()) null else V099Category(group, originals)
+         }
+     }
+@@ -89,49 +88,14 @@ fun V079ThemesScreen(vm: MainViewModel, accent: Color, isTv: Boolean) {
+ 
+     Column(Modifier.fillMaxSize()) {
+         EpiTopBar(
+-            selected?.let { V099CategoryName(it.group.id).uppercase() } ?: "PRIVATE SKINS",
++            selected?.let { V099CategoryName(it.group.id).uppercase() } ?: epiText("DESIGNS"),
+             R.drawable.brand_header,
+             { if (selectedGroupId != null) { selectedGroupId = null; V111MenuMemory.rememberText("themes-group", "") } else vm.back() },
+-            actions = {
+-                OutlinedButton(
+-                    onClick = {
+-                        if (u.familySkinsUnlocked) {
+-                            selectedGroupId = null
+-                            vm.lockPrivateSkins()
+-                        } else unlockDialog = true
+-                    },
+-                    modifier = (Modifier.v070TvFocus(accent)).v114FocusRing(),
+-                    colors = ButtonDefaults.outlinedButtonColors(contentColor = Color.White)
+-                ) {
+-                    Icon(if (u.familySkinsUnlocked) Icons.Default.LockOpen else Icons.Default.Lock, null,
+-                        modifier = Modifier.size(17.dp))
+-                    Spacer(Modifier.width(6.dp))
+-                    Text(if (u.familySkinsUnlocked) "SPERREN" else "FREISCHALTEN",
+-                        fontSize = 11.sp, fontWeight = FontWeight.Black)
+-                }
+-            }
++            actions = {}
++
+         )
+ 
+         when {
+-            !u.familySkinsUnlocked -> {
+-                Column(
+-                    Modifier.fillMaxSize().padding(if (isTv) 48.dp else 20.dp),
+-                    verticalArrangement = Arrangement.Center,
+-                    horizontalAlignment = Alignment.CenterHorizontally
+-                ) {
+-                    Icon(Icons.Default.Lock, null, tint = accent, modifier = Modifier.size(48.dp))
+-                    Spacer(Modifier.height(18.dp))
+-                    Text("PRIVATE SKINS", color = Color.White,
+-                        fontSize = if (isTv) 27.sp else 21.sp, fontWeight = FontWeight.Black)
+-                    Spacer(Modifier.height(8.dp))
+-                    Text(epiText("Vereine, Nationalteams, Formel 1, NBA, NFL und Automarken nach Passwortfreigabe"),
+-                        color = Color.White.copy(.70f), fontSize = if (isTv) 15.sp else 12.sp)
+-                    Spacer(Modifier.height(22.dp))
+-                    Button(onClick = { unlockDialog = true }, modifier = (Modifier.v070TvFocus(accent)).v114FocusRing()) {
+-                        Text("SKINS FREISCHALTEN")
+-                    }
+-                }
+-            }
+             selected != null -> {
+                 LazyColumn(
+                     state = v111RememberLazyListState("themes-detail:" + selected.group.id),
+@@ -167,7 +131,13 @@ fun V079ThemesScreen(vm: MainViewModel, accent: Color, isTv: Boolean) {
+                     contentPadding = PaddingValues(top = 9.dp, bottom = 30.dp),
+                     verticalArrangement = Arrangement.spacedBy(if (isTv) 9.dp else 7.dp)
+                 ) {
+-                    item { V099SectionHeading("FUSSBALL · LIGEN", isTv) }
++                    item { V099SectionHeading("STANDARD-SKINS", isTv) }
++                    items(V2150StandardSkins.all, key={it.id}) { skin ->
++                        catalog.themes[skin.id]?.let { theme ->
++                            V2150StandardPreview(theme,theme.id==u.themeId || (u.themeId=="default"&&theme.id=="epi_blue"),isTv) { vm.selectTheme(theme.id) }
++                        }
++                    }
++                    if(leagues.isNotEmpty()) item { V099SectionHeading("PRIVATE SKINS · FUSSBALL", isTv) }
+                     items(leagues, key = { it.group.id }) { item ->
+                         V099CategoryCard(item, isTv, accent) { selectedGroupId = item.group.id; V111MenuMemory.rememberText("themes-group", item.group.id) }
+                     }
+@@ -194,14 +164,7 @@ fun V079ThemesScreen(vm: MainViewModel, accent: Color, isTv: Boolean) {
+         }
+     }
+ 
+-    if (unlockDialog) {
+-        V099PrivatePasswordDialog(
+-            onDismiss = { unlockDialog = false },
+-            onVerify = { password ->
+-                vm.unlockFamilySkins(password).also { if (it) unlockDialog = false }
+-            }
+-        )
+-    }
++
+ }
+ 
+ @Composable
+@@ -279,8 +242,7 @@ private fun V099ThemePreview(vm: MainViewModel, theme: ThemeInfo, active: Boolea
+                 .background(Brush.radialGradient(
+                     listOf(Color.White.copy(.44f), Color.White.copy(.12f), Color.Transparent))))
+         }
+-        Image(
+-            painterResource(logoRes), contentDescription = theme.label,
++        V2150SkinMark(vm.themeRepo(),theme.id,contentDescription = theme.label,
+             modifier = Modifier.align(Alignment.Center)
+                 .fillMaxHeight(.85f).fillMaxWidth(if (isTv) .42f else .45f)
+                 .graphicsLayer { alpha = .92f },
+diff --git a/app/src/main/java/de/epimediahub/app/ui/V083Home.kt b/app/src/main/java/de/epimediahub/app/ui/V083Home.kt
+index 46555c8..3a01ef5 100644
+--- a/app/src/main/java/de/epimediahub/app/ui/V083Home.kt
++++ b/app/src/main/java/de/epimediahub/app/ui/V083Home.kt
+@@ -123,7 +123,7 @@ fun V083HomeScreen(vm: MainViewModel, isTv: Boolean, accent: Color) {
+         V083Tile(epiText("SERIEN"), epiText("Staffeln · Episoden · Resume"), R.drawable.icon_series) {
+             vm.openLibrary(MediaKind.SERIES)
+         },
+-        V083Tile(epiText("MEDIATHEK"), epiText("Sender · Sendungen · Details"), R.drawable.icon_mediathek) {
++        V083Tile(epiText("MEDIATHEK"), epiText("Sender · Sendungen · Details"), R.drawable.epi_mediathek_v2106) {
+             vm.navigate(ParityMediathekHome)
+         },
+         V083Tile(
+@@ -444,6 +444,7 @@ private fun V083TileCard(
+         label = "v083TileBorder"
+     )
+     val shape = RoundedCornerShape(if (isTv) 18.dp else 14.dp)
++    val standard=LocalV2150StandardSkin.current
+ 
+     Box(
+         modifier
+@@ -458,7 +459,9 @@ private fun V083TileCard(
+             .clip(shape)
+             .background(
+                 Brush.linearGradient(
+-                    if (focused) {
++                    if (standard!=null) {
++                        listOf(if(focused)standard.tileStart.copy(alpha=1f) else standard.tileStart,standard.tileEnd)
++                    } else if (focused) {
+                         listOf(Color(0xBE151A20), Color(0xAC0B1118))
+                     } else {
+                         listOf(Color(0x9710161D), Color(0x8B0B1016))
+diff --git a/app/src/main/java/de/epimediahub/app/ui/V112SmartTubeShell.kt b/app/src/main/java/de/epimediahub/app/ui/V112SmartTubeShell.kt
+index c978ea9..17f3d2c 100644
+--- a/app/src/main/java/de/epimediahub/app/ui/V112SmartTubeShell.kt
++++ b/app/src/main/java/de/epimediahub/app/ui/V112SmartTubeShell.kt
+@@ -485,7 +485,7 @@ fun V112SmartTubeShell(
+                     )
+             )
+ 
+-            if (smartTubeSkinMark != 0 && ui.themeId != "default") {
++            if ((smartTubeSkinMark != 0 || vm.themeRepo().hasMark(ui.themeId)) && ui.themeId != "default") {
+                 Box(
+                     Modifier
+                         .align(Alignment.CenterEnd)
+@@ -500,8 +500,7 @@ fun V112SmartTubeShell(
+                             )
+                         )
+                 )
+-                Image(
+-                    painter = painterResource(smartTubeSkinMark),
++                V2150SkinMark(vm.themeRepo(),ui.themeId,
+                     contentDescription = activeTheme?.label,
+                     modifier = Modifier
+                         .align(Alignment.CenterEnd)
+@@ -551,13 +550,12 @@ fun V112SmartTubeShell(
+                         )
+                     }
+                     Spacer(Modifier.weight(1f))
+-                    if (smartTubeSkinMark != 0 && activeTheme != null) {
++                    if ((smartTubeSkinMark != 0 || vm.themeRepo().hasMark(ui.themeId)) && activeTheme != null) {
+                         Row(
+                             verticalAlignment = Alignment.CenterVertically,
+                             modifier = Modifier.padding(start = 12.dp)
+                         ) {
+-                            Image(
+-                                painter = painterResource(smartTubeSkinMark),
++                            V2150SkinMark(vm.themeRepo(),ui.themeId,
+                                 contentDescription = null,
+                                 modifier = Modifier.size(if (isTv) 34.dp else 24.dp),
+                                 contentScale = ContentScale.Fit
+diff --git a/app/src/main/java/de/epimediahub/app/ui/V131SkinArtwork.kt b/app/src/main/java/de/epimediahub/app/ui/V131SkinArtwork.kt
+index 79c842d..0a0188d 100644
+--- a/app/src/main/java/de/epimediahub/app/ui/V131SkinArtwork.kt
++++ b/app/src/main/java/de/epimediahub/app/ui/V131SkinArtwork.kt
+@@ -1,6 +1,8 @@
+ package de.epimediahub.app.ui
+ 
+ import android.content.Context
++import de.epimediahub.app.BuildConfig
++import de.epimediahub.app.data.V2150PrivateSkinPack
+ import androidx.compose.foundation.layout.*
+ import androidx.compose.material3.Text
+ import androidx.compose.runtime.Composable
+@@ -40,9 +42,15 @@ internal object V131SkinArtwork {
+     @Volatile private var metadata: Map<String, List<V131SkinVariant>>? = null
+     @Volatile private var pictureLoader: ImageLoader? = null
+ 
+-    fun load(context: Context): Map<String, List<V131SkinVariant>> = metadata ?: synchronized(this) {
++    fun invalidate() = synchronized(this) { metadata=null; pictureLoader?.memoryCache?.clear() }
++
++    fun load(context: Context): Map<String, List<V131SkinVariant>> {
++        if(!BuildConfig.DEBUG && !V2150PrivateSkinPack.active)return emptyMap()
++        return metadata ?: synchronized(this) {
+         metadata ?: run {
+-            val root = JSONObject(context.assets.open("skin_variants_v131.json").bufferedReader().use { it.readText() })
++            val json=if(BuildConfig.DEBUG)context.assets.open("skin_variants_v131.json").bufferedReader().use{it.readText()}
++                else V2150PrivateSkinPack.file(context,"skin_variants_v131.json")?.readText()?:return emptyMap()
++            val root = JSONObject(json)
+             val teams = root.getJSONArray("teams")
+             buildMap {
+                 for (i in 0 until teams.length()) {
+@@ -67,6 +75,8 @@ internal object V131SkinArtwork {
+         }
+     }
+ 
++    }
++
+     fun variants(context: Context, id: String): List<V131SkinVariant> =
+         load(context)[V131BaseTheme(id)].orEmpty()
+ 
+@@ -95,7 +105,7 @@ internal fun V131PortraitLayer(themeId: String, modifier: Modifier = Modifier, p
+             val displayHeight = minOf(portraitHeight, availableWidth / portrait.window.aspectRatio)
+             val displayWidth = displayHeight * portrait.window.aspectRatio
+             val request = remember(context, portrait.asset) {
+-                ImageRequest.Builder(context).data("file:///android_asset/" + portrait.asset).size(Size.ORIGINAL).build()
++                ImageRequest.Builder(context).data(if(BuildConfig.DEBUG)"file:///android_asset/" + portrait.asset else V2150PrivateSkinPack.file(context,portrait.asset)).size(Size.ORIGINAL).build()
+             }
+             AsyncImage(request, null, imageLoader = loader,
+                 contentScale = portrait.window.scale, alignment = portrait.window.alignment,
+diff --git a/app/src/main/java/de/epimediahub/app/ui/V131TeamCarousel.kt b/app/src/main/java/de/epimediahub/app/ui/V131TeamCarousel.kt
+index d6be808..4a05fff 100644
+--- a/app/src/main/java/de/epimediahub/app/ui/V131TeamCarousel.kt
++++ b/app/src/main/java/de/epimediahub/app/ui/V131TeamCarousel.kt
+@@ -64,7 +64,7 @@ internal fun V131TeamCarousel(vm: MainViewModel, team: ThemeInfo, selectedId: St
+                         .v114FocusRing().clickable { vm.selectTheme(variant.id) }) {
+                         V097SkinEnvironment(V097SkinWorldFor(team.id, team.label, team.group), accent)
+                         V131PortraitLayer(variant.id, preview = true)
+-                        Image(painterResource(vm.themeRepo().officialMarkRes(variant.id)), null,
++                        V2150SkinMark(vm.themeRepo(),variant.id,null,
+                             Modifier.align(Alignment.Center).fillMaxHeight(.73f).fillMaxWidth(.34f),
+                             contentScale = androidx.compose.ui.layout.ContentScale.Fit)
+                         Box(Modifier.fillMaxSize().background(Brush.verticalGradient(
+diff --git a/app/src/main/java/de/epimediahub/app/ui/V195LibraryPreview.kt b/app/src/main/java/de/epimediahub/app/ui/V195LibraryPreview.kt
+index a7558a0..c7efd4b 100644
+--- a/app/src/main/java/de/epimediahub/app/ui/V195LibraryPreview.kt
++++ b/app/src/main/java/de/epimediahub/app/ui/V195LibraryPreview.kt
+@@ -147,11 +147,10 @@ internal object V195TrailerId {
+ 
+ @Composable
+ internal fun V195LibraryPreview(
+-    vm: MainViewModel, selected: MediaEntry?, remembered: MediaEntry?, fallback: MediaEntry?,
++    vm: MainViewModel, selected: MediaEntry?,
+     accent: Color, settings: V195LibrarySettings, modifier: Modifier = Modifier, fullscreenRequest: Int = 0,
+     parents: Map<Pair<String, String>, MediaEntry> = emptyMap(),
+-    stageMode:V2140VodStagePolicy.Mode=V2140VodStagePolicy.Mode.TOP,
+-    featured:Boolean=false,previewEnabled:Boolean=true
++    previewEnabled:Boolean=true
+ ) {
+     val u by vm.ui.collectAsState()
+     val context = LocalContext.current
+@@ -164,14 +163,13 @@ internal fun V195LibraryPreview(
+         lifecycle.addObserver(observer)
+         onDispose { lifecycle.removeObserver(observer) }
+     }
+-    val candidate = selected ?: remembered
+-    val item = V2112VodSelection.current(selected, remembered, fallback)
++    val candidate = selected
++    val item = selected
+     val parent = item?.let { V2112VodSelection.parent(it, parents) }
+     val detail = item?.let { original ->
+         val display = parent ?: original
+         u.details[display.resumeKey] ?: display
+     }
+-    val heading = item?.let { V2112VodSelection.heading(it, parent) }.orEmpty()
+     val locked = item?.let { LocalV128ArtworkLocked.current(it) } ?: false
+     val detailLocked = detail?.let { LocalV128ArtworkLocked.current(it) } ?: false
+     val trailerTarget=(parent?:item)?.takeIf{it.kind==MediaKind.MOVIE || it.kind==MediaKind.SERIES}
+@@ -180,70 +178,35 @@ internal fun V195LibraryPreview(
+     var armed by remember(selected?.resumeKey, allowed) { mutableStateOf(false) }
+     LaunchedEffect(selected?.resumeKey, trailerTarget?.resumeKey,allowed) {
+         if (selected == null || candidate == null || trailerTarget==null || !allowed) return@LaunchedEffect
+-        delay(2000)
++        delay(V2140VodStagePolicy.DWELL_MS)
+         vm.ensureDetails(trailerTarget)
+         armed = true
+     }
+     val trailer = if (allowed && candidate != null && item?.resumeKey == candidate.resumeKey && trailerTarget!=null)
+         V195TrailerId.from(detail?.trailer.orEmpty()) else null
+-    val lastPosition = remember(trailer) { doubleArrayOf(0.0) }
++    val lastPosition = remember(candidate?.resumeKey, trailer) { doubleArrayOf(0.0) }
++    var handledRequest by remember { mutableIntStateOf(fullscreenRequest) }
+     LaunchedEffect(fullscreenRequest) {
+-        if (fullscreenRequest > 0 && allowed && trailer != null) fullscreen = true
++        if (fullscreenRequest != handledRequest) {
++            handledRequest = fullscreenRequest
++            if (allowed && trailer != null) fullscreen = true
++        }
+     }
+     val fireTv = v196FireTv()
+     val inlineAllowed = settings.autoplay && (!fireTv || settings.fireInline) &&
+         armed && selected != null && !fullscreen
+ 
+-    // Retain a stable viewport even while the poster preview is loading.
+-    BoxWithConstraints(modifier.background(if (LocalV1101SeniorSkin.current) V1100TileBg else Color(0xFF080B10))) {
+-        if(item!=null && detail!=null) {
+-            val videoWidth=maxWidth*.50f
+-            val side=stageMode==V2140VodStagePolicy.Mode.SIDE
+-            val compact=maxHeight<180.dp
+-            val metadata=if(locked||detailLocked)epiText("PIN erforderlich") else
+-                listOf(detail.year,detail.genre,detail.rating.takeIf{it.isNotBlank()}?.let{"★ $it"}.orEmpty())
+-                    .filter{it.isNotBlank()}.joinToString(" · ")
+-            val visual:@Composable (Modifier)->Unit={ m->
+-                BoxWithConstraints(m.background(Color.Black),contentAlignment=Alignment.Center) {
+-                    if(trailer!=null && maxWidth>=200.dp && maxHeight>=200.dp && inlineAllowed) {
+-                        key(trailer,settings.sound,candidate?.resumeKey) {
+-                            V195YouTubePreview(trailer,settings.sound,Modifier.fillMaxSize(),position=lastPosition) {
+-                                V128MediaArtwork(if(locked)item else detail,Modifier.fillMaxSize(),ContentScale.Fit)
+-                            }
+-                        }
+-                    } else V128MediaArtwork(if(locked)item else detail,Modifier.fillMaxSize(),ContentScale.Fit)
++    // The WebView itself stays transparent until the first advancing frame.
++    // No placeholder, black panel or focus target is placed over the posters.
++    if (inlineAllowed && trailer != null) {
++        BoxWithConstraints(modifier) {
++            if (maxWidth>=200.dp && maxHeight>=200.dp) {
++                key(trailer, settings.sound, candidate?.resumeKey) {
++                    V195YouTubePreview(trailer,settings.sound,Modifier.fillMaxSize(),
++                        position=lastPosition) {}
+                 }
+             }
+-            if(side) {
+-                Column(Modifier.fillMaxSize()) {
+-                    Row(Modifier.fillMaxWidth().height(48.dp).padding(horizontal=6.dp),verticalAlignment=Alignment.CenterVertically) {
+-                        Column(Modifier.weight(1f)) {
+-                            if(featured)Text(epiText("Zuletzt hinzugefügt"),color=accent,fontSize=11.sp,maxLines=1)
+-                            Text(heading,color=Color.White,fontWeight=FontWeight.Bold,fontSize=17.sp,maxLines=1,overflow=TextOverflow.Ellipsis)
+-                        }
+-                        if(trailer!=null)TextButton(onClick={fullscreen=true},contentPadding=PaddingValues(3.dp)) {
+-                            Text("▶ Trailer",color=Color.White,fontSize=14.sp)
+-                        }
+-                    }
+-                    visual(Modifier.weight(1f).fillMaxWidth())
+-                }
+-            } else {
+-                Row(Modifier.fillMaxSize(),verticalAlignment=Alignment.CenterVertically) {
+-                    Column(Modifier.weight(1f).padding(horizontal=12.dp,vertical=2.dp),verticalArrangement=Arrangement.Center) {
+-                        if(featured)Text(epiText("Zuletzt hinzugefügt"),color=accent,fontSize=14.sp,maxLines=1)
+-                        Text(heading,color=Color.White,fontSize=if(compact)20.sp else 24.sp,
+-                            fontWeight=FontWeight.Black,maxLines=if(compact)1 else 2,overflow=TextOverflow.Ellipsis)
+-                        if(!compact && metadata.isNotBlank())Text(metadata,color=Color.White.copy(.91f),fontSize=15.sp,maxLines=1,overflow=TextOverflow.Ellipsis)
+-                        if(!compact && !locked && !detailLocked && detail.plot.isNotBlank())
+-                            Text(detail.plot,color=Color.White.copy(.92f),fontSize=15.sp,maxLines=2,overflow=TextOverflow.Ellipsis)
+-                        if(trailer!=null)TextButton(onClick={fullscreen=true},contentPadding=PaddingValues(horizontal=4.dp,vertical=0.dp)) {
+-                            Text("▶ Trailer",color=Color.White,fontSize=16.sp,fontWeight=FontWeight.Bold)
+-                        }
+-                    }
+-                    if(!compact)visual(Modifier.width(videoWidth).fillMaxHeight())
+-                }
+-            }
+-        } else Text("Filme & Serien",color=Color.White,fontSize=24.sp,modifier=Modifier.align(Alignment.Center))
++        }
+     }
+     if (fullscreen && trailer != null && allowed) {
+         Dialog(onDismissRequest = { fullscreen = false }, properties = DialogProperties(usePlatformDefaultWidth = false)) {
+@@ -315,6 +278,7 @@ private fun V198YouTubeAttempt(id: String, sound: Boolean, modifier: Modifier, f
+                     view.post { Log.i("EpiTrailer", "Hardware accelerated=" + view.isHardwareAccelerated) }
+                     view.isFocusable = fullScreen
+                     view.isFocusableInTouchMode = fullScreen
++                    if (!fullScreen) descendantFocusability = ViewGroup.FOCUS_BLOCK_DESCENDANTS
+                     if (Build.VERSION.SDK_INT >= 26) {
+                         Log.i("EpiTrailer", "WebView=" + WebView.getCurrentWebViewPackage()?.versionName + " FireTV=" + v196FireTv())
+                     }
+diff --git a/app/src/main/java/de/epimediahub/app/ui/V2114LivePreview.kt b/app/src/main/java/de/epimediahub/app/ui/V2114LivePreview.kt
+index 49691a8..9e95bff 100644
+--- a/app/src/main/java/de/epimediahub/app/ui/V2114LivePreview.kt
++++ b/app/src/main/java/de/epimediahub/app/ui/V2114LivePreview.kt
+@@ -2,6 +2,7 @@ package de.epimediahub.app.ui
+ 
+ import androidx.compose.foundation.BorderStroke
+ import androidx.compose.foundation.background
++import androidx.compose.foundation.border
+ import androidx.compose.foundation.layout.*
+ import androidx.compose.foundation.shape.RoundedCornerShape
+ import androidx.compose.material3.Surface
+@@ -63,15 +64,13 @@ internal fun V2114PreviewFrame(height:Dp,selected:MediaEntry?,playing:MediaEntry
+     val owner=remember{Any()}
+     DisposableEffect(placement,owner){onDispose{placement?.clear(owner)}}
+     Column(modifier.fillMaxWidth(),horizontalAlignment=Alignment.CenterHorizontally) {
+-        Surface(Modifier.fillMaxWidth(),shape=RoundedCornerShape(10.dp),color=Color(0xD90A1019),
+-            border=BorderStroke(1.dp,accent.copy(alpha=.6f))) {
+-            Box(Modifier.fillMaxWidth().padding(3.dp),contentAlignment=Alignment.Center) {
+-                Box(Modifier.height(height).aspectRatio(16f/9f,matchHeightConstraintsFirst=true)
+-                    .background(Color.Black).testTag("epi-live-preview-frame")
+-                    .onGloballyPositioned{placement?.set(owner,it.boundsInWindow())},
+-                    contentAlignment=Alignment.Center) {
+-                    if(playing==null)Text("▶",color=accent,fontSize=if(senior)34.sp else 28.sp)
+-                }
++        BoxWithConstraints(Modifier.fillMaxWidth(),contentAlignment=Alignment.Center) {
++            val actualWidth=minOf(maxWidth,height*(16f/9f))
++            Box(Modifier.width(actualWidth).aspectRatio(16f/9f)
++                .background(Color.Black,RoundedCornerShape(6.dp))
++                .testTag("epi-live-preview-frame")
++                .onGloballyPositioned{placement?.set(owner,it.boundsInWindow())}) {
++                Box(Modifier.fillMaxSize().border(1.dp,accent.copy(alpha=.6f),RoundedCornerShape(6.dp)))
+             }
+         }
+         val text=if(playing==null)epiText("OK · Vorschau starten")
+diff --git a/app/src/main/java/de/epimediahub/app/ui/V2140VodStage.kt b/app/src/main/java/de/epimediahub/app/ui/V2140VodStage.kt
+index c176944..45f0dbb 100644
+--- a/app/src/main/java/de/epimediahub/app/ui/V2140VodStage.kt
++++ b/app/src/main/java/de/epimediahub/app/ui/V2140VodStage.kt
+@@ -2,34 +2,28 @@ package de.epimediahub.app.ui
+ 
+ import androidx.compose.foundation.layout.*
+ import androidx.compose.runtime.Composable
++import androidx.compose.ui.Alignment
+ import androidx.compose.ui.Modifier
+ import androidx.compose.ui.platform.testTag
+ import androidx.compose.ui.unit.dp
+ 
+-/** Keep the actual embedded-video viewport at least 200dp high and wide.
+- * On compact, wide television surfaces the preview moves to a right-hand
+- * panel instead of consuming the complete vertical shelf budget. */
++/** The trailer never takes layout space or focus away from the shelves. */
+ internal object V2140VodStagePolicy {
+-    enum class Mode { TOP, SIDE, COMPACT }
+-    fun mode(height:Float,width:Float):Mode = when {
+-        height>=490f && width>=400f -> Mode.TOP
+-        height>=252f && width>=470f -> Mode.SIDE
+-        else -> Mode.COMPACT
+-    }
+-    fun previewHeight(host:Float,scale:Float):Float =
+-        if(host>=490f) minOf(250f,maxOf(200f,host*.36f)) else minOf(84f*scale.coerceAtLeast(1f),host*.25f)
+-    fun sideWidth(width:Float):Float = (width*.45f).coerceIn(220f,380f)
++    const val DWELL_MS = 3000L
++    fun overlayWidth(height:Float,width:Float):Float =
++        minOf(width*.94f,height*.94f*(16f/9f)).coerceAtLeast(0f)
++    fun canEmbed(height:Float,width:Float):Boolean = overlayWidth(height,width) >= 200f*(16f/9f)
+ }
+ @Composable
+-internal fun V2140VodStage(isTv:Boolean, mode:V2140VodStagePolicy.Mode, previewHeight:Float, sideWidth:Float,
++internal fun V2140VodStage(isTv:Boolean,
+     preview:@Composable (Modifier)->Unit, shelves:@Composable (Modifier)->Unit) {
+-    if(isTv && mode==V2140VodStagePolicy.Mode.SIDE) {
+-        Row(Modifier.fillMaxSize(),horizontalArrangement=Arrangement.spacedBy(4.dp)) {
+-            shelves(Modifier.weight(1f).fillMaxHeight())
+-            preview(Modifier.width(sideWidth.dp).fillMaxHeight().testTag("vod-preview-stage"))
++    BoxWithConstraints(Modifier.fillMaxSize()) {
++        shelves(Modifier.fillMaxSize())
++        if(isTv) {
++            val width=V2140VodStagePolicy.overlayWidth(maxHeight.value,maxWidth.value)
++            // Always keep the preview composition for the explicit fullscreen shortcut.
++            preview(Modifier.align(Alignment.Center).width(width.dp).aspectRatio(16f/9f)
++                .testTag("vod-preview-stage"))
+         }
+-    } else Column(Modifier.fillMaxSize()) {
+-        if(isTv) preview(Modifier.fillMaxWidth().height(previewHeight.dp).testTag("vod-preview-stage"))
+-        shelves(Modifier.weight(1f).fillMaxWidth())
+     }
+ }
+diff --git a/app/src/main/java/de/epimediahub/app/ui/V2150StandardSkins.kt b/app/src/main/java/de/epimediahub/app/ui/V2150StandardSkins.kt
+new file mode 100644
+index 0000000..3e7afb7
+--- /dev/null
++++ b/app/src/main/java/de/epimediahub/app/ui/V2150StandardSkins.kt
+@@ -0,0 +1,61 @@
++package de.epimediahub.app.ui
++
++import androidx.compose.foundation.background
++import androidx.compose.foundation.border
++import androidx.compose.foundation.clickable
++import androidx.compose.foundation.layout.*
++import androidx.compose.foundation.shape.RoundedCornerShape
++import androidx.compose.material3.Text
++import androidx.compose.runtime.*
++import androidx.compose.ui.Alignment
++import androidx.compose.ui.Modifier
++import androidx.compose.ui.draw.clip
++import androidx.compose.ui.focus.onFocusChanged
++import androidx.compose.ui.graphics.Brush
++import androidx.compose.ui.graphics.Color
++import androidx.compose.ui.platform.testTag
++import androidx.compose.ui.text.font.FontWeight
++import androidx.compose.ui.unit.dp
++import androidx.compose.ui.unit.sp
++import de.epimediahub.app.model.ThemeInfo
++
++internal data class V2150StandardSkin(val id:String,val label:String,val accent:Color,
++    val top:Color,val middle:Color,val bottom:Color,val tileStart:Color,val tileEnd:Color)
++internal object V2150StandardSkins {
++    val all=listOf(
++        V2150StandardSkin("epi_blue","Epi Blue",Color(0xFF61B7FA),Color(0xFF091A30),Color(0xFF123957),Color(0xFF071525),Color(0xF1234166),Color(0xEA101E36)),
++        V2150StandardSkin("midnight","Midnight",Color(0xFFC3CCD8),Color(0xFF07080B),Color(0xFF15191F),Color(0xFF060709),Color(0xF021242B),Color(0xFA111318)),
++        V2150StandardSkin("aurora","Aurora",Color(0xFFD8B3FF),Color(0xFF201430),Color(0xFF342B63),Color(0xFF101D37),Color(0xF04D346A),Color(0xF0262141)),
++        V2150StandardSkin("royal_gold","Royal Gold",Color(0xFFF1CA79),Color(0xFF21190D),Color(0xFF42331F),Color(0xFF15100B),Color(0xF0443822),Color(0xF0211A10)),
++        V2150StandardSkin("epi_glass","Epi Glass",Color(0xFF86E4E7),Color(0xFF10292F),Color(0xFF176579),Color(0xFF122E43),Color(0xB3204451),Color(0xD017303A)),
++        // Silver-blue ambience; keep text-bearing panels dark for living-room contrast.
++        V2150StandardSkin("epi_light","Epi Light",Color(0xFFBDE7FC),Color(0xFF274A68),Color(0xFF63889F),Color(0xFF263D52),Color(0xF2395570),Color(0xF0203548))
++    )
++    fun get(id:String):V2150StandardSkin?=all.firstOrNull{it.id==id} ?: if(id=="default")all.first() else null
++}
++internal val LocalV2150StandardSkin=staticCompositionLocalOf<V2150StandardSkin?>{null}
++
++@Composable
++internal fun V2150StandardPreview(theme:ThemeInfo,active:Boolean,isTv:Boolean,onSelect:()->Unit) {
++    val skin=V2150StandardSkins.get(theme.id)?:return
++    var focus by remember{mutableStateOf(false)}
++    val shape=RoundedCornerShape(14.dp)
++    Row(Modifier.fillMaxWidth().height(if(isTv)108.dp else 90.dp)
++        .testTag("standard-skin-"+theme.id).onFocusChanged{focus=it.isFocused}
++        .clip(shape).background(Brush.verticalGradient(listOf(skin.top,skin.middle,skin.bottom)))
++        .border(if(focus)3.dp else if(active)2.dp else 1.dp,if(focus)Color.White else skin.accent,shape)
++        .v114FocusRing().clickable(onClick=onSelect).padding(10.dp),verticalAlignment=Alignment.CenterVertically) {
++        Column(Modifier.weight(1f).fillMaxHeight().padding(end=12.dp),verticalArrangement=Arrangement.spacedBy(4.dp)) {
++            Box(Modifier.fillMaxWidth().height(9.dp).background(skin.accent.copy(.55f),RoundedCornerShape(3.dp)))
++            repeat(2) {
++                Row(Modifier.fillMaxWidth().weight(1f),horizontalArrangement=Arrangement.spacedBy(4.dp)) {
++                    repeat(3) { Box(Modifier.weight(1f).fillMaxHeight().background(Brush.verticalGradient(listOf(skin.tileStart,skin.tileEnd)),RoundedCornerShape(4.dp)).border(1.dp,skin.accent.copy(.55f),RoundedCornerShape(4.dp))) }
++                }
++            }
++        }
++        Column(Modifier.weight(1f),verticalArrangement=Arrangement.Center) {
++            Text(skin.label,color=Color.White,fontWeight=FontWeight.Bold,fontSize=if(isTv)22.sp else 17.sp)
++            if(active) Text(epiText("Aktiv"),color=skin.accent,fontSize=13.sp,fontWeight=FontWeight.Bold)
++        }
++    }
++}
+diff --git a/app/src/test/java/de/epimediahub/app/ui/V131SkinCatalogueTest.kt b/app/src/test/java/de/epimediahub/app/ui/V131SkinCatalogueTest.kt
+index 83099d3..6b842bc 100644
+--- a/app/src/test/java/de/epimediahub/app/ui/V131SkinCatalogueTest.kt
++++ b/app/src/test/java/de/epimediahub/app/ui/V131SkinCatalogueTest.kt
+@@ -24,7 +24,7 @@ class V131SkinCatalogueTest {
+         assertEquals(32, catalog.groups.first { it.id == "nfl" }.themes.size)
+         assertEquals(20, catalog.groups.first { it.id == "national_teams" }.themes.size)
+         assertEquals(11, catalog.groups.first { it.id == "formula_1" }.themes.size)
+-        val originalTeams = catalog.groups.filter { it.id != "cars" }.flatMap { it.themes }
++        val originalTeams = catalog.groups.filter { it.id !in setOf("cars","standard") }.flatMap { it.themes }
+         assertEquals(134, originalTeams.toSet().size)
+         val assets = mutableSetOf<String>()
+         for ((base, variants) in teams) {
+diff --git a/app/src/test/java/de/epimediahub/app/ui/V2112VodPosterPolicyTest.kt b/app/src/test/java/de/epimediahub/app/ui/V2112VodPosterPolicyTest.kt
+index a052437..698c990 100644
+--- a/app/src/test/java/de/epimediahub/app/ui/V2112VodPosterPolicyTest.kt
++++ b/app/src/test/java/de/epimediahub/app/ui/V2112VodPosterPolicyTest.kt
+@@ -8,9 +8,9 @@ import org.junit.Test
+ class V2112VodPosterPolicyTest {
+     @Test fun completeLargerCardsAtCommonTvSizes() {
+         for ((host,width) in listOf(284f to 480f,404f to 640f,464f to 734f,644f to 1000f,1004f to 1500f)) {
+-            val mode=V2140VodStagePolicy.mode(host,width)
+-            val reserved=if(mode==V2140VodStagePolicy.Mode.SIDE)0f else V2140VodStagePolicy.previewHeight(host,1f)
+-            val viewport=host-reserved-V2112VodPosterPolicy.safeBottom
++            val viewport=host-V2112VodPosterPolicy.safeBottom
++            val overlay=V2140VodStagePolicy.overlayWidth(host,width)
++            assertTrue(overlay<=width && overlay*9f/16f<=host)
+             val budget=V2112VodPosterPolicy.posterBudget(viewport,1f)
+             for(size in 0..2) {
+                 val d=V2112VodPosterPolicy.dimensions(size,budget,1f)
+@@ -21,16 +21,14 @@ class V2112VodPosterPolicyTest {
+             }
+         }
+     }
+-    @Test fun wideDefaultTvUsesBalancedPreviewAndReadablePosters() {
++    @Test fun fullWidthShelfAndThreeSecondOverlay() {
++        assertEquals(3000L,V2140VodStagePolicy.DWELL_MS)
++        assertTrue(V2140VodStagePolicy.canEmbed(404f,640f))
++        assertFalse(V2140VodStagePolicy.canEmbed(140f,640f))
+         val host=644f
+-        assertEquals(V2140VodStagePolicy.Mode.TOP,V2140VodStagePolicy.mode(host,1000f))
+-        val preview=V2140VodStagePolicy.previewHeight(host,1f)
+-        assertTrue(preview>=200f)
+-        val d=V2112VodPosterPolicy.dimensions(1,V2112VodPosterPolicy.posterBudget(host-preview-12f,1f),1f)
+-        assertTrue(d.width>=100f)
+-        assertTrue(d.totalHeight<=host-preview-12f)
+-        assertEquals(V2140VodStagePolicy.Mode.SIDE,V2140VodStagePolicy.mode(404f,640f))
+-        assertTrue(V2140VodStagePolicy.sideWidth(640f)>=200f)
++        val budget=V2112VodPosterPolicy.posterBudget(host-12f,1f)
++        val d=V2112VodPosterPolicy.dimensions(1,budget,1f)
++        assertTrue(d.width>=180f && d.totalHeight<=budget)
+     }
+ 
+     @Test fun systemFontScaleAndTrailerSpaceRemainBounded() {
+diff --git a/app/src/test/java/de/epimediahub/app/ui/V2150PreviewSkinTest.kt b/app/src/test/java/de/epimediahub/app/ui/V2150PreviewSkinTest.kt
+new file mode 100644
+index 0000000..ef65238
+--- /dev/null
++++ b/app/src/test/java/de/epimediahub/app/ui/V2150PreviewSkinTest.kt
+@@ -0,0 +1,27 @@
++package de.epimediahub.app.ui
++
++import de.epimediahub.app.data.V2150PrivateSkinPack
++import org.junit.Assert.*
++import org.junit.Test
++
++class V2150PreviewSkinTest {
++    @Test fun previewIsDelayedAndFitsTheAvailableArea() {
++        assertEquals(3000L,V2140VodStagePolicy.DWELL_MS)
++        for ((w,h) in listOf(1280f to 720f, 600f to 420f, 900f to 320f)) {
++            val width=V2140VodStagePolicy.overlayWidth(h,w)
++            assertTrue(width<=w && width*9f/16f<=h)
++        }
++    }
++    @Test fun publicSkinIdsAreDistinctAndDefaultIsBlue() {
++        assertEquals(listOf("epi_blue","midnight","aurora","royal_gold","epi_glass","epi_light"), V2150StandardSkins.all.map{it.id})
++        assertEquals("epi_blue",V2150StandardSkins.get("default")?.id)
++        assertNull(V2150StandardSkins.get("juventus"))
++    }
++    @Test fun rejectsUnsafePackPaths() {
++        assertTrue(V2150PrivateSkinPack.validName("marks/official_team.png"))
++        assertTrue(V2150PrivateSkinPack.validName("skin_portraits_v132/person.webp"))
++        for(path in listOf("../secret","marks/../secret.png","/absolute.png","marks/test.apk","marks/nested/file.png","evil.json")) {
++            assertFalse(path,V2150PrivateSkinPack.validName(path))
++        }
++    }
++}

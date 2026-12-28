@@ -1,0 +1,713 @@
+# German	English	Italian	Turkish	Polish
+Sprache	Language	Lingua	Dil	Język
+App-Sprache	App language	Lingua dell’app	Uygulama dili	Język aplikacji
+Sprache auswählen	Choose your language	Scegli la lingua	Dilinizi seçin	Wybierz język
+Sprache übernehmen	Apply language	Applica lingua	Dili uygula	Zastosuj język
+Wähle die Sprache für Menüs und Anleitungen. Du kannst sie später in den Einstellungen ändern.	Choose the language for menus and guides. You can change it later in Settings.	Scegli la lingua dei menu e delle guide. Potrai cambiarla nelle impostazioni.	Menü ve kılavuzların dilini seçin. Daha sonra ayarlardan değiştirebilirsiniz.	Wybierz język menu i instrukcji. Później możesz go zmienić w ustawieniach.
+Sprache konnte nicht gespeichert werden. Bitte erneut versuchen.	Could not save the language. Please try again.	Impossibile salvare la lingua. Riprova.	Dil kaydedilemedi. Lütfen tekrar deneyin.	Nie udało się zapisać języka. Spróbuj ponownie.
+Weiter	Continue	Continua	Devam	Dalej
+Abbrechen	Cancel	Annulla	İptal	Anuluj
+Zurück	Back	Indietro	Geri	Wstecz
+Schließen	Close	Chiudi	Kapat	Zamknij
+Fertig	Done	Fine	Bitti	Gotowe
+OK	OK	OK	Tamam	OK
+Einstellungen	Settings	Impostazioni	Ayarlar	Ustawienia
+EINSTELLUNGEN	SETTINGS	IMPOSTAZIONI	AYARLAR	USTAWIENIA
+Administrator	Administrator	Amministratore	Yönetici	Administrator
+Übersicht	Overview	Panoramica	Genel bakış	Przegląd
+Support	Support	Assistenza	Destek	Pomoc techniczna
+Kunden	Customers	Clienti	Müşteriler	Klienci
+Geräte	Devices	Dispositivi	Cihazlar	Urządzenia
+Reseller	Resellers	Rivenditori	Bayiler	Sprzedawcy
+Lizenzen	Licenses	Licenze	Lisanslar	Licencje
+VPN	VPN	VPN	VPN	VPN
+App-Updates	App updates	Aggiornamenti app	Uygulama güncellemeleri	Aktualizacje aplikacji
+Fernwartung	Remote maintenance	Assistenza remota	Uzaktan bakım	Zdalna konserwacja
+EpiScene	EpiScene	EpiScene	EpiScene	EpiScene
+Nachrichten	Messages	Messaggi	Mesajlar	Wiadomości
+Mitteilungen	Notices	Avvisi	Bildirimler	Powiadomienia
+Kundenmitteilungen	Customer notices	Avvisi ai clienti	Müşteri bildirimleri	Powiadomienia dla klientów
+Kundenmitteilung senden	Send customer notice	Invia avviso ai clienti	Müşteri bildirimi gönder	Wyślij powiadomienie
+Domainwechsel	Domain migration	Migrazione dominio	Alan adı değişikliği	Zmiana domeny
+System	System	Sistema	Sistem	System
+Mehr	More	Altro	Daha fazla	Więcej
+Weitere Bereiche	More sections	Altre sezioni	Diğer bölümler	Więcej sekcji
+Hauptnavigation	Main navigation	Navigazione principale	Ana menü	Nawigacja główna
+Schnellzugriff	Quick access	Accesso rapido	Hızlı erişim	Szybki dostęp
+Zum Inhalt springen	Skip to content	Vai al contenuto	İçeriğe geç	Przejdź do treści
+Abmelden	Sign out	Esci	Çıkış yap	Wyloguj
+Anmelden	Sign in	Accedi	Giriş yap	Zaloguj się
+Admin-Anmeldung	Administrator sign-in	Accesso amministratore	Yönetici girişi	Logowanie administratora
+Reseller-Anmeldung	Reseller sign-in	Accesso rivenditore	Bayi girişi	Logowanie sprzedawcy
+Passwort	Password	Password	Şifre	Hasło
+Benutzername	Username	Nome utente	Kullanıcı adı	Nazwa użytkownika
+Suchen	Search	Cerca	Ara	Szukaj
+Suche	Search	Ricerca	Arama	Wyszukiwanie
+Kunde, Gerät oder Playlist suchen	Search for a customer, device or playlist	Cerca un cliente, dispositivo o playlist	Müşteri, cihaz veya oynatma listesi ara	Szukaj klienta, urządzenia lub playlisty
+Kunde, Gerät oder Playlist	Customer, device or playlist	Cliente, dispositivo o playlist	Müşteri, cihaz veya oynatma listesi	Klient, urządzenie lub playlista
+Zu erledigen	To do	Da gestire	Yapılacaklar	Do zrobienia
+Alle Fälle	All cases	Tutti i casi	Tüm talepler	Wszystkie zgłoszenia
+Kein Fall wartet auf dich.	No cases need your attention.	Nessun caso richiede il tuo intervento.	İşlem bekleyen talep yok.	Brak zgłoszeń wymagających reakcji.
+Direktkunden, Eskalationen und ungeklärte Zuständigkeiten erscheinen hier.	Direct customers, escalated cases and unassigned cases appear here.	Qui trovi i clienti diretti, i casi inoltrati e quelli senza assegnazione.	Doğrudan müşteriler, üst desteğe iletilen ve atanmamış talepler burada görünür.	Tutaj pojawiają się klienci bezpośredni, eskalacje oraz nieprzypisane zgłoszenia.
+Neue Meldungen deiner Kunden erscheinen hier automatisch.	New customer reports appear here automatically.	Le nuove segnalazioni dei tuoi clienti compaiono qui automaticamente.	Müşterilerinizin yeni bildirimleri burada otomatik olarak görünür.	Nowe zgłoszenia klientów pojawiają się tu automatycznie.
+Mehrere Kunden betroffen	Multiple customers affected	Più clienti interessati	Birden fazla müşteri etkilendi	Problem dotyczy wielu klientów
+Vorfälle	Incidents	Incidenti	Olaylar	Incydenty
+Weitere Aufgaben	Other tasks	Altre attività	Diğer görevler	Pozostałe zadania
+Nichts offen.	Nothing pending.	Nessuna attività in sospeso.	Bekleyen görev yok.	Brak zaległych zadań.
+Bestand	Accounts and devices	Clienti e dispositivi	Hesaplar ve cihazlar	Konta i urządzenia
+Sync ausstehend	Sync pending	Sincronizzazione in sospeso	Senkronizasyon bekliyor	Oczekiwanie na synchronizację
+Stand beim Laden der Seite.	Status when the page loaded.	Stato al caricamento della pagina.	Sayfa yüklenirken alınan durum.	Stan z chwili wczytania strony.
+Bitte bestätigen	Please confirm	Conferma richiesta	Lütfen onaylayın	Potwierdź
+Ausführen	Execute	Esegui	Uygula	Wykonaj
+Ja	Yes	Sì	Evet	Tak
+Nein	No	No	Hayır	Nie
+Weiß nicht	Not sure	Non so	Bilmiyorum	Nie wiem
+Unbekannt	Unknown	Sconosciuto	Bilinmiyor	Nieznane
+Hilfe	Help	Aiuto	Yardım	Pomoc
+Problem melden	Report a problem	Segnala un problema	Sorun bildir	Zgłoś problem
+Meine Meldungen	My reports	Le mie segnalazioni	Taleplerim	Moje zgłoszenia
+Fernwartung & Einstellungen	Remote support & settings	Assistenza remota e impostazioni	Uzaktan destek ve ayarlar	Pomoc zdalna i ustawienia
+Was funktioniert nicht?	What is not working?	Cosa non funziona?	Ne çalışmıyor?	Co nie działa?
+Bild ruckelt	Picture stutters	Immagine a scatti	Görüntü takılıyor	Obraz się zacina
+Kein Bild	No picture	Nessuna immagine	Görüntü yok	Brak obrazu
+Kein Ton	No sound	Nessun audio	Ses yok	Brak dźwięku
+Bild und Ton versetzt	Audio and video out of sync	Audio e video fuori sincrono	Ses ve görüntü uyumsuz	Obraz i dźwięk nie są zsynchronizowane
+Sender geht nicht	Channel unavailable	Canale non disponibile	Kanal açılmıyor	Kanał nie działa
+TV-Programm falsch	Incorrect TV guide	Guida TV errata	TV rehberi hatalı	Nieprawidłowy program TV
+Film / Serie startet nicht	Movie or series will not start	Il film o la serie non parte	Film veya dizi başlamıyor	Film lub serial się nie uruchamia
+Film oder Serie startet nicht	Movie or series will not start	Il film o la serie non parte	Film veya dizi başlamıyor	Film lub serial się nie uruchamia
+Untertitel	Subtitles	Sottotitoli	Altyazılar	Napisy
+Untertitel fehlen	Missing subtitles	Sottotitoli mancanti	Altyazılar eksik	Brak napisów
+App-Fehler	App error	Errore dell’app	Uygulama hatası	Błąd aplikacji
+App hängt oder stürzt ab	App freezes or crashes	L’app si blocca o si chiude	Uygulama donuyor veya kapanıyor	Aplikacja zawiesza się lub wyłącza
+Anderes Problem	Other problem	Altro problema	Başka bir sorun	Inny problem
+Einrichtung	Setup	Configurazione	Kurulum	Konfiguracja
+Gerät wechseln	Change device	Cambia dispositivo	Cihaz değiştir	Zmień urządzenie
+Gerätetausch	Device replacement	Sostituzione dispositivo	Cihaz değişimi	Wymiana urządzenia
+Falsche Sprache	Wrong language	Lingua errata	Yanlış dil	Nieprawidłowy język
+Falsches Poster oder Beschreibung	Wrong poster or description	Locandina o descrizione errata	Afiş veya açıklama yanlış	Nieprawidłowy plakat lub opis
+Intro- oder Abspannerkennung fehlerhaft	Incorrect intro or credits detection	Rilevamento errato di sigla o titoli di coda	Jenerik veya kapanış algılaması hatalı	Błędne wykrywanie czołówki lub napisów końcowych
+Betroffener Inhalt	Affected content	Contenuto interessato	Etkilenen içerik	Treść, której dotyczy problem
+Sender	Channel	Canale	Kanal	Kanał
+Film	Movie	Film	Film	Film
+Filme	Movies	Film	Filmler	Filmy
+Serie	Series	Serie	Dizi	Serial
+Serien	Series	Serie	Diziler	Seriale
+Staffel	Season	Stagione	Sezon	Sezon
+Folge	Episode	Episodio	Bölüm	Odcinek
+Playlist	Playlist	Playlist	Oynatma listesi	Playlista
+Welche Inhalte sind betroffen?	Which content is affected?	Quali contenuti sono interessati?	Hangi içerikler etkileniyor?	Których treści dotyczy problem?
+Nur dieser Sender	Only this channel	Solo questo canale	Yalnızca bu kanal	Tylko ten kanał
+Mehrere Sender	Several channels	Più canali	Birkaç kanal	Kilka kanałów
+Alle Sender	All channels	Tutti i canali	Tüm kanallar	Wszystkie kanały
+Nur dieser Inhalt	Only this item	Solo questo contenuto	Yalnızca bu içerik	Tylko ta pozycja
+Mehrere Inhalte	Several items	Più contenuti	Birkaç içerik	Kilka pozycji
+Alle Inhalte	All content	Tutti i contenuti	Tüm içerikler	Wszystkie treści
+Ganze Staffel	Entire season	Intera stagione	Tüm sezon	Cały sezon
+Ganze Serie	Entire series	Intera serie	Tüm dizi	Cały serial
+Erwartete Sprache	Expected language	Lingua desiderata	Beklenen dil	Oczekiwany język
+Tatsächliche Sprache	Actual language	Lingua effettiva	Oynatılan dil	Rzeczywisty język
+Deutsch	German	Tedesco	Almanca	Niemiecki
+Englisch	English	Inglese	İngilizce	Angielski
+Italienisch	Italian	Italiano	İtalyanca	Włoski
+Türkisch	Turkish	Turco	Türkçe	Turecki
+Polnisch	Polish	Polacco	Lehçe	Polski
+Spanisch	Spanish	Spagnolo	İspanyolca	Hiszpański
+Französisch	French	Francese	Fransızca	Francuski
+Portugiesisch	Portuguese	Portoghese	Portekizce	Portugalski
+Arabisch	Arabic	Arabo	Arapça	Arabski
+Russisch	Russian	Russo	Rusça	Rosyjski
+Albanisch	Albanian	Albanese	Arnavutça	Albański
+Kroatisch	Croatian	Croato	Hırvatça	Chorwacki
+Serbisch	Serbian	Serbo	Sırpça	Serbski
+Griechisch	Greek	Greco	Yunanca	Grecki
+Niederländisch	Dutch	Olandese	Felemenkçe	Niderlandzki
+Andere Sprache	Other language	Altra lingua	Diğer dil	Inny język
+Prüfe zuerst die verfügbaren Tonspuren im Wiedergabemenü.	Check the available audio tracks in the playback menu first.	Controlla prima le tracce audio disponibili nel menu di riproduzione.	Önce oynatma menüsündeki ses parçalarını kontrol edin.	Najpierw sprawdź dostępne ścieżki audio w menu odtwarzania.
+Titel und Playlist mitschicken	Include title and playlist	Includi titolo e playlist	Başlık ve oynatma listesini ekle	Dołącz tytuł i playlistę
+Technische Angaben und das ausgewählte Fehlerbild werden übermittelt. Titel und Playlist nur mit deiner Bestätigung. Keine Zugangsdaten oder Stream-Adressen.	Technical details and the selected issue will be sent. Title and playlist are included only with your confirmation. No credentials or stream addresses.	Verranno inviati i dati tecnici e il problema selezionato. Titolo e playlist solo con il tuo consenso. Nessuna credenziale o indirizzo dello stream.	Teknik bilgiler ve seçilen sorun gönderilir. Başlık ve oynatma listesi yalnızca onayınızla eklenir. Giriş bilgileri veya yayın adresleri gönderilmez.	Zostaną przesłane dane techniczne i wybrany problem. Tytuł i playlista tylko za Twoją zgodą. Bez danych logowania i adresów transmisji.
+Meldung senden	Send report	Invia segnalazione	Talebi gönder	Wyślij zgłoszenie
+Bitte warten …	Please wait …	Attendi …	Lütfen bekleyin …	Proszę czekać …
+Danke! Deine Meldung ist eingegangen.	Thank you! Your report has been received.	Grazie! La segnalazione è stata ricevuta.	Teşekkürler! Bildiriminiz alındı.	Dziękujemy! Twoje zgłoszenie wpłynęło.
+Meldung gespeichert. Sie wird bei aktiver Verbindung erneut gesendet.	Report saved. It will be sent when the connection is available.	Segnalazione salvata. Verrà inviata appena la connessione sarà disponibile.	Bildirim kaydedildi. Bağlantı sağlandığında gönderilecek.	Zgłoszenie zapisano. Zostanie wysłane po przywróceniu połączenia.
+Meldung konnte nicht gespeichert werden. Bitte später erneut versuchen.	Could not save the report. Try again later.	Impossibile salvare la segnalazione. Riprova più tardi.	Bildirim kaydedilemedi. Daha sonra tekrar deneyin.	Nie udało się zapisać zgłoszenia. Spróbuj ponownie później.
+Status gerade nicht verfügbar.	Status temporarily unavailable.	Stato temporaneamente non disponibile.	Durum şu anda kullanılamıyor.	Status chwilowo niedostępny.
+Noch keine Meldungen.	No reports yet.	Non ci sono ancora segnalazioni.	Henüz bildirim yok.	Brak zgłoszeń.
+Aktualisieren	Refresh	Aggiorna	Yenile	Odśwież
+Eingegangen	Received	Ricevuto	Alındı	Otrzymano
+Weitergeleitet	Forwarded	Inoltrato	İletildi	Przekazano
+Wir kümmern uns	We are looking into it	Ce ne stiamo occupando	İlgileniyoruz	Zajmujemy się sprawą
+In Bearbeitung	In progress	In lavorazione	İşlemde	W trakcie
+Bitte kurz antworten	Please answer a question	Rispondi a una domanda	Lütfen soruyu yanıtlayın	Odpowiedz na pytanie
+Gelöst	Resolved	Risolto	Çözüldü	Rozwiązano
+Ausstehend	Pending	In attesa	Bekliyor	Oczekuje
+Neu	New	Nuovo	Yeni	Nowe
+Übernommen	Accepted	Preso in carico	Üstlenildi	Przyjęte
+Wartet auf Kunde	Waiting for customer	In attesa del cliente	Müşteri yanıtı bekleniyor	Oczekuje na klienta
+Wartet auf Anbieter oder Fix	Waiting for provider or fix	In attesa del fornitore o di una correzione	Sağlayıcı veya düzeltme bekleniyor	Oczekuje na dostawcę lub poprawkę
+Eskaliert	Escalated	Inoltrato al livello superiore	Üst desteğe iletildi	Eskalowano
+Wieder geöffnet	Reopened	Riaperto	Yeniden açıldı	Ponownie otwarte
+Betrifft es nur diesen Sender?	Does this affect only this channel?	Il problema riguarda solo questo canale?	Sadece bu kanal mı etkileniyor?	Czy problem dotyczy tylko tego kanału?
+Besteht das Problem noch?	Is the problem still occurring?	Il problema persiste?	Sorun devam ediyor mu?	Czy problem nadal występuje?
+Sind alle Sender betroffen?	Are all channels affected?	Sono interessati tutti i canali?	Tüm kanallar etkileniyor mu?	Czy problem dotyczy wszystkich kanałów?
+Funktionieren andere Apps mit Internet?	Do other apps with internet access work?	Le altre app che usano Internet funzionano?	İnternet kullanan diğer uygulamalar çalışıyor mu?	Czy inne aplikacje korzystające z internetu działają?
+Hast du das Gerät schon neu gestartet?	Have you restarted the device?	Hai già riavviato il dispositivo?	Cihazı yeniden başlattınız mı?	Czy urządzenie zostało ponownie uruchomione?
+Trat es nach einem Update auf?	Did it start after an update?	È iniziato dopo un aggiornamento?	Bir güncellemeden sonra mı başladı?	Czy problem zaczął się po aktualizacji?
+Startet ein anderer Film?	Does another movie start?	Un altro film si avvia?	Başka bir film açılıyor mu?	Czy inny film się uruchamia?
+Geht es ohne VPN?	Does it work without a VPN?	Funziona senza VPN?	VPN olmadan çalışıyor mu?	Czy działa bez VPN?
+Ist der Ton am Fernseher eingeschaltet?	Is the TV sound turned on?	L’audio del televisore è attivo?	Televizyonun sesi açık mı?	Czy dźwięk w telewizorze jest włączony?
+Antwort senden	Send answer	Invia risposta	Yanıt gönder	Wyślij odpowiedź
+Antwort konnte nicht übermittelt werden. Bitte erneut versuchen.	Could not send your answer. Please try again.	Impossibile inviare la risposta. Riprova.	Yanıt gönderilemedi. Lütfen tekrar deneyin.	Nie udało się wysłać odpowiedzi. Spróbuj ponownie.
+Vertrauensperson um Hilfe bitten	Ask a trusted person for help	Chiedi aiuto a una persona fidata	Güvendiğiniz birinden yardım isteyin	Poproś zaufaną osobę o pomoc
+Einrichtung & Gerätetausch	Setup and device replacement	Configurazione e sostituzione dispositivo	Kurulum ve cihaz değişimi	Konfiguracja i wymiana urządzenia
+Fernwartung beenden	Disable remote support	Disattiva assistenza remota	Uzaktan desteği kapat	Wyłącz pomoc zdalną
+Fernwartung erlauben	Allow remote support	Consenti assistenza remota	Uzaktan desteğe izin ver	Zezwól na pomoc zdalną
+Fehlerüberwachung beenden	Disable error monitoring	Disattiva monitoraggio errori	Hata izlemeyi kapat	Wyłącz monitorowanie błędów
+Fehlerüberwachung erlauben	Allow error monitoring	Consenti monitoraggio errori	Hata izlemeye izin ver	Zezwól na monitorowanie błędów
+Erlauben	Allow	Consenti	İzin ver	Zezwól
+Hilfecode erstellen	Create help code	Crea codice di assistenza	Yardım kodu oluştur	Utwórz kod pomocy
+Code widerrufen	Revoke code	Revoca codice	Kodu iptal et	Unieważnij kod
+Hilfecode nicht verfügbar.	Help code unavailable.	Codice di assistenza non disponibile.	Yardım kodu kullanılamıyor.	Kod pomocy niedostępny.
+Mitteilung	Message	Avviso	Bildirim	Powiadomienie
+Neue Mitteilung	New notice	Nuovo avviso	Yeni bildirim	Nowe powiadomienie
+Gesendete Mitteilungen	Sent notices	Avvisi inviati	Gönderilen bildirimler	Wysłane powiadomienia
+Service-Informationen direkt in der App anzeigen. Empfang erfordert einen kompatiblen EpiCare-Build.	Show service notices directly in the app. A compatible EpiCare version is required.	Mostra gli avvisi di servizio direttamente nell’app. È necessaria una versione compatibile di EpiCare.	Hizmet bildirimlerini doğrudan uygulamada gösterin. Uyumlu bir EpiCare sürümü gerekir.	Wyświetl informacje serwisowe bezpośrednio w aplikacji. Wymagana jest zgodna wersja EpiCare.
+Mitteilung an die ausgewählten Geräte senden?	Send this notice to the selected devices?	Inviare l’avviso ai dispositivi selezionati?	Bildirim seçilen cihazlara gönderilsin mi?	Wysłać powiadomienie na wybrane urządzenia?
+Empfänger	Recipients	Destinatari	Alıcılar	Odbiorcy
+Bitte wählen	Please choose	Seleziona	Lütfen seçin	Wybierz
+Alle Kunden	All customers	Tutti i clienti	Tüm müşteriler	Wszyscy klienci
+Alle eigenen berechtigten Kunden	All eligible customers of yours	Tutti i tuoi clienti idonei	Tüm uygun müşterileriniz	Wszyscy uprawnieni klienci
+Einzelne Geräte	Individual devices	Singoli dispositivi	Tekil cihazlar	Pojedyncze urządzenia
+Gerät	Device	Dispositivo	Cihaz	Urządzenie
+Bitte Empfänger auswählen.	Select recipients.	Seleziona i destinatari.	Lütfen alıcıları seçin.	Wybierz odbiorców.
+Titel	Title	Titolo	Başlık	Tytuł
+Zeitpunkt	Delivery time	Momento di consegna	Gönderim zamanı	Czas dostarczenia
+Nach der Wiedergabe (ohne Unterbrechung)	After playback (no interruption)	Dopo la riproduzione (senza interrompere)	Oynatma bittikten sonra (kesintisiz)	Po zakończeniu odtwarzania (bez przerywania)
+Sofort (Wiedergabe unterbrechen)	Immediately (interrupt playback)	Subito (interrompi la riproduzione)	Hemen (oynatmayı durdur)	Natychmiast (przerwij odtwarzanie)
+Gültig für	Valid for	Valido per	Geçerlilik süresi	Ważne przez
+1 Stunde	1 hour	1 ora	1 saat	1 godzinę
+6 Stunden	6 hours	6 ore	6 saat	6 godzin
+24 Stunden	24 hours	24 ore	24 saat	24 godziny
+3 Tage	3 days	3 giorni	3 gün	3 dni
+7 Tage	7 days	7 giorni	7 gün	7 dni
+Ich bestätige Empfänger, Inhalt und Zeitpunkt.	I confirm the recipients, content and delivery time.	Confermo destinatari, contenuto e momento di consegna.	Alıcıları, içeriği ve zamanı onaylıyorum.	Potwierdzam odbiorców, treść i czas dostarczenia.
+Mitteilung senden	Send notice	Invia avviso	Bildirim gönder	Wyślij powiadomienie
+Zurückgezogen	Withdrawn	Ritirato	Geri çekildi	Wycofano
+Abgelaufen	Expired	Scaduto	Süresi doldu	Wygasło
+Aktiv	Active	Attivo	Aktif	Aktywne
+Sofort	Immediately	Subito	Hemen	Natychmiast
+Ohne Unterbrechung	Without interruption	Senza interruzione	Kesintisiz	Bez przerywania
+Mitteilung für Geräte zurückziehen, die sie noch nicht bestätigt haben?	Withdraw this notice from devices that have not acknowledged it?	Ritirare l’avviso dai dispositivi che non l’hanno ancora confermato?	Bildirimi henüz onaylamayan cihazlardan geri çekmek istiyor musunuz?	Wycofać powiadomienie z urządzeń, które jeszcze go nie potwierdziły?
+Zurückziehen	Withdraw	Ritira	Geri çek	Wycofaj
+Keine gesendeten Mitteilungen.	No notices sent.	Nessun avviso inviato.	Gönderilmiş bildirim yok.	Brak wysłanych powiadomień.
+Nachricht gesendet.	Message sent.	Messaggio inviato.	Mesaj gönderildi.	Wiadomość wysłana.
+Mitteilung zurückgezogen.	Notice withdrawn.	Avviso ritirato.	Bildirim geri çekildi.	Powiadomienie wycofane.
+Wiedergabe fortsetzen	Resume playback	Riprendi la riproduzione	Oynatmaya devam et	Wznów odtwarzanie
+Diesen Code im Dashboard einem Kunden zuweisen.	Assign this code to a customer in the dashboard.	Assegna questo codice a un cliente nella dashboard.	Bu kodu kontrol panelinde bir müşteriye atayın.	Przypisz ten kod do klienta w panelu.
+Verbindung zum Dashboard wird vorbereitet …	Preparing the dashboard connection …	Preparazione del collegamento alla dashboard …	Kontrol paneli bağlantısı hazırlanıyor …	Przygotowywanie połączenia z panelem …
+Kopplungscode wird erzeugt …	Generating pairing code …	Generazione del codice di abbinamento …	Eşleştirme kodu oluşturuluyor …	Tworzenie kodu parowania …
+Warte auf Freigabe im Dashboard …	Waiting for approval in the dashboard …	In attesa dell’approvazione nella dashboard …	Kontrol panelinden onay bekleniyor …	Oczekiwanie na zatwierdzenie w panelu …
+Gerät verbunden.	Device connected.	Dispositivo collegato.	Cihaz bağlandı.	Urządzenie połączone.
+GERÄT MIT DASHBOARD VERBINDEN	CONNECT DEVICE TO DASHBOARD	COLLEGA IL DISPOSITIVO ALLA DASHBOARD	CİHAZI KONTROL PANELİNE BAĞLA	POŁĄCZ URZĄDZENIE Z PANELEM
+Im EpiMediaHub-Dashboard: Kunde öffnen → Gerät per Code verbinden → diesen 8-stelligen Code eingeben.	In the EpiMediaHub dashboard: open the customer → connect a device by code → enter this 8-character code.	Nella dashboard EpiMediaHub: apri il cliente → collega dispositivo tramite codice → inserisci questo codice di 8 caratteri.	EpiMediaHub kontrol panelinde: müşteriyi açın → cihazı kodla bağlayın → bu 8 karakterli kodu girin.	W panelu EpiMediaHub: otwórz klienta → połącz urządzenie kodem → wpisz ten 8-znakowy kod.
+WIRD ERZEUGT …	GENERATING …	GENERAZIONE …	OLUŞTURULUYOR …	TWORZENIE …
+NEUEN CODE ERZEUGEN	GENERATE NEW CODE	GENERA UN NUOVO CODICE	YENİ KOD OLUŞTUR	UTWÓRZ NOWY KOD
+12-stelligen Einrichtungscode verwenden	Use a 12-character setup code	Usa un codice di configurazione di 12 caratteri	12 karakterli kurulum kodu kullan	Użyj 12-znakowego kodu konfiguracji
+Oder mit Einrichtungscode anmelden	Or sign in with a setup code	Oppure accedi con un codice di configurazione	Veya kurulum koduyla giriş yap	Lub zaloguj się kodem konfiguracji
+Einrichtungscode	Setup code	Codice di configurazione	Kurulum kodu	Kod konfiguracji
+Wird eingerichtet …	Setting up …	Configurazione in corso …	Kuruluyor …	Konfigurowanie …
+Mit Einrichtungscode anmelden	Sign in with setup code	Accedi con il codice di configurazione	Kurulum koduyla giriş yap	Zaloguj się kodem konfiguracji
+Passende Tonspur verfügbar	Matching audio track available	Traccia audio corrispondente disponibile	Uygun ses parçası mevcut	Dostępna pasująca ścieżka audio
+Tonspur ausprobieren	Try audio track	Prova la traccia audio	Ses parçasını dene	Wypróbuj ścieżkę audio
+Trotzdem melden	Report anyway	Segnala comunque	Yine de bildir	Mimo to zgłoś
+Erlaubt dem Support ausschließlich Einstellungen und Wartung dieser App, wenn keine Wiedergabe läuft. Keine Kontrolle anderer Apps. Widerruf jederzeit.	Allow support to manage this app's settings only when playback is stopped. Other apps cannot be controlled. You can revoke permission at any time.	Consenti all’assistenza di intervenire solo sulle impostazioni di questa app quando non è in riproduzione. Nessun controllo sulle altre app. Puoi revocare il consenso in qualsiasi momento.	Destek ekibi yalnızca oynatma yokken bu uygulamanın ayarlarını yönetebilir. Diğer uygulamaları kontrol edemez. İzni istediğiniz zaman geri alabilirsiniz.	Pomoc techniczna może zmieniać ustawienia tylko tej aplikacji, gdy nic nie jest odtwarzane. Nie ma dostępu do innych aplikacji. Zgodę możesz wycofać w każdej chwili.
+Freiwillig: technische Fehlerarten und App-Version melden, keine Zugangsdaten, Titel oder URLs.	Optionally share technical error categories and app version. No credentials, titles or URLs.	Facoltativo: condividi i tipi di errore tecnico e la versione dell’app. Nessuna credenziale, titolo o URL.	İsteğe bağlı: teknik hata türleri ve uygulama sürümünü paylaşın. Giriş bilgileri, başlıklar veya adresler gönderilmez.	Opcjonalnie udostępnij rodzaje błędów technicznych i wersję aplikacji. Bez danych logowania, tytułów i adresów URL.
+Bei einem neuen Gerät die offizielle Kopplung nutzen. Bei Gerätetausch eine Meldung senden oder eine Vertrauensperson bitten. Die Lizenz wird nicht automatisch übertragen.	Use official pairing for a new device. To replace a device, send a report or ask a trusted person. Your license is not transferred automatically.	Per un nuovo dispositivo usa l’abbinamento ufficiale. Per sostituirlo invia una segnalazione o chiedi aiuto a una persona fidata. La licenza non viene trasferita automaticamente.	Yeni cihaz için resmi eşleştirmeyi kullanın. Cihaz değişiminde bildirim gönderin veya güvendiğiniz birinden yardım isteyin. Lisans otomatik olarak aktarılmaz.	Nowe urządzenie połącz oficjalną metodą. Przy wymianie urządzenia wyślij zgłoszenie lub poproś zaufaną osobę. Licencja nie zostanie przeniesiona automatycznie.
+Die Vertrauensperson erhält einen einmaligen Code. Er erlaubt nur eine Fehlermeldung für dieses Gerät, keinen Zugriff auf die App oder Zugangsdaten. Gültig 15 Minuten.	A trusted person receives a one-time code to submit a report for this device only. It grants no access to the app or credentials. Valid for 15 minutes.	La persona fidata riceve un codice monouso per inviare una segnalazione solo per questo dispositivo. Non dà accesso all’app o alle credenziali. Valido 15 minuti.	Güvendiğiniz kişi yalnızca bu cihaz için bir sorun bildirimi yapmaya yarayan tek kullanımlık kod alır. Uygulamaya veya giriş bilgilerine erişim sağlamaz. 15 dakika geçerlidir.	Zaufana osoba otrzyma jednorazowy kod umożliwiający zgłoszenie problemu tylko dla tego urządzenia. Kod nie daje dostępu do aplikacji ani danych logowania. Ważny 15 minut.
+So bedienen Sie EpiMediaHub	How to use EpiMediaHub	Come usare EpiMediaHub	EpiMediaHub nasıl kullanılır	Jak korzystać z EpiMediaHub
+Die Fernbedienung genügt. Die helle Umrandung zeigt Ihre Auswahl.	Your remote is all you need. The bright outline shows your selection.	Basta il telecomando. Il bordo luminoso indica la selezione.	Kumandanız yeterlidir. Parlak çerçeve seçiminizi gösterir.	Wystarczy pilot. Jasna ramka pokazuje zaznaczony element.
+Mit den Pfeiltasten eine Kachel auswählen.	Use the arrow keys to select a tile.	Usa le frecce per selezionare un riquadro.	Ok tuşlarıyla bir kutucuk seçin.	Wybierz kafelek strzałkami na pilocie.
+OK öffnet den gewählten Bereich. Zurück führt zur vorherigen Ansicht.	OK opens the selected section. Back returns to the previous screen.	OK apre la sezione selezionata. Indietro torna alla schermata precedente.	OK seçili bölümü açar. Geri tuşu önceki ekrana döner.	OK otwiera wybraną sekcję. Wstecz wraca do poprzedniego widoku.
+Auswahl bewegen	Move selection	Sposta selezione	Seçimi taşı	Przesuń zaznaczenie
+Live-TV und Senderwechsel	Live TV and channel switching	TV in diretta e cambio canale	Canlı TV ve kanal değiştirme	Telewizja na żywo i zmiana kanałów
+Wählen Sie unter Live-TV eine Kategorie und einen Sender.	Choose a category and channel in Live TV.	Scegli una categoria e un canale nella TV in diretta.	Canlı TV bölümünde bir kategori ve kanal seçin.	W sekcji TV na żywo wybierz kategorię i kanał.
+Während Live-TV: Hoch / Runter oder Links / Rechts wechselt den Sender.	While watching live TV, use Up/Down or Left/Right to change channels.	Durante la diretta, usa Su/Giù o Sinistra/Destra per cambiare canale.	Canlı TV izlerken Yukarı/Aşağı veya Sol/Sağ ile kanal değiştirin.	Podczas oglądania TV na żywo zmieniaj kanały przyciskami góra/dół lub lewo/prawo.
+OK öffnet die Kanalliste. Menü / Info öffnet die Wiedergabeinformationen.	OK opens the channel list. Menu/Info opens playback information.	OK apre l’elenco dei canali. Menu/Info apre le informazioni di riproduzione.	OK kanal listesini açar. Menü/Bilgi oynatma bilgilerini açar.	OK otwiera listę kanałów, a Menu/Info — informacje o odtwarzaniu.
+Sender wechseln	Change channel	Cambia canale	Kanal değiştir	Zmień kanał
+EpiSmart EPG	EpiSmart EPG	EpiSmart EPG	EpiSmart EPG	EpiSmart EPG
+Erkennen Sie auf einen Blick, was gerade läuft und was danach kommt.	See at a glance what is on now and what is on next.	Scopri a colpo d’occhio cosa va in onda ora e dopo.	Şu anda ve sırada hangi programın olduğunu bir bakışta görün.	Sprawdź, co leci teraz i co będzie później.
+In der Senderliste oder über EPG sehen Sie die Programminformationen.	View program information in the channel list or EPG.	Consulta i programmi nell’elenco dei canali o nell’EPG.	Program bilgilerini kanal listesinden veya EPG’den görün.	Informacje o programie znajdziesz na liście kanałów lub w EPG.
+Externe geprüfte Daten haben Vorrang. Unbestätigte Daten lösen keinen sicheren On-Demand-Vorschlag aus.	Verified external guide data takes priority. Unconfirmed data does not trigger a reliable on-demand suggestion.	I dati esterni verificati hanno la precedenza. I dati non confermati non generano suggerimenti on demand affidabili.	Doğrulanmış harici rehber verileri önceliklidir. Doğrulanmamış veriler güvenilir isteğe bağlı öneriler oluşturmaz.	Zweryfikowane dane zewnętrzne mają pierwszeństwo. Niepotwierdzone nie powodują wyświetlenia wiarygodnej propozycji na żądanie.
+Programmbeginn simulieren	Simulate program start	Simula l’inizio del programma	Program başlangıcını dene	Symuluj rozpoczęcie programu
+EpiSmartStream	EpiSmartStream	EpiSmartStream	EpiSmartStream	EpiSmartStream
+Mehrere Qualitätsvarianten können zu einem Sender gehören.	A channel can have several quality variants.	Un canale può avere più varianti di qualità.	Bir kanalın birden fazla kalite seçeneği olabilir.	Jeden kanał może mieć kilka wariantów jakości.
+Einstellungen → EpiMediaHub Smart-Funktionen → EpiSmartStream aktivieren.	Go to Settings → EpiMediaHub Smart Features → enable EpiSmartStream.	Vai in Impostazioni → Funzioni smart EpiMediaHub → attiva EpiSmartStream.	Ayarlar → EpiMediaHub Akıllı Özellikler → EpiSmartStream’i etkinleştirin.	Ustawienia → Funkcje Smart EpiMediaHub → włącz EpiSmartStream.
+Bei Problemen wechselt EpiSmartStream automatisch. Mit Menü am Senderbanner kannst du „Stream wechseln“ auch selbst auswählen, wenn eine Alternative verfügbar ist.	EpiSmartStream can switch automatically when a problem occurs. Open Menu on the channel banner to choose Switch stream yourself when an alternative is available.	EpiSmartStream può cambiare stream automaticamente in caso di problemi. Dal menu del banner del canale puoi scegliere Cambia stream se esiste un’alternativa.	EpiSmartStream sorun olduğunda otomatik geçiş yapabilir. Alternatif varsa kanal bilgi şeridinde Menü ile Yayını değiştir seçeneğini kullanabilirsiniz.	EpiSmartStream może automatycznie zmienić transmisję w razie problemu. Gdy dostępna jest alternatywa, wybierz Zmień transmisję w menu paska kanału.
+Störung simulieren	Simulate a problem	Simula un problema	Sorun simülasyonu	Symuluj problem
+Smart Sport	Smart Sport	Smart Sport	Smart Sport	Smart Sport
+Geeignete 50-FPS-Streams können Bewegungen flüssiger darstellen.	Suitable 50-fps streams can display smoother movement.	Gli stream adatti a 50 fps possono rendere il movimento più fluido.	Uygun 50 fps yayınlar hareketleri daha akıcı gösterebilir.	Odpowiednie transmisje 50 kl./s mogą zapewnić płynniejszy ruch.
+Smart Sport in den Smart-Funktionen einschalten.	Enable Smart Sport in Smart Features.	Attiva Smart Sport nelle funzioni smart.	Akıllı Özellikler bölümünde Smart Sport’u açın.	Włącz Smart Sport w funkcjach Smart.
+Bei einem geeigneten Vorschlag entscheiden Sie selbst, ob Sie den Sportmodus starten möchten.	When a suitable suggestion appears, you decide whether to start Sport Mode.	Quando compare un suggerimento adatto, decidi tu se attivare la modalità sport.	Uygun bir öneri çıktığında spor modunu başlatıp başlatmayacağınıza siz karar verin.	Gdy pojawi się odpowiednia propozycja, samodzielnie zdecyduj, czy włączyć tryb sportowy.
+Sportmodus ausprobieren	Try Sport Mode	Prova la modalità sport	Spor modunu dene	Wypróbuj tryb sportowy
+Smart On Demand	Smart On Demand	Smart On Demand	Smart On Demand	Smart On Demand
+Eine laufende Sendung von Anfang an sehen, wenn sie passend verfügbar ist.	Watch a live program from the beginning when a matching on-demand version is available.	Guarda un programma dall’inizio quando è disponibile una versione on demand corrispondente.	Uygun isteğe bağlı içerik varsa yayını baştan izleyin.	Obejrzyj trwający program od początku, jeśli dostępna jest pasująca wersja na żądanie.
+Smart On Demand in den Smart-Funktionen aktivieren.	Enable Smart On Demand in Smart Features.	Attiva Smart On Demand nelle funzioni smart.	Akıllı Özellikler bölümünde Smart On Demand’i açın.	Włącz Smart On Demand w funkcjach Smart.
+Beim Vorschlag „Von Anfang an ansehen“ wählen oder mit „Weiter Live-TV“ ablehnen. Kein Treffer bedeutet: keine passende bestätigte Verfügbarkeit.	Choose Watch from the beginning or select Continue live TV to decline. No match means there is no confirmed matching version.	Scegli Guarda dall’inizio oppure Continua in diretta per rifiutare. Nessun risultato significa che non è stata confermata una versione corrispondente.	Baştan izle seçeneğini seçin veya Canlı TV’ye devam et ile reddedin. Sonuç yoksa uygun bir içerik doğrulanmamıştır.	Wybierz Oglądaj od początku lub Kontynuuj TV na żywo. Brak wyniku oznacza, że nie potwierdzono dostępności pasującej wersji.
+Von Anfang an ansehen	Watch from the beginning	Guarda dall’inizio	Baştan izle	Oglądaj od początku
+Filme, Serien und Mediatheken	Movies, series and media libraries	Film, serie e mediateche	Filmler, diziler ve medya arşivleri	Filmy, seriale i biblioteki VOD
+Suchen Sie einen Titel oder öffnen Sie bei Serien die Staffel und Folge.	Search for a title or open a season and episode of a series.	Cerca un titolo oppure apri una stagione e un episodio.	Bir başlık arayın veya dizinin sezonunu ve bölümünü açın.	Wyszukaj tytuł lub wybierz sezon i odcinek serialu.
+OK öffnet den ausgewählten Inhalt. Die Player-Steuerung bietet Pause und Spulen.	OK opens the selected content. Use the player controls to pause and seek.	OK apre il contenuto selezionato. I comandi consentono di mettere in pausa e spostarsi nel video.	OK seçili içeriği açar. Oynatıcı ile duraklatabilir ve ileri geri sarabilirsiniz.	OK otwiera wybraną treść. Sterowanie umożliwia pauzę i przewijanie.
+Tonspuren und Untertitel wählen, wenn der Inhalt sie anbietet. Trailer können bei passenden Filmen verfügbar sein.	Choose audio tracks and subtitles when available. Trailers may be available for supported movies.	Seleziona le tracce audio e i sottotitoli disponibili. Per alcuni film sono disponibili trailer.	İçerikte varsa ses ve altyazı parçalarını seçin. Uygun filmlerde fragman bulunabilir.	Wybierz ścieżki audio i napisy, jeśli są dostępne. Niektóre filmy mogą mieć zwiastuny.
+Wiedergabe / Pause	Play / Pause	Riproduci / Pausa	Oynat / Duraklat	Odtwórz / Pauza
+EpiScene – Intro und Abspann	EpiScene – Intro and credits	EpiScene – Sigla e titoli di coda	EpiScene – Jenerik ve kapanış	EpiScene — czołówka i napisy końcowe
+Überspringen Sie erkannte Abschnitte einer Serienfolge.	Skip detected sections of an episode.	Salta le sezioni rilevate di un episodio.	Dizi bölümünde algılanan kısımları atlayın.	Pomiń wykryte fragmenty odcinka.
+Bei erkannter Zeitmarke erscheint ein Überspringen-Hinweis.	A skip prompt appears when a marker is detected.	Quando viene rilevato un marcatore compare un avviso per saltare.	Zaman işareti algılandığında atlama bildirimi görünür.	Po wykryciu znacznika pojawia się opcja pominięcia.
+Bestätigen Sie den Hinweis. Ohne passende Zeitmarke läuft die Folge normal weiter.	Confirm the prompt. Without a matching marker, the episode continues normally.	Conferma l’avviso. Senza un marcatore adatto, l’episodio continua normalmente.	Bildirimi onaylayın. Uygun işaret yoksa bölüm normal devam eder.	Potwierdź komunikat. Bez odpowiedniego znacznika odcinek jest odtwarzany normalnie.
+Intro überspringen	Skip intro	Salta sigla	Jeneriği atla	Pomiń czołówkę
+Favoriten und Weitersehen	Favorites and continue watching	Preferiti e continua a guardare	Favoriler ve izlemeye devam et	Ulubione i kontynuowanie oglądania
+Ihre persönlichen Inhalte sind schneller wieder erreichbar.	Quickly return to your personal content.	Accedi rapidamente ai tuoi contenuti.	Kişisel içeriklerinize hızla geri dönün.	Szybko wróć do swoich treści.
+Markieren Sie Sender oder Inhalte als Favoriten, wo das Sternsymbol angeboten wird.	Mark channels or content as favorites using the star icon where available.	Aggiungi canali o contenuti ai preferiti tramite l’icona della stella, dove disponibile.	Yıldız simgesi bulunan kanalları veya içerikleri favorilere ekleyin.	Dodaj kanały lub treści do ulubionych za pomocą ikony gwiazdki, jeśli jest dostępna.
+Öffnen Sie Favoriten oder die zuletzt angesehenen Inhalte über die Startseite oder den jeweiligen Bereich.	Open favorites or recently watched content from Home or the relevant section.	Apri i preferiti o i contenuti recenti dalla schermata iniziale o dalla sezione dedicata.	Ana sayfadan veya ilgili bölümden favorileri ve son izlenenleri açın.	Otwórz ulubione lub ostatnio oglądane treści ze strony głównej albo odpowiedniej sekcji.
+Favorit umschalten	Toggle favorite	Cambia preferito	Favori durumunu değiştir	Zmień status ulubionego
+Playlist wechseln	Switch playlist	Cambia playlist	Oynatma listesini değiştir	Zmień playlistę
+Jede Playlist hat ihre eigenen Sender, Videotheken und Programmdaten.	Each playlist has its own channels, video libraries and guide data.	Ogni playlist ha propri canali, videoteche e dati della guida TV.	Her oynatma listesinin kendi kanalları, video arşivi ve rehber verileri vardır.	Każda playlista ma własne kanały, biblioteki wideo i dane programu TV.
+Aktive Playlist auswählen oder über Einstellungen → Playlists verwalten wechseln.	Select the active playlist or switch via Settings → Manage playlists.	Seleziona la playlist attiva oppure cambiala in Impostazioni → Gestisci playlist.	Etkin oynatma listesini seçin veya Ayarlar → Oynatma listelerini yönet bölümünden değiştirin.	Wybierz aktywną playlistę lub zmień ją przez Ustawienia → Zarządzaj playlistami.
+Unter Smart-Funktionen lässt sich das EPG-Land je Playlist einstellen. Ablaufdaten erscheinen, wenn der Anbieter sie liefert.	In Smart Features you can set the EPG country for each playlist. Expiry dates appear when supplied by the provider.	Nelle funzioni smart puoi impostare il Paese EPG per ogni playlist. Le scadenze compaiono se fornite dal gestore.	Akıllı Özellikler bölümünde her liste için EPG ülkesini belirleyebilirsiniz. Sağlayıcı sunarsa bitiş tarihleri görünür.	W funkcjach Smart ustaw kraj EPG dla każdej playlisty. Daty wygaśnięcia są widoczne, jeśli poda je dostawca.
+Seniorenmodus und Smart-Funktionen	Senior mode and Smart Features	Modalità semplificata e funzioni smart	Kolay kullanım modu ve Akıllı Özellikler	Tryb seniora i funkcje Smart
+Große Schrift, gut erkennbare Kacheln und eine übersichtliche Bedienung.	Large text, clear tiles and easy navigation.	Testi grandi, riquadri ben visibili e navigazione semplice.	Büyük yazılar, belirgin kutucuklar ve kolay kullanım.	Duże napisy, czytelne kafelki i prosta obsługa.
+Den Seniorenmodus in den Einstellungen ein- oder ausschalten.	Turn Senior Mode on or off in Settings.	Attiva o disattiva la modalità semplificata nelle impostazioni.	Ayarlarda kolay kullanım modunu açın veya kapatın.	Włącz lub wyłącz tryb seniora w ustawieniach.
+EpiSmartStream, Smart Sport und Smart On Demand können einzeln aktiviert werden.	EpiSmartStream, Smart Sport and Smart On Demand can be enabled individually.	EpiSmartStream, Smart Sport e Smart On Demand si possono attivare separatamente.	EpiSmartStream, Smart Sport ve Smart On Demand ayrı ayrı etkinleştirilebilir.	EpiSmartStream, Smart Sport i Smart On Demand można włączać osobno.
+Ansicht wechseln	Switch view	Cambia vista	Görünümü değiştir	Zmień widok
+Einstellungen und App-Updates	Settings and app updates	Impostazioni e aggiornamenti app	Ayarlar ve uygulama güncellemeleri	Ustawienia i aktualizacje aplikacji
+Passen Sie die App an Ihre Bedürfnisse an.	Customize the app to your needs.	Personalizza l’app in base alle tue esigenze.	Uygulamayı ihtiyaçlarınıza göre özelleştirin.	Dostosuj aplikację do swoich potrzeb.
+Audiosprache, Untertitel, Kindersicherung und – falls verfügbar – VPN in den Einstellungen verwalten.	Manage audio language, subtitles, parental controls and, when available, VPN in Settings.	Gestisci lingua audio, sottotitoli, controllo genitori e, se disponibile, VPN nelle impostazioni.	Ayarlardan ses dili, altyazılar, ebeveyn denetimi ve varsa VPN’i yönetin.	W ustawieniach zarządzaj językiem dźwięku, napisami, kontrolą rodzicielską oraz VPN, jeśli dostępny.
+Mit App-Update nach neuen Versionen suchen. EpiGuide lässt sich jederzeit erneut öffnen.	Use App Update to check for new versions. You can reopen EpiGuide at any time.	Usa Aggiornamento app per cercare nuove versioni. Puoi riaprire EpiGuide in qualsiasi momento.	Yeni sürümler için Uygulama güncellemesi bölümünü kullanın. EpiGuide’ı istediğiniz zaman yeniden açabilirsiniz.	Sprawdź nowe wersje w sekcji aktualizacji aplikacji. EpiGuide możesz otworzyć ponownie w każdej chwili.
+Einstellungsbeispiel wechseln	Switch settings example	Cambia esempio di impostazioni	Ayar örneğini değiştir	Zmień przykład ustawień
+EpiCare – Problem melden	EpiCare – Report a problem	EpiCare – Segnala un problema	EpiCare – Sorun bildir	EpiCare — zgłoś problem
+Melde Fehler, ohne den Support anrufen zu müssen.	Report problems without calling support.	Segnala problemi senza chiamare l’assistenza.	Destek ekibini aramadan sorun bildirin.	Zgłaszaj problemy bez dzwonienia do pomocy technicznej.
+Öffne EpiCare in den Einstellungen, „Problem melden“ im Senderbanner, in den Film- oder Seriendetails oder im Wiedergabemenü.	Open EpiCare in Settings, or choose Report a problem in the channel banner, movie or series details, or the playback menu.	Apri EpiCare nelle impostazioni oppure Segnala un problema nel banner del canale, nei dettagli di film e serie o nel menu di riproduzione.	EpiCare’ı ayarlardan veya kanal bilgi şeridi, film/dizi ayrıntıları ya da oynatma menüsündeki Sorun bildir seçeneğinden açın.	Otwórz EpiCare w ustawieniach lub wybierz Zgłoś problem w pasku kanału, szczegółach filmu lub serialu albo menu odtwarzania.
+Wähle Fehlerart und betroffene Inhalte. Bei falscher Sprache wähle erwartete und tatsächliche Sprache. Prüfe die Angaben und bestätige erst dann das Senden.	Choose the issue and affected content. For an incorrect language, choose the expected and actual languages. Review the details before confirming submission.	Scegli il problema e il contenuto interessato. Se la lingua è errata, indica quella desiderata e quella effettiva. Controlla i dati prima di confermare l’invio.	Sorunu ve etkilenen içerikleri seçin. Dil yanlışsa beklenen ve oynatılan dili belirtin. Göndermeden önce bilgileri kontrol edip onaylayın.	Wybierz problem i treści, których dotyczy. Przy błędnym języku podaj oczekiwany i rzeczywisty język. Sprawdź dane przed potwierdzeniem wysyłki.
+Meldung ausprobieren	Try reporting a problem	Prova una segnalazione	Bildirim örneğini dene	Wypróbuj zgłaszanie
+EpiCare – Meldungen verfolgen	EpiCare – Track reports	EpiCare – Segui le segnalazioni	EpiCare – Talepleri takip et	EpiCare — śledzenie zgłoszeń
+Sieh den Bearbeitungsstand deiner Meldungen und beantworte Rückfragen.	Check the progress of your reports and answer follow-up questions.	Controlla lo stato delle segnalazioni e rispondi alle domande.	Taleplerinizin durumunu görün ve destek sorularını yanıtlayın.	Sprawdzaj stan zgłoszeń i odpowiadaj na pytania.
+Öffne EpiCare → Meine Meldungen. Du siehst, ob dein Fall eingegangen, in Bearbeitung, weitergeleitet oder gelöst ist.	Open EpiCare → My reports to see whether your case was received, is in progress, was forwarded or is resolved.	Apri EpiCare → Le mie segnalazioni per vedere se il caso è ricevuto, in lavorazione, inoltrato o risolto.	EpiCare → Taleplerim bölümünü açın. Talebinizin alındığını, işlendiğini, iletildiğini veya çözüldüğünü görebilirsiniz.	Otwórz EpiCare → Moje zgłoszenia, aby zobaczyć, czy zgłoszenie otrzymano, jest w trakcie, przekazano je lub rozwiązano.
+Wenn der Support eine Frage stellt, antworte mit Ja, Nein oder Weiß nicht. Wurde die Lizenz von einem Reseller verkauft, kümmert sich zuerst dein zuständiger Reseller.	If support asks a question, answer Yes, No or Not sure. If a reseller sold your license, your reseller handles the case first.	Se l’assistenza fa una domanda, rispondi Sì, No o Non so. Se la licenza è stata venduta da un rivenditore, sarà il tuo primo referente.	Destek soru sorarsa Evet, Hayır veya Bilmiyorum ile yanıtlayın. Lisansınızı bir bayi sattıysa önce ilgili bayi yardımcı olur.	Jeśli pomoc techniczna zada pytanie, odpowiedz Tak, Nie lub Nie wiem. Jeśli licencję sprzedał sprzedawca, najpierw to on zajmie się zgłoszeniem.
+Status wechseln	Change example status	Cambia stato di esempio	Örnek durumu değiştir	Zmień przykładowy status
+EpiCare – Fernwartung	EpiCare – Remote support	EpiCare – Assistenza remota	EpiCare – Uzaktan destek	EpiCare — pomoc zdalna
+Erlaube dem Support, technische Einstellungen der App zu prüfen und zu reparieren.	Allow support to check and repair technical settings in the app.	Consenti all’assistenza di verificare e correggere le impostazioni tecniche dell’app.	Destek ekibinin uygulama ayarlarını kontrol edip düzeltmesine izin verin.	Zezwól pomocy technicznej na sprawdzanie i naprawę ustawień aplikacji.
+EpiCare → Fernwartung & Einstellungen → Fernwartung erlauben. Lies die Erklärung und bestätige die Freigabe. Die App führt nur erlaubte Wartungsaktionen außerhalb der Wiedergabe aus.	Go to EpiCare → Remote support & settings → Allow remote support. Read the explanation and confirm. Only permitted maintenance actions run when playback is stopped.	Vai in EpiCare → Assistenza remota e impostazioni → Consenti assistenza remota. Leggi la spiegazione e conferma. Vengono eseguite solo azioni autorizzate a riproduzione ferma.	EpiCare → Uzaktan destek ve ayarlar → Uzaktan desteğe izin ver. Açıklamayı okuyup onaylayın. Yalnızca izin verilen işlemler oynatma yokken gerçekleşir.	Przejdź do EpiCare → Pomoc zdalna i ustawienia → Zezwól na pomoc zdalną. Przeczytaj wyjaśnienie i potwierdź. Dozwolone czynności są wykonywane tylko poza odtwarzaniem.
+Unter Fernwartung beenden kannst du die Freigabe jederzeit widerrufen. Andere Apps und Zugangsdaten sind nicht Teil der Fernwartung.	Select Disable remote support to revoke access at any time. Remote support does not control other apps or access credentials.	Seleziona Disattiva assistenza remota per revocare il consenso in qualsiasi momento. L’assistenza non controlla altre app e non accede alle credenziali.	Uzaktan desteği kapat seçeneğiyle izni istediğiniz zaman geri alın. Diğer uygulamalar ve giriş bilgileri uzaktan desteğin kapsamında değildir.	Wybierz Wyłącz pomoc zdalną, aby w dowolnym momencie wycofać zgodę. Pomoc zdalna nie steruje innymi aplikacjami ani nie uzyskuje dostępu do danych logowania.
+Freigabe ausprobieren	Try granting access	Prova a concedere l’accesso	İzin verme örneğini dene	Wypróbuj udzielanie zgody
+Wichtige Service-Informationen erreichen dich direkt in der App.	Important service notices arrive directly in the app.	Gli avvisi di servizio importanti arrivano direttamente nell’app.	Önemli hizmet bildirimlerini doğrudan uygulamada alın.	Ważne informacje serwisowe otrzymasz bezpośrednio w aplikacji.
+Normale Mitteilungen erscheinen, wenn du gerade nichts abspielst. Dringende Mitteilungen können die Wiedergabe unterbrechen.	Normal notices appear when nothing is playing. Urgent notices can interrupt playback.	Gli avvisi normali compaiono quando non riproduci contenuti. Gli avvisi urgenti possono interrompere la riproduzione.	Normal bildirimler oynatma yokken görünür. Acil bildirimler oynatmayı kesebilir.	Zwykłe powiadomienia pojawiają się, gdy nic nie jest odtwarzane. Pilne mogą przerwać odtwarzanie.
+Lies die Nachricht und bestätige sie mit OK oder Wiedergabe fortsetzen. Die App kehrt zur ursprünglichen Ansicht zurück.	Read the notice and select OK or Resume playback. The app returns to the previous screen.	Leggi l’avviso e conferma con OK o Riprendi la riproduzione. L’app torna alla schermata precedente.	Bildirimi okuyun ve Tamam veya Oynatmaya devam et seçeneğini seçin. Uygulama önceki ekrana döner.	Przeczytaj powiadomienie i wybierz OK lub Wznów odtwarzanie. Aplikacja powróci do poprzedniego widoku.
+Mitteilung bestätigen	Acknowledge notice	Conferma avviso	Bildirimi onayla	Potwierdź powiadomienie
+App-Sprache ändern	Change app language	Cambia lingua dell’app	Uygulama dilini değiştir	Zmień język aplikacji
+Wähle die Sprache der Menüs unabhängig von der Sprache deiner Filme und Sender.	Choose menu language independently from the language of your movies and channels.	Scegli la lingua dei menu indipendentemente da quella dei film e dei canali.	Menü dilini film ve kanal dilinden bağımsız seçin.	Wybierz język menu niezależnie od języka filmów i kanałów.
+Wähle bei der ersten Einrichtung Deutsch, Englisch, Italienisch, Türkisch oder Polnisch.	Choose German, English, Italian, Turkish or Polish during first-time setup.	Durante la prima configurazione scegli tedesco, inglese, italiano, turco o polacco.	İlk kurulumda Almanca, İngilizce, İtalyanca, Türkçe veya Lehçe seçin.	Podczas pierwszej konfiguracji wybierz niemiecki, angielski, włoski, turecki lub polski.
+Unter Einstellungen → Sprache kannst du jederzeit wechseln. Playlists, Lizenz und Tonspuren bleiben unverändert.	Switch at any time under Settings → Language. Playlists, license and audio tracks stay unchanged.	Cambia lingua in qualsiasi momento da Impostazioni → Lingua. Playlist, licenza e tracce audio non cambiano.	Ayarlar → Dil bölümünden istediğiniz zaman değiştirin. Oynatma listeleri, lisans ve ses parçaları değişmez.	Zmień język w dowolnej chwili w Ustawienia → Język. Playlisty, licencja i ścieżki audio pozostają bez zmian.
+Sprache ausprobieren	Try language selection	Prova la scelta della lingua	Dil seçimini dene	Wypróbuj wybór języka
+App-Updates und Anbieterwechsel	App updates and provider changes	Aggiornamenti app e cambio fornitore	Uygulama güncellemeleri ve sağlayıcı değişiklikleri	Aktualizacje aplikacji i zmiany dostawcy
+Der Support kann Updates bereitstellen oder geänderte Anbieteradressen verwalten.	Support can deliver app updates or manage changed provider addresses.	L’assistenza può distribuire aggiornamenti o gestire indirizzi del fornitore modificati.	Destek güncellemeleri sunabilir veya değişen sağlayıcı adreslerini yönetebilir.	Pomoc techniczna może udostępniać aktualizacje lub zarządzać zmienionymi adresami dostawców.
+Wenn eine neue App-Version angeboten wird, öffne den Update-Hinweis und folge den Installationsschritten. Ein Pflichtupdate muss vor weiterer Nutzung installiert werden.	When a new version is offered, open the update notice and follow the installation steps. A required update must be installed before further use.	Quando è disponibile una nuova versione, apri l’avviso e segui le istruzioni di installazione. Un aggiornamento obbligatorio va installato prima di continuare a usare l’app.	Yeni sürüm sunulursa güncelleme bildirimini açıp kurulum adımlarını izleyin. Zorunlu güncellemeler uygulamayı kullanmaya devam etmeden önce kurulmalıdır.	Gdy dostępna jest nowa wersja, otwórz powiadomienie i wykonaj kroki instalacji. Wymaganą aktualizację trzeba zainstalować przed dalszym korzystaniem.
+Wurde ein Anbieterwechsel für deine Playlist ausgeführt, synchronisiert die App die neue Adresse. Deine Zugangsdaten müssen nicht neu eingegeben werden.	If a provider address was changed for your playlist, the app syncs the new address. You do not need to re-enter credentials.	Se è stato cambiato l’indirizzo del fornitore per la tua playlist, l’app sincronizza il nuovo indirizzo. Non devi inserire di nuovo le credenziali.	Oynatma listeniz için sağlayıcı adresi değiştirildiyse uygulama yeni adresi eşitler. Giriş bilgilerinizi yeniden girmeniz gerekmez.	Jeśli zmieniono adres dostawcy playlisty, aplikacja zsynchronizuje nowy adres. Nie trzeba ponownie wpisywać danych logowania.
+Update-Beispiel	Update example	Esempio di aggiornamento	Güncelleme örneği	Przykład aktualizacji
+App-Update	App update	Aggiornamento app	Uygulama güncellemesi	Aktualizacja aplikacji
+APP-UPDATE	APP UPDATE	AGGIORNAMENTO APP	UYGULAMA GÜNCELLEMESİ	AKTUALIZACJA APLIKACJI
+Favoriten	Favorites	Preferiti	Favoriler	Ulubione
+FAVORITEN	FAVORITES	PREFERITI	FAVORİLER	ULUBIONE
+WEITERSCHAUEN	CONTINUE WATCHING	CONTINUA A GUARDARE	İZLEMEYE DEVAM	KONTYNUUJ OGLĄDANIE
+Weitersehen	Continue watching	Continua a guardare	İzlemeye devam et	Kontynuuj oglądanie
+Zuletzt angesehen	Recently watched	Visti di recente	Son izlenenler	Ostatnio oglądane
+FILME	MOVIES	FILM	FİLMLER	FILMY
+SERIEN	SERIES	SERIE	DİZİLER	SERIALE
+SUCHE	SEARCH	RICERCA	ARAMA	WYSZUKIWANIE
+Live-TV	Live TV	TV in diretta	Canlı TV	TV na żywo
+LIVE TV	LIVE TV	TV IN DIRETTA	CANLI TV	TV NA ŻYWO
+Startseite	Home	Home	Ana sayfa	Strona główna
+Kategorien	Categories	Categorie	Kategoriler	Kategorie
+KATEGORIEN	CATEGORIES	CATEGORIE	KATEGORİLER	KATEGORIE
+Alle Kategorien öffnen	Open all categories	Apri tutte le categorie	Tüm kategorileri aç	Otwórz wszystkie kategorie
+ALLE	ALL	TUTTI	TÜMÜ	WSZYSTKIE
+ALLE KATEGORIEN	ALL CATEGORIES	TUTTE LE CATEGORIE	TÜM KATEGORİLER	WSZYSTKIE KATEGORIE
+Kategorien verwalten	Manage categories	Gestisci categorie	Kategorileri yönet	Zarządzaj kategoriami
+KATEGORIEN VERWALTEN	MANAGE CATEGORIES	GESTISCI CATEGORIE	KATEGORİLERİ YÖNET	ZARZĄDZAJ KATEGORIAMI
+Playlists verwalten	Manage playlists	Gestisci playlist	Oynatma listelerini yönet	Zarządzaj playlistami
+PLAYLISTS	PLAYLISTS	PLAYLIST	OYNATMA LİSTELERİ	PLAYLISTY
+PLAYLIST EINRICHTEN	SET UP PLAYLIST	CONFIGURA PLAYLIST	OYNATMA LİSTESİ KUR	KONFIGURUJ PLAYLISTĘ
+Playlist hinzufügen	Add playlist	Aggiungi playlist	Oynatma listesi ekle	Dodaj playlistę
+Keine Playlist	No playlist	Nessuna playlist	Oynatma listesi yok	Brak playlisty
+Aktive Playlist	Active playlist	Playlist attiva	Etkin oynatma listesi	Aktywna playlista
+Seniorenmodus	Senior mode	Modalità semplificata	Kolay kullanım modu	Tryb seniora
+Ein	On	Attivo	Açık	Wł.
+Aus	Off	Disattivo	Kapalı	Wył.
+Im Dashboard festgelegt	Managed in dashboard	Gestito dalla dashboard	Kontrol panelinde belirlenmiş	Ustawiono w panelu
+Große Tasten und eine Zeile pro Sender	Large buttons and one row per channel	Pulsanti grandi e una riga per canale	Büyük düğmeler ve kanal başına bir satır	Duże przyciski i jeden wiersz na kanał
+EpiMediaHub Smart-Funktionen	EpiMediaHub Smart Features	Funzioni smart EpiMediaHub	EpiMediaHub Akıllı Özellikler	Funkcje Smart EpiMediaHub
+Vom Support verwaltet	Managed by support	Gestito dall’assistenza	Destek tarafından yönetiliyor	Zarządzane przez pomoc techniczną
+Interaktive Anleitung · Bedienung und Funktionen	Interactive guide · navigation and features	Guida interattiva · uso e funzioni	Etkileşimli kılavuz · kullanım ve özellikler	Interaktywny przewodnik · obsługa i funkcje
+Gerät & Dashboard	Device & dashboard	Dispositivo e dashboard	Cihaz ve kontrol paneli	Urządzenie i panel
+GERÄT & DASHBOARD	DEVICE & DASHBOARD	DISPOSITIVO E DASHBOARD	CİHAZ VE KONTROL PANELİ	URZĄDZENIE I PANEL
+Kopplung · Websetup · Fernverwaltung	Pairing · web setup · remote management	Abbinamento · configurazione web · gestione remota	Eşleştirme · web kurulumu · uzaktan yönetim	Parowanie · konfiguracja przez WWW · zarządzanie zdalne
+Skin / Design	Skin / design	Skin / tema	Tema / tasarım	Motyw / wygląd
+DESIGNS	THEMES	TEMI	TEMALAR	MOTYWY
+Bevorzugte Audiosprache	Preferred audio language	Lingua audio preferita	Tercih edilen ses dili	Preferowany język dźwięku
+Bevorzugte Untertitelsprache	Preferred subtitle language	Lingua sottotitoli preferita	Tercih edilen altyazı dili	Preferowany język napisów
+Automatisch alle 24h oder jetzt manuell prüfen	Check automatically every 24 h or manually now	Controlla automaticamente ogni 24 h o manualmente ora	24 saatte bir otomatik veya şimdi manuel kontrol	Sprawdzaj automatycznie co 24 godziny lub ręcznie teraz
+Kindersicherung & PIN	Parental controls & PIN	Controllo genitori e PIN	Ebeveyn denetimi ve PIN	Kontrola rodzicielska i PIN
+KINDERSICHERUNG & PIN	PARENTAL CONTROLS & PIN	CONTROLLO GENITORI E PIN	EBEVEYN DENETİMİ VE PIN	KONTROLA RODZICIELSKA I PIN
+18+-Schutz · optionale Menüsperre	18+ protection · optional menu lock	Protezione 18+ · blocco menu opzionale	18+ koruma · isteğe bağlı menü kilidi	Ochrona 18+ · opcjonalna blokada menu
+Eigene vierstellige PIN festlegen	Set your own four-digit PIN	Imposta un PIN personale di quattro cifre	Kendi dört haneli PIN’inizi belirleyin	Ustaw własny czterocyfrowy PIN
+Audio & Untertitel	Audio & subtitles	Audio e sottotitoli	Ses ve altyazılar	Dźwięk i napisy
+Audio und Untertitel	Audio and subtitles	Audio e sottotitoli	Ses ve altyazılar	Dźwięk i napisy
+Tonspur / Sprache	Audio track / language	Traccia audio / lingua	Ses parçası / dil	Ścieżka audio / język
+Der Anbieter hat noch keine auswählbare Tonspur gemeldet.	The provider has not reported any selectable audio tracks yet.	Il fornitore non ha ancora indicato tracce audio selezionabili.	Sağlayıcı henüz seçilebilir bir ses parçası bildirmedi.	Dostawca nie zgłosił jeszcze ścieżek audio do wyboru.
+Für dieses Video wurden keine verfügbaren Untertitel angeboten.	No subtitles are available for this video.	Non sono disponibili sottotitoli per questo video.	Bu video için altyazı sunulmuyor.	Dla tego filmu nie udostępniono napisów.
+Staffeln	Seasons	Stagioni	Sezonlar	Sezony
+Staffel auswählen	Choose season	Scegli stagione	Sezon seç	Wybierz sezon
+Staffeln & Episoden	Seasons & episodes	Stagioni e episodi	Sezonlar ve bölümler	Sezony i odcinki
+Folgen	Episodes	Episodi	Bölümler	Odcinki
+Nächste Folge	Next episode	Prossimo episodio	Sonraki bölüm	Następny odcinek
+Keine Episoden	No episodes	Nessun episodio	Bölüm yok	Brak odcinków
+Für diese Serie wurden keine Folgen geliefert.	No episodes were provided for this series.	Non sono stati forniti episodi per questa serie.	Bu dizi için bölüm sunulmadı.	Dla tego serialu nie udostępniono odcinków.
+Abspielen	Play	Riproduci	Oynat	Odtwórz
+★ Favorit	★ Favorite	★ Preferito	★ Favori	★ Ulubione
+☆ Zu Favoriten	☆ Add to favorites	☆ Aggiungi ai preferiti	☆ Favorilere ekle	☆ Dodaj do ulubionych
+Trailer ansehen	Watch trailer	Guarda trailer	Fragmanı izle	Obejrzyj zwiastun
+SERIEN · DETAILS	SERIES · DETAILS	SERIE · DETTAGLI	DİZİ · AYRINTILAR	SERIAL · SZCZEGÓŁY
+FILME · DETAILS	MOVIES · DETAILS	FILM · DETTAGLI	FİLM · AYRINTILAR	FILM · SZCZEGÓŁY
+Darsteller	Cast	Interpreti	Oyuncular	Obsada
+Regie	Director	Regia	Yönetmen	Reżyseria
+BESCHREIBUNG	DESCRIPTION	DESCRIZIONE	AÇIKLAMA	OPIS
+Weitere Informationen werden geladen …	Loading more information …	Caricamento informazioni …	Diğer bilgiler yükleniyor …	Wczytywanie dodatkowych informacji …
+Details	Details	Dettagli	Ayrıntılar	Szczegóły
+Wiedergabe	Playback	Riproduzione	Oynatma	Odtwarzanie
+Wiedergabe-Info	Playback info	Info riproduzione	Oynatma bilgisi	Informacje o odtwarzaniu
+Info · Menü	Info · menu	Info · menu	Bilgi · menü	Info · menu
+Info	Info	Info	Bilgi	Informacje
+Kanalliste	Channel list	Elenco canali	Kanal listesi	Lista kanałów
+Sender auswählen	Choose channel	Scegli canale	Kanal seç	Wybierz kanał
+Sender werden geladen …	Loading channels …	Caricamento canali …	Kanallar yükleniyor …	Wczytywanie kanałów …
+Sendergruppe wählen	Choose channel group	Scegli gruppo canali	Kanal grubu seç	Wybierz grupę kanałów
+Keine Sender in dieser Gruppe	No channels in this group	Nessun canale in questo gruppo	Bu grupta kanal yok	Brak kanałów w tej grupie
+Keine Sender in dieser Kategorie	No channels in this category	Nessun canale in questa categoria	Bu kategoride kanal yok	Brak kanałów w tej kategorii
+Keine EPG-Daten verfügbar	No TV guide data available	Dati EPG non disponibili	EPG verisi yok	Brak danych EPG
+Keine EPG-Daten verfügbar.	No TV guide data available.	Dati EPG non disponibili.	EPG verisi yok.	Brak danych EPG.
+Keine aktuellen EPG-Daten verfügbar	No current TV guide data available	Dati EPG attuali non disponibili	Güncel EPG verisi yok	Brak aktualnych danych EPG
+Stream wechseln	Switch stream	Cambia stream	Yayını değiştir	Zmień transmisję
+Automatische Funktionen einzeln aktivieren	Enable automated features individually	Attiva singolarmente le funzioni automatiche	Otomatik özellikleri ayrı ayrı etkinleştir	Włączaj funkcje automatyczne osobno
+Smart On Demand · Diagnose	Smart On Demand · diagnostics	Smart On Demand · diagnostica	Smart On Demand · tanılama	Smart On Demand · diagnostyka
+Videothek-Cache je Playlist	Video library cache per playlist	Cache videoteca per playlist	Oynatma listesi başına video arşivi önbelleği	Pamięć podręczna VOD dla każdej playlisty
+Vorherige Folge	Previous episode	Episodio precedente	Önceki bölüm	Poprzedni odcinek
+Intro & Abspann	Intro & credits	Sigla e titoli di coda	Jenerik ve kapanış	Czołówka i napisy końcowe
+Jetzt nach Updates suchen	Check for updates now	Controlla aggiornamenti ora	Şimdi güncellemeleri kontrol et	Sprawdź teraz aktualizacje
+Update herunterladen und installieren	Download and install update	Scarica e installa aggiornamento	Güncellemeyi indir ve kur	Pobierz i zainstaluj aktualizację
+EpiMediaHub aktualisieren	Update EpiMediaHub	Aggiorna EpiMediaHub	EpiMediaHub’ı güncelle	Zaktualizuj EpiMediaHub
+EpiMediaHub prüft automatisch ungefähr alle 24 Stunden auf neue Versionen. Hier kannst du die Prüfung jederzeit sofort erzwingen.	EpiMediaHub checks for new versions about every 24 hours. You can check manually here at any time.	EpiMediaHub verifica automaticamente le nuove versioni circa ogni 24 ore. Puoi controllare manualmente qui in qualsiasi momento.	EpiMediaHub yaklaşık 24 saatte bir yeni sürümleri kontrol eder. Buradan istediğiniz zaman manuel kontrol edebilirsiniz.	EpiMediaHub sprawdza nowe wersje mniej więcej co 24 godziny. Tutaj możesz sprawdzić je ręcznie w dowolnej chwili.
+Hinweis: Android zeigt vor der Installation weiterhin seine normale Sicherheits-/Installationsabfrage an.	Android will still show its standard security and installation prompt before installing.	Android mostrerà comunque la normale richiesta di sicurezza e installazione prima di procedere.	Android kurulumdan önce normal güvenlik ve kurulum onayını göstermeye devam eder.	Przed instalacją Android nadal wyświetli standardowy komunikat bezpieczeństwa i instalacji.
+App beenden?	Exit app?	Chiudere l’app?	Uygulamadan çıkılsın mı?	Zamknąć aplikację?
+Die Wiedergabe und Hintergrundaufgaben werden beendet.	Playback and background tasks will stop.	La riproduzione e le attività in background verranno interrotte.	Oynatma ve arka plan görevleri durdurulacak.	Odtwarzanie i zadania w tle zostaną zatrzymane.
+Beenden	Exit	Esci	Çıkış	Zakończ
+Speichern	Save	Salva	Kaydet	Zapisz
+Löschen	Delete	Elimina	Sil	Usuń
+Entfernen	Remove	Rimuovi	Kaldır	Usuń
+Name	Name	Nome	Ad	Nazwa
+Erneut versuchen	Try again	Riprova	Tekrar dene	Spróbuj ponownie
+Neu laden	Reload	Ricarica	Yeniden yükle	Wczytaj ponownie
+Erneut laden	Reload	Ricarica	Yeniden yükle	Wczytaj ponownie
+Bestätigen	Confirm	Conferma	Onayla	Potwierdź
+Bedienbeispiel · keine echte Wiedergabe	Practice example · no real playback	Esempio pratico · nessuna riproduzione reale	Uygulama örneği · gerçek oynatma yok	Przykład obsługi · bez odtwarzania
+Themen	Topics	Argomenti	Konular	Tematy
+Alle Themen	All topics	Tutti gli argomenti	Tüm konular	Wszystkie tematy
+Zur Anleitung	Open guide	Apri guida	Kılavuzu aç	Otwórz przewodnik
+Überspringen	Skip	Salta	Atla	Pomiń
+Weiter Live-TV	Continue live TV	Continua in diretta	Canlı TV’ye devam et	Kontynuuj TV na żywo
+Beispiel-Sender · Programmübersicht	Example channel · program guide	Canale di esempio · guida TV	Örnek kanal · program rehberi	Przykładowy kanał · program TV
+Beispiel-Kanal · Streamvarianten	Example channel · stream variants	Canale di esempio · varianti stream	Örnek kanal · yayın seçenekleri	Przykładowy kanał · warianty transmisji
+Beispiel-Serie · Staffel 1, Folge 2	Example series · season 1, episode 2	Serie di esempio · stagione 1, episodio 2	Örnek dizi · sezon 1, bölüm 2	Przykładowy serial · sezon 1, odcinek 2
+Beispielfilm	Example movie	Film di esempio	Örnek film	Przykładowy film
+Beispielfilm · Wiedergabe	Example movie · playback	Film di esempio · riproduzione	Örnek film · oynatma	Przykładowy film · odtwarzanie
+Sportübertragung · Beispiel	Sports broadcast · example	Trasmissione sportiva · esempio	Spor yayını · örnek	Transmisja sportowa · przykład
+Wetterstandort	Weather location	Località meteo	Hava durumu konumu	Lokalizacja pogody
+Postleitzahl	Postal code	Codice postale	Posta kodu	Kod pocztowy
+Land	Country	Paese	Ülke	Kraj
+Mediathek	Media library	Mediateca	Medya arşivi	Biblioteka multimediów
+Nach Land	By country	Per Paese	Ülkeye göre	Według kraju
+Mediathek durchsuchen	Search media library	Cerca nella mediateca	Medya arşivinde ara	Przeszukaj bibliotekę
+Radio	Radio	Radio	Radyo	Radio
+Weltweit	Worldwide	In tutto il mondo	Dünya çapında	Na całym świecie
+Weitere Sender laden	Load more stations	Carica altre stazioni	Daha fazla istasyon yükle	Wczytaj więcej stacji
+PIN erforderlich	PIN required	PIN necessario	PIN gerekli	Wymagany PIN
+Mit PIN entsperren	Unlock with PIN	Sblocca con PIN	PIN ile kilidi aç	Odblokuj kodem PIN
+Menü gesperrt	Menu locked	Menu bloccato	Menü kilitli	Menu zablokowane
+Vierstellige PIN	Four-digit PIN	PIN di quattro cifre	Dört haneli PIN	Czterocyfrowy PIN
+Jetzt starten	Start now	Avvia ora	Şimdi başlat	Uruchom teraz
+Standardplayer	Standard player	Player standard	Varsayılan oynatıcı	Odtwarzacz standardowy
+Neu starten	Restart	Riavvia	Yeniden başlat	Uruchom ponownie
+Stoppen	Stop	Interrompi	Durdur	Zatrzymaj
+Keine Favoriten	No favorites	Nessun preferito	Favori yok	Brak ulubionych
+Keine Kategorien	No categories	Nessuna categoria	Kategori yok	Brak kategorii
+Noch kein Verlauf	No history yet	Nessuna cronologia	Henüz geçmiş yok	Brak historii
+Hier ist noch nichts gespeichert.	Nothing has been saved here yet.	Non è stato ancora salvato nulla.	Burada henüz bir şey kaydedilmedi.	Nic tu jeszcze nie zapisano.
+Lokales Websetup wird gestartet …	Starting local web setup …	Avvio configurazione web locale …	Yerel web kurulumu başlatılıyor …	Uruchamianie lokalnej konfiguracji WWW …
+Mit Dashboard verbinden	Connect to dashboard	Collega alla dashboard	Kontrol paneline bağlan	Połącz z panelem
+Gib den 12-stelligen Einrichtungscode aus dem EpiMediaHub-Dashboard ein.	Enter the 12-character setup code from the EpiMediaHub dashboard.	Inserisci il codice di configurazione di 12 caratteri dalla dashboard EpiMediaHub.	EpiMediaHub kontrol panelindeki 12 karakterli kurulum kodunu girin.	Wpisz 12-znakowy kod konfiguracji z panelu EpiMediaHub.
+Playlist bequem im Browser einrichten	Set up a playlist in your browser	Configura la playlist dal browser	Oynatma listesini tarayıcıdan kur	Skonfiguruj playlistę w przeglądarce
+QR-WEBSETUP	QR WEB SETUP	CONFIGURAZIONE WEB QR	QR WEB KURULUMU	KONFIGURACJA WWW QR
+QR-CODE SCANNEN ODER ADRESSE ÖFFNEN	SCAN QR CODE OR OPEN ADDRESS	SCANSIONA IL CODICE QR O APRI L’INDIRIZZO	QR KODU TARA VEYA ADRESİ AÇ	ZESKANUJ KOD QR LUB OTWÓRZ ADRES
+Websetup stoppen	Stop web setup	Interrompi configurazione web	Web kurulumunu durdur	Zatrzymaj konfigurację WWW
+Handy oder Computer und dieses Gerät müssen im selben lokalen Netzwerk sein. Der Zugriff ist mit einem temporären PIN geschützt.	Your phone or computer and this device must be on the same local network. Access is protected by a temporary PIN.	Telefono o computer e questo dispositivo devono essere sulla stessa rete locale. L’accesso è protetto da un PIN temporaneo.	Telefonunuz veya bilgisayarınız ve bu cihaz aynı yerel ağda olmalıdır. Erişim geçici PIN ile korunur.	Telefon lub komputer i to urządzenie muszą być w tej samej sieci lokalnej. Dostęp chroni tymczasowy PIN.
+Internet oder WLAN beim Kunden behoben	Customer internet or Wi-Fi fixed	Connessione Internet o Wi-Fi del cliente ripristinata	Müşterinin internet veya Wi-Fi sorunu giderildi	U klienta naprawiono internet lub Wi-Fi
+App oder Gerät neu gestartet	App or device restarted	App o dispositivo riavviato	Uygulama veya cihaz yeniden başlatıldı	Ponownie uruchomiono aplikację lub urządzenie
+Anderen Stream im Senderbanner gewählt	Alternative stream selected in channel banner	Stream alternativo selezionato dal banner canale	Kanal bilgi şeridinden alternatif yayın seçildi	Wybrano alternatywną transmisję w pasku kanału
+App-Wartung hat geholfen	App maintenance resolved the issue	La manutenzione dell’app ha risolto il problema	Uygulama bakımı sorunu giderdi	Konserwacja aplikacji pomogła
+App aktualisiert	App updated	App aggiornata	Uygulama güncellendi	Zaktualizowano aplikację
+Einrichtung abgeschlossen	Setup completed	Configurazione completata	Kurulum tamamlandı	Zakończono konfigurację
+Störung beim Anbieter ist beendet	Provider outage ended	Disservizio del fornitore terminato	Sağlayıcıdaki kesinti sona erdi	Awaria dostawcy zakończona
+Fehler in App oder Server behoben	App or server issue fixed	Errore dell’app o del server risolto	Uygulama veya sunucu hatası giderildi	Naprawiono błąd aplikacji lub serwera
+Problem tritt nicht mehr auf	Problem no longer occurs	Il problema non si ripresenta	Sorun artık görülmüyor	Problem już nie występuje
+Bedienung erklärt	Usage explained	Utilizzo spiegato	Kullanım açıklandı	Wyjaśniono obsługę
+Gerät hat den Kunden gewechselt	Device reassigned to another customer	Dispositivo riassegnato a un altro cliente	Cihaz başka müşteriye atandı	Urządzenie przypisano innemu klientowi
+Gerät wurde entfernt	Device removed	Dispositivo rimosso	Cihaz kaldırıldı	Usunięto urządzenie
+Mit dem Vorfall gelöst	Resolved with the incident	Risolto insieme all’incidente	Olayla birlikte çözüldü	Rozwiązano wraz z incydentem
+Fehler in der App, wiederholbar	Reproducible app error	Errore dell’app riproducibile	Tekrarlanabilir uygulama hatası	Powtarzalny błąd aplikacji
+Seit einer neuen Version	Since a new version	Dopo una nuova versione	Yeni sürümden beri	Od nowej wersji
+Server, Kopplung oder Lizenzprüfung	Server, pairing or license validation	Server, abbinamento o verifica licenza	Sunucu, eşleştirme veya lisans kontrolü	Serwer, parowanie lub weryfikacja licencji
+Mehrere Kunden gleichzeitig betroffen	Multiple customers affected at once	Più clienti interessati contemporaneamente	Birden fazla müşteri aynı anda etkilendi	Problem dotyczy wielu klientów jednocześnie
+Alle bekannten Schritte ohne Erfolg	All known troubleshooting steps failed	Tutti i tentativi noti sono falliti	Bilinen tüm adımlar başarısız	Wszystkie znane sposoby zawiodły
+Mir fehlt eine Berechtigung	Missing permission	Mi manca un’autorizzazione	Yetkim eksik	Brak wymaganych uprawnień
+Zuständigkeit unklar	Responsibility unclear	Responsabilità non chiara	Sorumluluk belirsiz	Niejasna odpowiedzialność
+Sicherheitsverdacht	Suspected security issue	Sospetto problema di sicurezza	Güvenlik şüphesi	Podejrzenie problemu bezpieczeństwa
+Ursache prüfen	Investigate cause	Verifica la causa	Nedeni incele	Zbadaj przyczynę
+Fehler beheben	Fix issue	Risolvi errore	Sorunu düzelt	Napraw błąd
+Aktion ausführen, die ich nicht darf	Perform an action I cannot authorize	Esegui un’azione per cui non ho autorizzazione	Yetkim olmayan işlemi yap	Wykonaj czynność, do której nie mam uprawnień
+Entscheidung treffen	Make a decision	Prendi una decisione	Karar ver	Podejmij decyzję
+Bekannte Lösung genügt	Known solution is sufficient	Una soluzione nota è sufficiente	Bilinen çözüm yeterli	Znane rozwiązanie wystarczy
+Angaben fehlen	Missing information	Informazioni mancanti	Bilgiler eksik	Brak danych
+Ursache liegt beim Kunden	Issue is on the customer's side	La causa è lato cliente	Sorun müşteri tarafında	Przyczyna po stronie klienta
+Behoben, bitte beim Kunden prüfen	Fixed, please verify with customer	Risolto, verifica con il cliente	Düzeltildi, müşteriyle doğrulayın	Naprawiono, sprawdź u klienta
+Wartet auf das Gerät	Waiting for device	In attesa del dispositivo	Cihaz bekleniyor	Oczekuje na urządzenie
+Vom Gerät übernommen	Accepted by device	Preso in carico dal dispositivo	Cihaz tarafından alındı	Przyjęte przez urządzenie
+Ausgeführt	Completed	Eseguito	Tamamlandı	Wykonano
+Fehlgeschlagen	Failed	Non riuscito	Başarısız	Niepowodzenie
+Abgebrochen	Canceled	Annullato	İptal edildi	Anulowano
+Android Handy/Tablet	Android phone/tablet	Telefono/tablet Android	Android telefon/tablet	Telefon/tablet z Androidem
+Andere	Other	Altro	Diğer	Inne
+Offline	Offline	Offline	Çevrimdışı	Offline
+WLAN	Wi-Fi	Wi-Fi	Wi-Fi	Wi-Fi
+Kabel	Wired	Cavo	Kablolu	Przewodowe
+Mobilfunk	Mobile data	Rete mobile	Mobil veri	Dane komórkowe
+Keiner	None	Nessuno	Yok	Brak
+Kein Internet	No internet	Nessuna connessione	İnternet yok	Brak internetu
+Serveradresse nicht auflösbar	Server address cannot be resolved	Indirizzo server non risolvibile	Sunucu adresi çözümlenemiyor	Nie można rozpoznać adresu serwera
+Zeitüberschreitung	Timeout	Tempo scaduto	Zaman aşımı	Przekroczono limit czasu
+Zugang abgelehnt	Access denied	Accesso negato	Erişim reddedildi	Odmowa dostępu
+Zugriff gesperrt	Access blocked	Accesso bloccato	Erişim engellendi	Dostęp zablokowany
+Quelle nicht verfügbar	Source unavailable	Sorgente non disponibile	Kaynak kullanılamıyor	Źródło niedostępne
+Videodecoder	Video decoder	Decoder video	Video kod çözücü	Dekoder wideo
+Nachladen	Buffering	Buffering	Tamponlanıyor	Buforowanie
+Speicher	Storage	Memoria	Depolama	Pamięć
+Plattform	Platform	Piattaforma	Platform	Platforma
+App-Version	App version	Versione app	Uygulama sürümü	Wersja aplikacji
+Build	Build	Build	Derleme	Kompilacja
+Freier Speicher	Free storage	Spazio libero	Boş alan	Wolne miejsce
+Netzwerk	Network	Rete	Ağ	Sieć
+Letzter Fehler	Last error	Ultimo errore	Son hata	Ostatni błąd
+VPN aktiv	VPN active	VPN attiva	VPN etkin	VPN aktywny
+Wiedergabe lief	Playback active	Riproduzione in corso	Oynatma etkin	Odtwarzanie aktywne
+Reparaturversuche	Repair attempts	Tentativi di riparazione	Onarım denemeleri	Próby naprawy
+Frage, ob andere Apps auf dem Gerät Internet haben.	Ask whether other apps on the device can access the internet.	Chiedi se le altre app sul dispositivo accedono a Internet.	Cihazdaki diğer uygulamaların internete erişip erişmediğini sorun.	Zapytaj, czy inne aplikacje na urządzeniu mają dostęp do internetu.
+Lass die App vollständig schließen und neu öffnen.	Ask the customer to fully close and reopen the app.	Chiedi al cliente di chiudere completamente e riaprire l’app.	Müşteriden uygulamayı tamamen kapatıp açmasını isteyin.	Poproś klienta o całkowite zamknięcie i ponowne otwarcie aplikacji.
+Meldung eingegangen	Report received	Segnalazione ricevuta	Bildirim alındı	Otrzymano zgłoszenie
+Gleiche Meldung erneut gesendet	Same report submitted again	Stessa segnalazione inviata di nuovo	Aynı bildirim tekrar gönderildi	Ponownie wysłano to samo zgłoszenie
+Zuständigkeit geändert	Assignment changed	Assegnazione modificata	Atama değiştirildi	Zmieniono przypisanie
+Bearbeitung begonnen	Work started	Lavorazione iniziata	İşlem başladı	Rozpoczęto obsługę
+Rückfrage gesendet	Follow-up question sent	Domanda inviata	Soru gönderildi	Wysłano pytanie
+Kunde hat geantwortet	Customer answered	Il cliente ha risposto	Müşteri yanıtladı	Klient odpowiedział
+An den Admin eskaliert	Escalated to administrator	Inoltrato all’amministratore	Yöneticiye iletildi	Przekazano administratorowi
+Vom Admin übernommen	Accepted by administrator	Preso in carico dall’amministratore	Yönetici tarafından üstlenildi	Przyjęte przez administratora
+An den Reseller zurückgegeben	Returned to reseller	Restituito al rivenditore	Bayiye geri gönderildi	Zwrócono sprzedawcy
+Wartungsauftrag angelegt	Maintenance task created	Intervento di manutenzione creato	Bakım görevi oluşturuldu	Utworzono zadanie konserwacji
+Wartungsaufträge abgebrochen	Maintenance tasks canceled	Interventi di manutenzione annullati	Bakım görevleri iptal edildi	Anulowano zadania konserwacji
+Notiz	Note	Nota	Notatka	Notatka
+Zuständigkeit bestätigt	Assignment confirmed	Assegnazione confermata	Atama onaylandı	Potwierdzono przypisanie
+Priorität geändert	Priority changed	Priorità modificata	Öncelik değiştirildi	Zmieniono priorytet
+App-Update empfohlen	App update recommended	Aggiornamento app consigliato	Uygulama güncellemesi önerildi	Zalecono aktualizację aplikacji
+Diagnose abrufen	Retrieve diagnostics	Recupera diagnostica	Tanılama bilgilerini al	Pobierz diagnostykę
+Liest nur technische Werte, ändert nichts.	Reads technical values only; changes nothing.	Legge solo i dati tecnici senza modificare nulla.	Yalnızca teknik değerleri okur, hiçbir şeyi değiştirmez.	Tylko odczytuje dane techniczne, niczego nie zmienia.
+Playlist-Daten neu laden	Reload playlist data	Ricarica dati playlist	Oynatma listesi verilerini yeniden yükle	Wczytaj ponownie dane playlisty
+Lädt beim nächsten Öffnen neu. Zugangsdaten bleiben gleich.	Reloads the next time it opens. Credentials stay unchanged.	Ricarica alla prossima apertura. Le credenziali non cambiano.	Bir sonraki açılışta yeniden yükler. Giriş bilgileri değişmez.	Wczyta dane przy następnym otwarciu. Dane logowania pozostają bez zmian.
+TV-Programm neu laden	Reload TV guide	Ricarica guida TV	TV rehberini yeniden yükle	Wczytaj ponownie program TV
+Erneuert nur den Programm-Zwischenspeicher.	Refreshes only the program guide cache.	Aggiorna solo la cache della guida TV.	Yalnızca program rehberi önbelleğini yeniler.	Odświeża tylko pamięć podręczną programu TV.
+Videothek neu laden	Reload video library	Ricarica videoteca	Video arşivini yeniden yükle	Wczytaj ponownie bibliotekę VOD
+Wird vorgemerkt und beim nächsten Öffnen ausgeführt.	Scheduled for the next time it opens.	Programmato per la prossima apertura.	Bir sonraki açılışta çalıştırılmak üzere planlanır.	Zaplanowane na następne otwarcie.
+App-Zwischenspeicher erneuern	Refresh app cache	Aggiorna cache dell’app	Uygulama önbelleğini yenile	Odśwież pamięć podręczną aplikacji
+Favoriten, Lizenz und Einstellungen bleiben.	Favorites, license and settings are preserved.	Preferiti, licenza e impostazioni vengono conservati.	Favoriler, lisans ve ayarlar korunur.	Ulubione, licencja i ustawienia pozostają bez zmian.
+Letzten guten Zustand herstellen	Restore last known good state	Ripristina ultimo stato funzionante	Son çalışan durumu geri yükle	Przywróć ostatni prawidłowy stan
+Setzt App-Einstellungen zurück. Nur Admin.	Resets app settings. Administrator only.	Ripristina le impostazioni dell’app. Solo amministratore.	Uygulama ayarlarını sıfırlar. Yalnızca yönetici.	Resetuje ustawienia aplikacji. Tylko administrator.
+Playerprofil ändern	Change player profile	Cambia profilo player	Oynatıcı profilini değiştir	Zmień profil odtwarzacza
+Wirkt ab der nächsten Wiedergabe. Nur Admin.	Takes effect on next playback. Administrator only.	Ha effetto dalla prossima riproduzione. Solo amministratore.	Bir sonraki oynatmada geçerli olur. Yalnızca yönetici.	Zadziała przy następnym odtwarzaniu. Tylko administrator.
+Fehlermeldungen	Problem reports	Segnalazioni di errore	Sorun bildirimleri	Zgłoszenia błędów
+Kunden können Probleme in der App melden.	Customers can report issues in the app.	I clienti possono segnalare problemi nell’app.	Müşteriler uygulamada sorun bildirebilir.	Klienci mogą zgłaszać problemy w aplikacji.
+Aus bricht alle offenen Wartungsaufträge ab.	Turning off cancels all pending maintenance tasks.	Disattivando si annullano tutti gli interventi in sospeso.	Kapatıldığında bekleyen tüm bakım görevleri iptal edilir.	Wyłączenie anuluje wszystkie oczekujące zadania konserwacji.
+Selbsthilfe	Self-help	Autoassistenza	Kendi kendine yardım	Samopomoc
+Begrenzte Reparatur direkt in der App.	Limited repairs directly within the app.	Riparazioni limitate direttamente nell’app.	Doğrudan uygulamada sınırlı onarım.	Ograniczone naprawy bezpośrednio w aplikacji.
+Freiwilliges Monitoring	Optional monitoring	Monitoraggio facoltativo	İsteğe bağlı izleme	Dobrowolne monitorowanie
+Nur bei Kunden mit Einwilligung.	Only for customers who consent.	Solo per i clienti che hanno acconsentito.	Yalnızca onay veren müşteriler için.	Tylko dla klientów, którzy wyrazili zgodę.
+Stream wechseln im Senderbanner	Switch streams in the channel banner	Cambia stream dal banner del canale	Kanal bilgi şeridinden yayın değiştir	Zmień transmisję w pasku kanału
+Kein Knopf im laufenden Bild.	No button over the ongoing picture.	Nessun pulsante sull’immagine durante la riproduzione.	Oynayan görüntünün üzerinde düğme yok.	Bez przycisku na odtwarzanym obrazie.
+Wiederherstellung	Recovery	Ripristino	Kurtarma	Odzyskiwanie
+Letzter guter Zustand nach Problemen.	Restore last known good state after problems.	Ripristina l’ultimo stato funzionante in caso di problemi.	Sorun sonrası son çalışan durumu geri yükler.	Przywraca ostatni prawidłowy stan po problemie.
+Einrichtungshilfe	Setup assistance	Assistenza configurazione	Kurulum yardımı	Pomoc w konfiguracji
+Geführte Einrichtung in der App.	Guided setup in the app.	Configurazione guidata nell’app.	Uygulama içinde adım adım kurulum.	Konfiguracja prowadzona w aplikacji.
+Vertrauensperson	Trusted person	Persona fidata	Güvenilen kişi	Zaufana osoba
+Einmaliger Hilfecode, 15 Minuten gültig.	One-time help code valid for 15 minutes.	Codice di assistenza monouso valido 15 minuti.	15 dakika geçerli tek kullanımlık yardım kodu.	Jednorazowy kod pomocy ważny 15 minut.
+Gestaffelte Updates	Staged updates	Aggiornamenti graduali	Kademeli güncellemeler	Aktualizacje etapowe
+Schalter vorhanden, gestaffelte Auslieferung noch nicht nachgewiesen.	Switch available; staged delivery not yet verified.	Opzione disponibile; distribuzione graduale non ancora verificata.	Anahtar mevcut; kademeli dağıtım henüz doğrulanmadı.	Przełącznik dostępny; dostarczanie etapowe jeszcze niepotwierdzone.
+Im Senderbanner „Stream wechseln“ wählen, falls angeboten.	Choose Switch stream in the channel banner if available.	Se disponibile, scegli Cambia stream nel banner del canale.	Varsa kanal bilgi şeridinde Yayını değiştir seçeneğini seçin.	Wybierz Zmień transmisję w pasku kanału, jeśli dostępne.
+Prüfen, ob es nur ein Sender ist.	Check whether only one channel is affected.	Verifica se riguarda un solo canale.	Yalnızca bir kanalın etkilenip etkilenmediğini kontrol edin.	Sprawdź, czy problem dotyczy tylko jednego kanału.
+Bei WLAN: Gerät näher an den Router stellen oder Kabel nutzen.	For Wi-Fi, move the device closer to the router or use a wired connection.	Con Wi-Fi, avvicina il dispositivo al router o usa un cavo.	Wi-Fi kullanılıyorsa cihazı yönlendiriciye yaklaştırın veya kablo kullanın.	Przy Wi-Fi zbliż urządzenie do routera lub użyj kabla.
+Anderen Sender testen.	Test another channel.	Prova un altro canale.	Başka bir kanal deneyin.	Sprawdź inny kanał.
+Im Senderbanner „Stream wechseln“ wählen.	Choose Switch stream in the channel banner.	Scegli Cambia stream nel banner del canale.	Kanal bilgi şeridinde Yayını değiştir seçeneğini seçin.	Wybierz Zmień transmisję w pasku kanału.
+Lautstärke und Stummschaltung am Fernseher prüfen.	Check TV volume and mute settings.	Controlla volume e silenziamento del televisore.	Televizyonun ses düzeyini ve sessiz modunu kontrol edin.	Sprawdź głośność i wyciszenie telewizora.
+In der Wiedergabe-Info eine andere Tonspur wählen.	Select another audio track in the playback information.	Scegli un’altra traccia audio nelle informazioni di riproduzione.	Oynatma bilgilerinden başka bir ses parçası seçin.	Wybierz inną ścieżkę audio w informacjach o odtwarzaniu.
+Sender kurz wechseln und zurückkehren.	Switch briefly to another channel and return.	Cambia brevemente canale e torna indietro.	Kısa süreliğine başka kanala geçip geri dönün.	Na chwilę zmień kanał, a następnie wróć.
+Tonverzögerung in den Fernseher-Einstellungen prüfen.	Check audio delay in the TV settings.	Controlla il ritardo audio nelle impostazioni del televisore.	Televizyon ayarlarındaki ses gecikmesini kontrol edin.	Sprawdź opóźnienie dźwięku w ustawieniach telewizora.
+Prüfen, ob weitere Kunden denselben Fehler melden.	Check whether other customers report the same problem.	Verifica se altri clienti segnalano lo stesso problema.	Diğer müşterilerin aynı sorunu bildirip bildirmediğini kontrol edin.	Sprawdź, czy inni klienci zgłaszają ten sam problem.
+Uhrzeit und Zeitzone am Gerät prüfen.	Check device time and time zone.	Controlla ora e fuso orario del dispositivo.	Cihazın saatini ve saat dilimini kontrol edin.	Sprawdź czas i strefę czasową urządzenia.
+TV-Programm neu laden lassen.	Reload the TV guide.	Fai ricaricare la guida TV.	TV rehberini yeniden yükletin.	Poleć ponowne wczytanie programu TV.
+Einen anderen Titel testen.	Test another title.	Prova un altro titolo.	Başka bir içerik deneyin.	Sprawdź inny tytuł.
+Videothek neu laden lassen.	Ask the app to reload the video library.	Fai ricaricare la videoteca.	Video arşivini yeniden yükletin.	Poleć ponowne wczytanie biblioteki VOD.
+In der Wiedergabe-Info die Untertitelspur prüfen.	Check the subtitle track in playback information.	Controlla la traccia sottotitoli nelle informazioni di riproduzione.	Oynatma bilgilerinden altyazı parçasını kontrol edin.	Sprawdź ścieżkę napisów w informacjach o odtwarzaniu.
+Anderen Titel testen.	Test another title.	Prova un altro titolo.	Başka bir içerik deneyin.	Sprawdź inny tytuł.
+In der Wiedergabe-Info verfügbare Tonspuren prüfen.	Check available audio tracks in playback information.	Controlla le tracce audio disponibili nelle informazioni di riproduzione.	Oynatma bilgilerinde mevcut ses parçalarını kontrol edin.	Sprawdź dostępne ścieżki audio w informacjach o odtwarzaniu.
+Erwartete und tatsächliche Sprache vergleichen.	Compare expected and actual languages.	Confronta lingua desiderata e lingua effettiva.	Beklenen ve oynatılan dilleri karşılaştırın.	Porównaj oczekiwany i rzeczywisty język.
+Prüfen, ob Titel und Beschreibung zum Inhalt passen.	Check that the title and description match the content.	Verifica che titolo e descrizione corrispondano al contenuto.	Başlık ve açıklamanın içerikle eşleştiğini kontrol edin.	Sprawdź, czy tytuł i opis pasują do treści.
+Staffel, Folge und Fehlerbild prüfen.	Check season, episode and problem details.	Controlla stagione, episodio e problema segnalato.	Sezon, bölüm ve sorun ayrıntılarını kontrol edin.	Sprawdź sezon, odcinek i szczegóły problemu.
+VPN in der App aus- und wieder einschalten.	Turn the VPN off and back on in the app.	Disattiva e riattiva la VPN nell’app.	Uygulamada VPN’i kapatıp yeniden açın.	Wyłącz i włącz VPN w aplikacji.
+Laufzeit unter VPN prüfen.	Check VPN performance.	Verifica le prestazioni con VPN.	VPN bağlantısı performansını kontrol edin.	Sprawdź działanie z VPN.
+Prüfen, ob ein App-Update verfügbar ist.	Check whether an app update is available.	Verifica se è disponibile un aggiornamento dell’app.	Uygulama güncellemesi olup olmadığını kontrol edin.	Sprawdź, czy dostępna jest aktualizacja aplikacji.
+Kopplungscode in der App öffnen.	Open the pairing code in the app.	Apri il codice di abbinamento nell’app.	Uygulamadaki eşleştirme kodunu açın.	Otwórz kod parowania w aplikacji.
+Code hier unter „Gerät verbinden“ eingeben.	Enter the code here under Connect device.	Inserisci qui il codice sotto Collega dispositivo.	Kodu burada Cihazı bağla bölümüne girin.	Wpisz kod tutaj w sekcji Połącz urządzenie.
+Neues Gerät koppeln und die App einmal starten.	Pair the new device and launch the app once.	Abbina il nuovo dispositivo e avvia l’app una volta.	Yeni cihazı eşleştirip uygulamayı bir kez başlatın.	Sparuj nowe urządzenie i uruchom aplikację jeden raz.
+Danach die Lizenz unter „Lizenzen“ übertragen. Der Fall überträgt nichts automatisch.	Then transfer the license under Licenses. The case does not transfer anything automatically.	Trasferisci poi la licenza in Licenze. Il caso non trasferisce nulla automaticamente.	Ardından Lisanslar bölümünden lisansı aktarın. Talep hiçbir şeyi otomatik olarak aktarmaz.	Następnie przenieś licencję w sekcji Licencje. Zgłoszenie niczego nie przenosi automatycznie.
+Fernsehen	Television	Televisione	Televizyon	Telewizja
+Videothek	Video library	Videoteca	Video arşivi	Biblioteka VOD
+Alle Folgen	All episodes	Tutti gli episodi	Tüm bölümler	Wszystkie odcinki
+Meine Sender	My channels	I miei canali	Kanallarım	Moje kanały
+Beispiel zurücksetzen	Reset example	Ricomincia l’esempio	Örneği sıfırla	Zresetuj przykład
+EPISODEN	EPISODES	EPISODI	BÖLÜMLER	ODCINKI
+Wechseln	Switch	Cambia	Değiştir	Zmień
+AKTIVE PLAYLIST	ACTIVE PLAYLIST	PLAYLIST ATTIVA	ETKİN OYNATMA LİSTESİ	AKTYWNA PLAYLISTA
+MEDIATHEK	CATCH-UP	PROGRAMMI ON DEMAND	TEKRAR İZLE	ARCHIWUM TV
+Sender · EPG · schneller Wechsel	Channels · TV guide · fast switching	Canali · guida TV · cambio rapido	Kanallar · TV rehberi · hızlı geçiş	Kanały · przewodnik TV · szybkie przełączanie
+Kategorien · Details · Resume	Categories · details · resume	Categorie · dettagli · riprendi	Kategoriler · ayrıntılar · kaldığın yerden devam	Kategorie · szczegóły · wznów
+Staffeln · Episoden · Resume	Seasons · episodes · resume	Stagioni · episodi · riprendi	Sezonlar · bölümler · kaldığın yerden devam	Sezony · odcinki · wznów
+Sender · Sendungen · Details	Channels · programmes · details	Canali · programmi · dettagli	Kanallar · programlar · ayrıntılar	Kanały · programy · szczegóły
+YouTube · integriert · TV optimiert	YouTube · integrated · TV optimised	YouTube · integrato · ottimizzato per TV	YouTube · entegre · TV için optimize	YouTube · zintegrowany · na telewizor
+Sender weltweit · Favoriten · Suche	Worldwide stations · favourites · search	Stazioni da tutto il mondo · preferiti · ricerca	Dünya radyoları · favoriler · arama	Stacje z całego świata · ulubione · wyszukiwanie
++ HINZUFÜGEN	+ ADD	+ AGGIUNGI	+ EKLE	+ DODAJ
++ Hinzufügen	+ Add	+ Aggiungi	+ Ekle	+ Dodaj
+18+-Inhalte und das Hauptmenü sind anschließend ohne PIN erreichbar.	Adult content and the main menu will then be accessible without a PIN.	I contenuti per adulti e il menu principale saranno quindi accessibili senza PIN.	Yetişkin içerikleri ve ana menü bundan sonra PIN olmadan açılabilir.	Treści dla dorosłych i menu główne będą wtedy dostępne bez kodu PIN.
+AKTIVE PLAYLIST  ·  	ACTIVE PLAYLIST  ·  	PLAYLIST ATTIVA  ·  	ETKİN OYNATMA LİSTESİ  ·  	AKTYWNA PLAYLISTA  ·  
+Alles löschen	Delete all	Elimina tutto	Tümünü sil	Usuń wszystko
+Am TV noch bequemer: Startseite → PC-Einrichtung. Dort werden Adresse und temporärer PIN angezeigt.	For easier setup on TV, open Home → PC setup to find the address and temporary PIN.	Per configurare la TV più comodamente, apri Home → Configurazione da PC: troverai l’indirizzo e il PIN temporaneo.	TV'de daha kolay kurulum için Ana sayfa → Bilgisayardan kurulum bölümünü açın. Adres ve geçici PIN burada gösterilir.	Aby wygodniej skonfigurować telewizor, otwórz Start → Konfiguracja na komputerze. Znajdziesz tam adres i tymczasowy PIN.
+Anfang und Ende an der passenden Videostelle markieren. Du kannst diese Ansicht schließen, weiterschauen und später die zweite Stelle ergänzen.	Mark the beginning and end at the appropriate points in the video. You can close this screen, keep watching and add the second marker later.	Segna l’inizio e la fine nei punti corretti del video. Puoi chiudere questa schermata, continuare a guardare e aggiungere il secondo punto più tardi.	Videoda uygun başlangıç ve bitiş noktalarını işaretleyin. Bu ekranı kapatıp izlemeye devam edebilir ve ikinci işareti daha sonra ekleyebilirsiniz.	Zaznacz początek i koniec we właściwych miejscach nagrania. Możesz zamknąć ten ekran, oglądać dalej i później dodać drugi znacznik.
+App beim Gerätestart automatisch öffnen	Open the app automatically when the device starts	Apri automaticamente l’app all’avvio del dispositivo	Cihaz açıldığında uygulamayı otomatik başlat	Otwieraj aplikację automatycznie po uruchomieniu urządzenia
+Bei Xtream reichen Portal/Domain, Username und Passwort. Alle benötigten URLs erstellt EpiMediaHub automatisch.	For Xtream, enter the portal or domain, username and password. EpiMediaHub creates the required URLs automatically.	Per Xtream bastano portale o dominio, nome utente e password. EpiMediaHub crea automaticamente gli URL necessari.	Xtream için portal veya alan adı, kullanıcı adı ve parola yeterlidir. EpiMediaHub gerekli URL'leri otomatik oluşturur.	Dla Xtream wystarczy portal lub domena, nazwa użytkownika i hasło. EpiMediaHub automatycznie tworzy wymagane adresy URL.
+Bei einzelnen Titeln ist die Audiosprache nicht bestätigt.	The audio language has not been confirmed for some titles.	Per alcuni titoli la lingua audio non è confermata.	Bazı içeriklerin ses dili doğrulanmadı.	Język ścieżki audio nie został potwierdzony dla niektórych tytułów.
+Beispiel-Film	Sample movie	Film di esempio	Örnek film	Przykładowy film
+Bildqualität	Picture quality	Qualità video	Görüntü kalitesi	Jakość obrazu
+Bildqualität · 	Picture quality · 	Qualità video · 	Görüntü kalitesi · 	Jakość obrazu · 
+Bildzeitstempel und Decoderzähler sind im Standardplayer verfügbar.	Frame timestamps and decoder counters are available in the standard player.	I timestamp dei fotogrammi e i contatori del decoder sono disponibili nel lettore standard.	Kare zaman damgaları ve kod çözücü sayaçları standart oynatıcıda kullanılabilir.	Znaczniki czasu klatek i liczniki dekodera są dostępne w standardowym odtwarzaczu.
+Cinema-Bildtakt (nur Filme und Serien): 	Cinema frame rate (movies and series only): 	Frequenza cinematografica (solo film e serie): 	Sinema kare hızı (yalnızca film ve diziler): 	Kinowa częstotliwość klatek (tylko filmy i seriale): 
+Danach wird die Anmeldung hier automatisch abgeschlossen.	Sign-in will then finish automatically here.	L’accesso verrà quindi completato automaticamente qui.	Oturum açma işlemi burada otomatik olarak tamamlanır.	Logowanie zostanie tutaj automatycznie zakończone.
+Der Playlist-Wechsel wurde angehalten. Zuerst VPN-Profil und Freigabe prüfen. Kein direkter Fallback.	Playlist switching has stopped. Check the VPN profile and permission first. No direct connection will be used.	Il cambio playlist è stato interrotto. Verifica prima il profilo VPN e l’autorizzazione. Non verrà utilizzata una connessione diretta.	Oynatma listesi geçişi durduruldu. Önce VPN profilini ve iznini kontrol edin. Doğrudan bağlantıya geçilmez.	Zmiana playlisty została wstrzymana. Najpierw sprawdź profil VPN i uprawnienia. Połączenie bezpośrednie nie zostanie użyte.
+Die Original-Skins sind nach Passwortfreigabe sichtbar, bis du sie wieder sperrst.	Original skins remain visible after password confirmation until you lock them again.	Gli skin originali restano visibili dopo la conferma della password, finché non li blocchi di nuovo.	Orijinal görünümler parola doğrulamasından sonra yeniden kilitleyene kadar görünür.	Oryginalne skórki pozostają widoczne po potwierdzeniu hasła, aż ponownie je zablokujesz.
+Dieser Videostream bietet keine umschaltbaren Qualitätsstufen. 	This stream does not offer selectable quality levels. 	Questo stream non offre livelli di qualità selezionabili. 	Bu yayın seçilebilir kalite seviyeleri sunmuyor. 	Ten strumień nie oferuje wyboru poziomu jakości. 
+Dieses Gerät in Tailscale mit demselben Tailnet wie deinen Raspberry aufnehmen. Sobald eine 100.64.x.x–100.127.x.x-Adresse vorhanden ist, erscheint sie hier automatisch.	Add this device to the same Tailscale network as your Raspberry Pi. An assigned 100.64.x.x–100.127.x.x address will appear here automatically.	Aggiungi questo dispositivo alla stessa rete Tailscale del Raspberry Pi. L’indirizzo assegnato nell’intervallo 100.64.x.x–100.127.x.x comparirà qui automaticamente.	Bu cihazı Raspberry Pi ile aynı Tailscale ağına ekleyin. 100.64.x.x–100.127.x.x aralığında bir adres atanınca burada otomatik görünür.	Dodaj to urządzenie do tej samej sieci Tailscale co Raspberry Pi. Przydzielony adres z zakresu 100.64.x.x–100.127.x.x pojawi się tutaj automatycznie.
+Dort kannst du Xtream Codes oder M3U/get.php hinzufügen. Änderungen werden direkt in EpiMediaHub übernommen.	There you can add Xtream Codes or M3U/get.php. Changes are applied directly in EpiMediaHub.	Lì puoi aggiungere Xtream Codes o M3U/get.php. Le modifiche vengono applicate direttamente in EpiMediaHub.	Oradan Xtream Codes veya M3U/get.php ekleyebilirsiniz. Değişiklikler doğrudan EpiMediaHub'a uygulanır.	Możesz tam dodać Xtream Codes lub M3U/get.php. Zmiany zostaną zastosowane bezpośrednio w EpiMediaHub.
+Ein Teil der Sender konnte nicht geladen werden. Erneut laden ergänzt die Auswahl.	Some channels could not be loaded. Reload to complete the list.	Non è stato possibile caricare alcuni canali. Ricarica per completare l’elenco.	Bazı kanallar yüklenemedi. Listeyi tamamlamak için yeniden yükleyin.	Nie udało się wczytać niektórych kanałów. Wczytaj ponownie, aby uzupełnić listę.
+Ein kurzer schwarzer HDMI-Wechsel ist möglich. Live-TV bleibt unverändert. Wähle Aus, Nur 4K oder 4K / 1080p-Fallback.	The screen may briefly go black during an HDMI mode change. Live TV is unaffected. Choose Off, 4K only or 4K / 1080p fallback.	Durante il cambio di modalità HDMI lo schermo può oscurarsi brevemente. La TV in diretta non cambia. Scegli Disattivato, Solo 4K o Ripiego 4K / 1080p.	HDMI modu değişirken ekran kısa süre kararabilir. Canlı TV etkilenmez. Kapalı, Yalnızca 4K veya 4K / 1080p alternatifini seçin.	Podczas zmiany trybu HDMI ekran może na chwilę zgasnąć. Telewizja na żywo pozostaje bez zmian. Wybierz Wył., Tylko 4K lub tryb zastępczy 4K / 1080p.
+FERNWARTUNG ÜBER VPN	REMOTE MAINTENANCE VIA VPN	ASSISTENZA REMOTA VIA VPN	VPN ÜZERİNDEN UZAKTAN BAKIM	ZDALNA KONSERWACJA PRZEZ VPN
+Fernzugriff ist deaktiviert. Freischaltung nur mit der separaten Fernwartungs-PIN – danach ausschließlich über Tailscale.	Remote access is disabled. Enable it with the separate maintenance PIN; access is then restricted to Tailscale.	L’accesso remoto è disattivato. Attivalo con il PIN dedicato all’assistenza; l’accesso sarà limitato a Tailscale.	Uzaktan erişim kapalıdır. Ayrı bakım PIN'i ile etkinleştirin; erişim yalnızca Tailscale üzerinden sağlanır.	Zdalny dostęp jest wyłączony. Włącz go osobnym kodem PIN konserwacji; dostęp będzie możliwy wyłącznie przez Tailscale.
+Film-Kategorien	Movie categories	Categorie film	Film kategorileri	Kategorie filmów
+Freigegeben · nur über das Tailscale-Netz erreichbar. Dein Raspberry kann diese Adresse als Wartungszugang verwenden.	Enabled · reachable only over Tailscale. Your Raspberry Pi can use this address for maintenance.	Attivo · raggiungibile solo tramite Tailscale. Il Raspberry Pi può usare questo indirizzo per l’assistenza.	Etkin · yalnızca Tailscale ağından erişilebilir. Raspberry Pi bakım için bu adresi kullanabilir.	Włączone · dostępne tylko przez Tailscale. Raspberry Pi może używać tego adresu do konserwacji.
+Für diese Folge ausblenden	Hide for this episode	Nascondi per questo episodio	Bu bölüm için gizle	Ukryj dla tego odcinka
+Für dieses Video sind Kommentare nicht verfügbar oder deaktiviert.	Comments are unavailable or disabled for this video.	I commenti per questo video non sono disponibili o sono disattivati.	Bu videonun yorumları kullanılamıyor veya kapatıldı.	Komentarze do tego filmu są niedostępne lub wyłączone.
+Für dieses Video wurden keine Kommentare geliefert.	No comments were returned for this video.	Non sono stati restituiti commenti per questo video.	Bu video için yorum alınamadı.	Nie pobrano komentarzy do tego filmu.
+Geräte-ID · 	Device ID · 	ID dispositivo · 	Cihaz kimliği · 	Identyfikator urządzenia · 
+Gib deine Postleitzahl ein, damit das tatsächliche Wetter deiner Stadt angezeigt wird. Besonders bei VPN ist eine automatische Standortbestimmung anhand der Internetadresse falsch.	Enter your postcode to see the weather in your city. Automatic location detection by IP address may be wrong, especially with a VPN.	Inserisci il codice postale per visualizzare il meteo della tua città. La localizzazione automatica tramite indirizzo IP può essere errata, soprattutto con una VPN.	Şehrinizin hava durumunu görmek için posta kodunuzu girin. IP adresine göre otomatik konum tespiti, özellikle VPN kullanırken hatalı olabilir.	Wpisz kod pocztowy, aby zobaczyć pogodę dla swojego miasta. Automatyczna lokalizacja na podstawie adresu IP może być błędna, zwłaszcza przy użyciu VPN.
+In YouTube öffnen	Open in YouTube	Apri in YouTube	YouTube'da aç	Otwórz w YouTube
+Kein eindeutiger Treffer verfügbar. Eigene Zeitmarken kannst du trotzdem speichern.	No unambiguous match is available. You can still save your own timestamps.	Non è disponibile una corrispondenza univoca. Puoi comunque salvare i tuoi marcatori temporali.	Kesin eşleşme bulunamadı. Yine de kendi zaman işaretlerinizi kaydedebilirsiniz.	Brak jednoznacznego dopasowania. Nadal możesz zapisać własne znaczniki czasu.
+LÖSCHEN	DELETE	ELIMINA	SİL	USUŃ
+MEDIATHEK · LÄNDER	CATCH-UP · COUNTRIES	PROGRAMMI ON DEMAND · PAESI	TEKRAR İZLE · ÜLKELER	ARCHIWUM TV · KRAJE
+Melde SmartTube mit deinem YouTube-Konto an. Die Anmeldung läuft über den Gerätecode von YouTube.	Sign in to SmartTube with your YouTube account using the YouTube device code.	Accedi a SmartTube con il tuo account YouTube tramite il codice dispositivo di YouTube.	YouTube cihaz kodunu kullanarak YouTube hesabınızla SmartTube'da oturum açın.	Zaloguj się do SmartTube na koncie YouTube za pomocą kodu urządzenia YouTube.
+Menü: Videothek & Wiedergabe-Info	Menu: Video library & playback info	Menu: Videoteca e info di riproduzione	Menü: Video arşivi ve oynatma bilgisi	Menu: Biblioteka VOD i informacje o odtwarzaniu
+Mit dem Steuerkreuz bedienen · Zurück schließt dieses Fenster.	Use the directional pad · Back closes this window.	Usa i tasti direzionali · Indietro chiude questa finestra.	Yön tuşlarını kullanın · Geri bu pencereyi kapatır.	Użyj przycisków kierunkowych · Wstecz zamyka to okno.
+Nein · Sender behalten	No · keep current channel	No · mantieni il canale	Hayır · mevcut kanalda kal	Nie · pozostań na kanale
+Nicht benötigte Kategorien kannst du hier ausblenden. Sie werden nicht gelöscht und lassen sich jederzeit wieder einschalten.	Hide categories you do not need. They are not deleted and can be restored at any time.	Nascondi le categorie che non ti servono. Non verranno eliminate e potrai mostrarle nuovamente in qualsiasi momento.	Kullanmadığınız kategorileri burada gizleyin. Silinmezler ve istediğiniz zaman yeniden gösterilebilirler.	Ukryj niepotrzebne kategorie. Nie zostaną usunięte i możesz je w każdej chwili przywrócić.
+Noch kein Katalogstatus	No catalogue status yet	Stato del catalogo non ancora disponibile	Henüz katalog durumu yok	Brak stanu katalogu
+Noch keine Favoriten in diesem Bereich	No favourites in this section yet	Nessun preferito in questa sezione	Henüz bu bölümde favori yok	Brak ulubionych w tej sekcji
+Noch keine WireGuard-/Tailscale-Verbindung erkannt.	No WireGuard or Tailscale connection detected yet.	Nessuna connessione WireGuard o Tailscale rilevata.	Henüz WireGuard veya Tailscale bağlantısı algılanmadı.	Nie wykryto jeszcze połączenia WireGuard ani Tailscale.
+Nur nach einem Neustart. Auf manchen Android- und Fire-TV-Geräten verhindert das System den automatischen Start.	Applies after a restart. Some Android and Fire TV devices prevent automatic launch.	Si applica dopo un riavvio. Su alcuni dispositivi Android e Fire TV il sistema impedisce l’avvio automatico.	Yeniden başlatma sonrası geçerlidir. Bazı Android ve Fire TV cihazlarında sistem otomatik başlatmayı engeller.	Działa po ponownym uruchomieniu. Niektóre urządzenia Android i Fire TV blokują automatyczne uruchamianie.
+Nur tatsächlich verfügbare Stufen auswählen.	Select only available quality levels.	Seleziona solo i livelli di qualità disponibili.	Yalnızca mevcut kalite seviyelerini seçin.	Wybieraj tylko dostępne poziomy jakości.
+PIN und Sperren entfernen	Remove PIN and restrictions	Rimuovi PIN e blocchi	PIN ve kısıtlamaları kaldır	Usuń PIN i blokady
+PIN-geschützt	PIN protected	Protetto da PIN	PIN korumalı	Zabezpieczone kodem PIN
+Passenden Titel auswählen	Choose matching title	Seleziona il titolo corrispondente	Eşleşen içeriği seç	Wybierz pasujący tytuł
+Playlist & Zugang verwalten	Manage playlist and access	Gestisci playlist e accesso	Oynatma listesi ve erişimi yönet	Zarządzaj playlistą i dostępem
+Playlist A	Playlist A	Playlist A	Oynatma listesi A	Playlista A
+Playlist B	Playlist B	Playlist B	Oynatma listesi B	Playlista B
+Playlist am Gerät	Playlist on this device	Playlist sul dispositivo	Cihazdaki oynatma listesi	Playlista na urządzeniu
+Playlist-EPG für On Demand: 	Playlist TV guide for On Demand: 	Guida TV della playlist per On Demand: 	On Demand için oynatma listesi TV rehberi: 	Przewodnik TV playlisty dla On Demand: 
+Playlist-Zuweisungen werden beim App-Start und automatisch im Hintergrund aktualisiert.	Playlist assignments refresh when the app starts and automatically in the background.	Le assegnazioni delle playlist si aggiornano all’avvio dell’app e automaticamente in background.	Oynatma listesi atamaları uygulama açıldığında ve arka planda otomatik güncellenir.	Przypisania playlist aktualizują się po uruchomieniu aplikacji i automatycznie w tle.
+Prüfe Titel und Erscheinungsjahr. Die Auswahl gilt für diese Serie beziehungsweise diesen Film.	Check the title and release year. Your selection applies to this series or movie.	Controlla il titolo e l’anno di uscita. La selezione vale per questa serie o questo film.	Başlığı ve yayın yılını kontrol edin. Seçim bu dizi veya film için geçerlidir.	Sprawdź tytuł i rok premiery. Wybór dotyczy tego serialu lub filmu.
+SPÄTER	LATER	PIÙ TARDI	DAHA SONRA	PÓŹNIEJ
+STATUS ERNEUT PRÜFEN	CHECK STATUS AGAIN	VERIFICA DI NUOVO LO STATO	DURUMU TEKRAR KONTROL ET	SPRAWDŹ STAN PONOWNIE
+Sobald ein VPN aktiv ist, erscheint hier automatisch die Fernwartungsadresse.	The remote maintenance address appears here automatically when a VPN is active.	L’indirizzo per l’assistenza remota appare qui automaticamente quando la VPN è attiva.	VPN etkinleştiğinde uzaktan bakım adresi burada otomatik görünür.	Adres zdalnej konserwacji pojawi się tutaj automatycznie po włączeniu VPN.
+Standort löschen	Remove location	Elimina posizione	Konumu sil	Usuń lokalizację
+Start · Pause · Zurück- und Vorspulen, sofern der Stream dies unterstützt.	Play · pause · rewind and fast-forward, if supported by the stream.	Riproduci · pausa · riavvolgi e avanza, se lo stream lo supporta.	Yayın destekliyorsa oynat · duraklat · geri ve ileri sar.	Odtwarzaj · wstrzymaj · przewijaj wstecz i w przód, jeśli strumień to obsługuje.
+Steuerkreuz + OK verwenden. Die Fire-TV-Tastatur wird nicht geöffnet. Zurück = Abbrechen.	Use direction buttons and OK. The Fire TV keyboard will not open. Back = Cancel.	Usa i tasti direzionali e OK. La tastiera di Fire TV non si aprirà. Indietro = Annulla.	Yön tuşlarını ve OK'yi kullanın. Fire TV klavyesi açılmaz. Geri = İptal.	Użyj przycisków kierunkowych i OK. Klawiatura Fire TV nie zostanie otwarta. Wstecz = Anuluj.
+Trailer konnte nicht wiedergegeben werden.	The trailer could not be played.	Impossibile riprodurre il trailer.	Fragman oynatılamadı.	Nie udało się odtworzyć zwiastuna.
+Trailer werden von YouTube geladen; dabei werden Daten an YouTube übertragen.	Trailers are loaded from YouTube; this transfers data to YouTube.	I trailer vengono caricati da YouTube; durante il caricamento vengono trasmessi dati a YouTube.	Fragmanlar YouTube'dan yüklenir; bu sırada YouTube'a veri aktarılır.	Zwiastuny są pobierane z YouTube; w trakcie tej operacji dane są przesyłane do YouTube.
+VERBINDUNG SCHÜTZEN	PROTECT CONNECTION	PROTEGGI CONNESSIONE	BAĞLANTIYI KORU	CHROŃ POŁĄCZENIE
+VLC-TEST · Menü = Standardplayer	VLC TEST · Menu = standard player	TEST VLC · Menu = lettore standard	VLC TESTİ · Menü = standart oynatıcı	TEST VLC · Menu = standardowy odtwarzacz
+VPN-Einstellungen	VPN settings	Impostazioni VPN	VPN ayarları	Ustawienia VPN
+VPN-Verbindung nicht bestätigt	VPN connection not confirmed	Connessione VPN non confermata	VPN bağlantısı doğrulanmadı	Połączenie VPN niepotwierdzone
+Vereine, Nationalteams, Formel 1, NBA, NFL und Automarken nach Passwortfreigabe	Clubs, national teams, Formula 1, NBA, NFL and car brands after password confirmation	Club, nazionali, Formula 1, NBA, NFL e marchi automobilistici dopo conferma della password	Parola doğrulamasından sonra kulüpler, milli takımlar, Formula 1, NBA, NFL ve otomobil markaları	Kluby, reprezentacje, Formuła 1, NBA, NFL i marki samochodowe po potwierdzeniu hasła
+Videothek öffnen oder Wiedergabe-Informationen anzeigen.	Open the video library or show playback information.	Apri la videoteca o mostra le informazioni di riproduzione.	Video arşivini açın veya oynatma bilgilerini görüntüleyin.	Otwórz bibliotekę VOD lub wyświetl informacje o odtwarzaniu.
+Was möchtest du ansehen?	What would you like to watch?	Cosa vuoi guardare?	Ne izlemek istersiniz?	Co chcesz obejrzeć?
+Websetup konnte nicht gestartet werden	Web setup could not be started	Impossibile avviare la configurazione web	Web kurulumu başlatılamadı	Nie udało się uruchomić konfiguracji przez przeglądarkę
+WireGuard/Tailscale erkannt · kein öffentlicher Port nötig	WireGuard/Tailscale detected · no public port required	WireGuard/Tailscale rilevato · nessuna porta pubblica necessaria	WireGuard/Tailscale algılandı · açık internet portu gerekmez	Wykryto WireGuard/Tailscale · port publiczny nie jest potrzebny
+Zum Speichern werden Anfang und Ende eines gültigen Abschnitts benötigt.	To save, mark the beginning and end of a valid section.	Per salvare, indica l’inizio e la fine di un intervallo valido.	Kaydetmek için geçerli bir bölümün başlangıcını ve bitişini işaretleyin.	Aby zapisać, zaznacz początek i koniec prawidłowego fragmentu.
+Zuordnung prüfen	Check match	Verifica corrispondenza	Eşleşmeyi kontrol et	Sprawdź dopasowanie
+Zurück zu SmartTube	Back to SmartTube	Torna a SmartTube	SmartTube'a dön	Wróć do SmartTube
+Zurück zum Video	Back to video	Torna al video	Videoya dön	Wróć do nagrania
+und gib diesen Code ein:	and enter this code:	e inserisci questo codice:	ve bu kodu girin:	i wpisz ten kod:
+Öffne auf Handy oder Computer:	Open on your phone or computer:	Apri su smartphone o computer:	Telefonunuzda veya bilgisayarınızda açın:	Otwórz na telefonie lub komputerze:
+‹  Zurück	‹  Back	‹  Indietro	‹  Geri	‹  Wstecz
+↑ ↓  Sender wechseln\nOK  Kanalliste	↑ ↓  Switch channel\nOK  Channel list	↑ ↓  Cambia canale\nOK  Elenco canali	↑ ↓  Kanal değiştir\nOK  Kanal listesi	↑ ↓  Zmień kanał\nOK  Lista kanałów
+⌫ Löschen	⌫ Delete	⌫ Cancella	⌫ Sil	⌫ Usuń
+★  Für dich	★  For you	★  Per te	★  Sizin için	★  Dla Ciebie
+⚙ Qualität: 	⚙ Quality: 	⚙ Qualità: 	⚙ Kalite: 	⚙ Jakość: 
+✕ Schließen	✕ Close	✕ Chiudi	✕ Kapat	✕ Zamknij
+00:00  ·  Von Anfang an	00:00  ·  From the beginning	00:00  ·  Dall’inizio	00:00  ·  Baştan	00:00  ·  Od początku
+Sportmodus · Optional	Sports mode · Optional	Modalità sport · Facoltativa	Spor modu · İsteğe bağlı	Tryb sportowy · Opcjonalny
+Los geht’s	Let’s go	Cominciamo	Başlayalım	Zaczynamy
+{current} von {total} · Schritt für Schritt	{current} of {total} · Step by step	{current} di {total} · Passo dopo passo	{current} / {total} · Adım adım	{current} z {total} · Krok po kroku
+{active} von 3 aktiv · Einstellungen öffnen	{active} of 3 enabled · Open settings	{active} di 3 attive · Apri impostazioni	3 özellikten {active} tanesi etkin · Ayarları aç	Aktywne: {active} z 3 · Otwórz ustawienia
+Gespeicherte Playlists: {count}	Saved playlists: {count}	Playlist salvate: {count}	Kayıtlı oynatma listeleri: {count}	Zapisane playlisty: {count}
+Live TV · Filme · Serien	Live TV · Movies · Series	TV in diretta · Film · Serie	Canlı TV · Filmler · Diziler	Telewizja na żywo · Filmy · Seriale
+SmartTube · Fokus-Wiederherstellung · Dashboard	SmartTube · Focus restoration · Dashboard	SmartTube · Ripristino del focus · Pannello	SmartTube · Odak geri yükleme · Dashboard	SmartTube · Przywracanie fokusu · Panel
+QR-Websetup starten	Start QR web setup	Avvia configurazione web con QR	QR koduyla web kurulumunu başlat	Uruchom konfigurację web przez QR
+Stabilere Streams desselben Senders automatisch wählen	Automatically choose more stable streams for the same channel	Seleziona automaticamente gli stream più stabili dello stesso canale	Aynı kanalın daha kararlı yayınını otomatik seç	Automatycznie wybieraj stabilniejsze strumienie tego samego kanału
+Geeignete flüssige 50-FPS-Streams bevorzugen	Prefer suitable smooth 50 FPS streams	Preferisci gli stream adatti e fluidi a 50 fps	Uygun ve akıcı 50 FPS yayınları tercih et	Preferuj odpowiednie płynne strumienie 50 FPS
+Passende Inhalte zur laufenden Sendung erkennen	Find on-demand content matching the current programme	Rileva i contenuti on demand corrispondenti al programma in corso	Yayınlanan programa uygun isteğe bağlı içerikleri bul	Wykrywaj treści VOD odpowiadające aktualnemu programowi
+EPG-Land · 	TV guide country · 	Paese della guida TV · 	TV rehberi ülkesi · 	Kraj przewodnika TV · 
+Für bekannte EPG-Zuordnungen ohne Länderkennung: 	For known TV guide matches without a country prefix: 	Per gli abbinamenti noti della guida TV senza prefisso nazionale: 	Ülke kodu olmayan bilinen TV rehberi eşleşmeleri için: 	Dla znanych dopasowań przewodnika TV bez kodu kraju: 
+Videothek-Cache aktualisieren	Refresh video library cache	Aggiorna la cache della videoteca	Video arşivi önbelleğini güncelle	Odśwież pamięć podręczną biblioteki VOD
+Alle Xtream-Playlisten · Filme und Serien · alle 24 Stunden	All Xtream playlists · Movies and series · Every 24 hours	Tutte le playlist Xtream · Film e serie · Ogni 24 ore	Tüm Xtream listeleri · Film ve diziler · 24 saatte bir	Wszystkie playlisty Xtream · Filmy i seriale · Co 24 godziny
+Zu den Einstellungen	Go to settings	Vai alle impostazioni	Ayarlara git	Przejdź do ustawień
+SCHNELLMENÜ	QUICK MENU	MENU RAPIDO	HIZLI MENÜ	SZYBKIE MENU
+Wetter & Ort	Weather & location	Meteo e posizione	Hava durumu ve konum	Pogoda i lokalizacja
+Server wechseln	Switch server	Cambia server	Sunucuyu değiştir	Zmień serwer
