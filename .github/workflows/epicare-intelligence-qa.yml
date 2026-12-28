@@ -166,6 +166,7 @@ jobs:
           PY
           python3 epicare/intelligence-v2/android/apply_intelligence.py "$PROJECT_ROOT"
           python3 epicare/intelligence-v2/android/apply_full_repairs.py "$PROJECT_ROOT"
+          echo "4d6e1c78518484dbc9072701a9c4e18ec9151be37e8967079d6ee49a26cbaeb4  $PROJECT_ROOT/app/src/main/assets/epi_ui_translations.tsv" | sha256sum --check
           cp epicare/intelligence-v2/qa/*_v2104.py android/signed-qa/
       - uses: actions/setup-java@v5
         with:

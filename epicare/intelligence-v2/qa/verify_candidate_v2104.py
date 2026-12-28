@@ -17,6 +17,7 @@ MIN_SDK = 25
 CERT = '7939e7ddcbaba56f03d5fb0833d8a580b7797c12c4cce378ca086c46f1b36d8e'
 INTRO_SHA = '6e45d9e082e2d29b3a882f3026d31e828a90c504dd9f759b1116455bec357c56'
 INTRO_SIZE = 35043760
+LANGUAGE_CATALOG_SHA = '4d6e1c78518484dbc9072701a9c4e18ec9151be37e8967079d6ee49a26cbaeb4'
 EXPECTED_ARCHES = {'arm64-v8a': {'arm64-v8a'}, 'armeabi-v7a': {'armeabi-v7a'}, 'universal': {'arm64-v8a', 'armeabi-v7a', 'x86', 'x86_64'}}
 
 def require(condition, message):
@@ -39,7 +40,7 @@ def validate_metadata(badging, cert_output, abi):
 
 def validate_archive(path, abi):
     with zipfile.ZipFile(path) as z:
-        require(hashlib.sha256(z.read("assets/epi_ui_translations.tsv")).hexdigest()=="255bcd2300ced68027139c5d493c11fcbb3cc10af57cf99c32a6d8a41549f0ae", "Reviewed UI language catalog missing or changed: "+abi)
+        require(hashlib.sha256(z.read("assets/epi_ui_translations.tsv")).hexdigest()==LANGUAGE_CATALOG_SHA, "Reviewed UI language catalog missing or changed: "+abi)
         arches = {m.group(1) for name in z.namelist() if (m := re.fullmatch(r'lib/([^/]+)/[^/]+\.so',name))}
         require(arches == EXPECTED_ARCHES[abi], 'ZIP ABI mismatch: '+abi)
         candidates = [i for i in z.infolist() if i.file_size == INTRO_SIZE and i.filename.startswith('res/')]
@@ -68,7 +69,7 @@ def main():
         require(sha == digest(src), 'copied APK digest mismatch')
         records[abi] = {'file':name,'sha256':sha,'bytes':dst.stat().st_size,'nativeAbis':arches}
         print(f'{abi}: package, version, API, ABI, certificate, V7 intro and SHA256 verified',flush=True)
-    manifest = {'testOnly':True,'package':PACKAGE,'version':VERSION,'versionCode':CODE,'minSdk':MIN_SDK,'certificateSha256':CERT,'introSha256':INTRO_SHA,'gitCommit':os.environ.get('GITHUB_SHA',''),'buildRun':os.environ.get('GITHUB_RUN_ID',''),'apks':records}
+    manifest = {'testOnly':True,'package':PACKAGE,'version':VERSION,'versionCode':CODE,'minSdk':MIN_SDK,'certificateSha256':CERT,'introSha256':INTRO_SHA,'languageCatalogSha256':LANGUAGE_CATALOG_SHA,'gitCommit':os.environ.get('GITHUB_SHA',''),'buildRun':os.environ.get('GITHUB_RUN_ID',''),'apks':records}
     (args.output/'candidate-manifest.json').write_text(json.dumps(manifest,indent=2)+'\n')
     (args.output/'SHA256SUMS.txt').write_text(''.join(f'{r["sha256"]}  {r["file"]}\n' for r in records.values()))
     print('Official signed APKs verified; awaiting publication gate',flush=True)
