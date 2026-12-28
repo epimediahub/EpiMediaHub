@@ -1,0 +1,41 @@
+name: EpiMediaHub 2.1.6 · Automatic verified updater release
+on:
+  push:
+    branches: [draft/ui-skins-216]
+    paths:
+      - '.github/workflows/publish-ui-skins-2106.yml'
+permissions:
+  contents: write
+  actions: read
+concurrency:
+  group: epimediahub-official-updater-publication
+  cancel-in-progress: false
+jobs:
+  publish-official:
+    if: github.repository == 'epimediahub/EpiMediaHub' && github.ref == 'refs/heads/draft/ui-skins-216'
+    runs-on: ubuntu-22.04
+    timeout-minutes: 65
+    env:
+      GH_TOKEN: ${{ github.token }}
+      BUILD_SHA: e98e41bce56968d720b40acedae87c5a08efecbf
+      BUILD_RUN: '52360113472'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: .github/scripts/publish-v2106.py
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Confirm Android signing verification tools
+        shell: bash
+        run: |
+          set -euo pipefail
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses >/dev/null || true
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "build-tools;35.0.0"
+      - name: Wait for signed QA and promote exact voluntary 2.1.6 update
+        run: python3 -u .github/scripts/publish-v2106.py publish
+      - name: Verify live In-App-Updater and all three server APKs
+        run: python3 -u .github/scripts/publish-v2106.py probe
+
