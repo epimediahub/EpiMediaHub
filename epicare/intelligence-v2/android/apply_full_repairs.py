@@ -258,9 +258,35 @@ edit(p,'    scopeKey: String = menuKey\n): Modifier {\n    val requester = remem
 p=ui/"V060CinematicHub.kt"
 edit(p,'    val rowState = v111RememberLazyListState(rowKey)','''    val rowState = v111RememberLazyListState(rowKey)
     val posterFocus=remember(rowKey,entries.map{it.resumeKey}){List(entries.size){androidx.compose.ui.focus.FocusRequester()}}
-    val posterScope=rememberCoroutineScope()''')
+    val posterNav=remember(rowKey){V2130PosterNavigator()}
+    V2130RestorePoster(posterNav,rowState,posterFocus)''')
 edit(p,'else item.kind.name))\n                        .then(if(index==0)Modifier.v2114Left(railReturn,categoryId) else Modifier)','''else item.kind.name),suppliedRequester=posterFocus[index])
-                        .then(if(isTv)Modifier.v2130PosterLeft(rowState,posterFocus,index,posterScope,railReturn,categoryId) else Modifier)''')
+                        .then(if(isTv)Modifier.onFocusChanged{posterNav.focus(index,it.isFocused)} else Modifier)''')
+edit(p,'Column(Modifier.fillMaxWidth().testTag("v2005-shelf-row-$title").then(', 'Column(Modifier.fillMaxWidth().testTag("v2005-shelf-row-$title").then(if(isTv)Modifier.v2130PosterKeys(posterNav,railReturn,categoryId) else Modifier).then(')
 staged[ui/"V2130PosterNavigation.kt"]=(here/"V2130PosterNavigation.kt").read_text()
+# Preserve and strengthen all existing navigation assertions; assert that the
+# selected card actually obtained focus before sending the D-pad event.
+test=root/"app/src/test/java/de/epimediahub/app/ui/V2114NavigationTest.kt"
+edit(test,'        compose.onNodeWithTag("poster-"+items[1].resumeKey)\n            .performSemanticsAction(SemanticsActions.RequestFocus){it()}',
+'''        // Drain the rail's initial focus-restoration delay before requesting
+        // a content card; assert the starting focus rather than assuming it.
+        compose.mainClock.advanceTimeBy(300)
+        compose.waitForIdle()
+        compose.onNodeWithTag("poster-"+items[1].resumeKey)
+            .performSemanticsAction(SemanticsActions.RequestFocus){assertTrue(it())}''')
+edit(test,'        compose.waitForIdle()\n        compose.onNodeWithTag("poster-"+items[1].resumeKey)\n            .performKeyInput',
+'''        compose.waitForIdle()
+        compose.onNodeWithTag("poster-"+items[1].resumeKey).assertIsFocused()
+        compose.onNodeWithTag("poster-"+items[1].resumeKey)
+            .performKeyInput''')
+
+# Independently exercise the identical row behavior for series. Distinct test
+# memory keys avoid sharing a remembered category between the two Compose trees.
+edit(test,'    @Test fun movieAndSeriesReturnToActiveShelfOnlyAtLeftEdge(){','''    @Test fun movieAndSeriesReturnToActiveShelfOnlyAtLeftEdge(){verifyVodReturn(MediaKind.MOVIE)}
+    @Test fun seriesReturnToActiveShelfOnlyAtLeftEdge(){verifyVodReturn(MediaKind.SERIES)}
+    private fun verifyVodReturn(kind:MediaKind){''')
+edit(test,'val items=(0..3).map{MediaEntry("movie$it","Title $it",MediaKind.MOVIE)}','val items=(0..3).map{MediaEntry(kind.name+"$it","Title $it",kind)}')
+edit(test,'memoryKey="test-vod-rail",focusScope="test-vod"','memoryKey="test-vod-rail:"+kind.name,focusScope="test-vod:"+kind.name')
+edit(test,'V060PosterRow("Category 16",items,','V060PosterRow("Category 16 "+kind.name,items,')
 for p,s in staged.items():p.parent.mkdir(parents=True,exist_ok=True);p.write_text(s)
 print("Staged",len(staged),"complete-repair Android files")
