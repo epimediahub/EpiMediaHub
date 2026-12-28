@@ -17,8 +17,8 @@ jobs:
     timeout-minutes: 65
     env:
       GH_TOKEN: ${{ github.token }}
-      BUILD_SHA: 0724a602e936e24514931283de504a4ec50353ba
-      BUILD_RUN: '52188958884'
+      BUILD_SHA: af964bcc075cd34657ef7268150200c92555157d
+      BUILD_RUN: '52238831844'
     steps:
       - uses: actions/checkout@v4
         with:

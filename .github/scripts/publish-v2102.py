@@ -49,7 +49,7 @@ def upload(tag,name):
 def prepare():
     for attempt in range(90):
         run=api(f"actions/runs/{RUN}")
-        check(run["id"]==52188958884 and run["head_sha"]==SHA and run["head_branch"]=="feature/control-center-international" and
+        check(run["id"]==52238831844 and run["head_sha"]==SHA and run["head_branch"]=="feature/control-center-international" and
               run["path"]==".github/workflows/epg-provider-2102-signed.yml", "Unexpected queued build")
         if run["status"]=="completed":break
         print("Waiting for exact signed QA run:",run["status"],"attempt",attempt+1,flush=True)
@@ -60,15 +60,15 @@ def prepare():
     jobs = api(f"actions/runs/{RUN}/jobs?filter=latest&per_page=100")["jobs"]
     for name in ("android-test-build",):
         check(any(j["name"]==name and j["conclusion"]=="success" for j in jobs),"Required QA missing: "+name)
-    check(run["id"]==52188958884 and run["status"]=="completed" and run["conclusion"]=="success","Signed run not successful")
-    required_steps={"Check Android Kotlin compilation","Run complete Android unit tests",
+    check(run["id"]==52238831844 and run["status"]=="completed" and run["conclusion"]=="success","Signed run not successful")
+    required_steps={"Check Android Kotlin compilation","Preflight TV shelf, EPG and startup navigation regression tests","Run complete Android unit tests",
                     "Require EpiCare cryptographic regression tests","Verify all final APK identities, ABIs, API 25 signatures and approved V7 intro",
                     "Upload verified official signed APKs as QA artifact only"}
     passed={s["name"] for job in jobs if job["name"]=="android-test-build" and job["conclusion"]=="success"
             for s in job["steps"] if s["conclusion"]=="success"}
     check(required_steps<=passed,"Required signed QA gates missing: "+str(required_steps-passed))
 
-    check(SHA=="0724a602e936e24514931283de504a4ec50353ba","Unexpected source pin")
+    check(SHA=="af964bcc075cd34657ef7268150200c92555157d","Unexpected source pin")
     print("Operator-authorized voluntary beta EPG fix; signed tests passed, physical TV test pending; no mandatory campaign")
     candidates=[a for a in api(f"actions/runs/{RUN}/artifacts")["artifacts"] if a["name"]=="EpiMediaHub-v2102-signed-candidate" and not a["expired"]]
     check(len(candidates)==1,"Wrong artifact")
