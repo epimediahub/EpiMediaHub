@@ -236,7 +236,7 @@ jobs:
         run: |
           set -euo pipefail
           cd "$PROJECT_ROOT"
-          gradle :app:testDebugUnitTest --tests 'de.epimediahub.app.ui.V2005Shelf*Test' --tests '*V1100PlayerNavigationTest' --tests '*V128CatalogueLoadingTest' --tests '*V2102ProviderEpgTest' --tests '*V2113EpgPolicyTest' --tests '*V2112VodPosterPolicyTest' --tests '*V2112VodPosterUiTest' --tests '*V2114NavigationTest' --tests '*V2130RepairEngineTest' --no-daemon --stacktrace -Dorg.gradle.workers.max=2
+          gradle :app:testDebugUnitTest --tests 'de.epimediahub.app.ui.V2005Shelf*Test' --tests '*V1100PlayerNavigationTest' --tests '*V128CatalogueLoadingTest' --tests '*V2102ProviderEpgTest' --tests '*V2113EpgPolicyTest' --tests '*V2112VodPosterPolicyTest' --tests '*V2112VodPosterUiTest' --tests '*V2114NavigationTest' --tests '*V2130RepairEngineTest' --tests '*V2006GuideContentTest' --no-daemon --stacktrace -Dorg.gradle.workers.max=2
       - name: Run complete Android unit tests
         shell: bash
         run: |
@@ -393,7 +393,7 @@ jobs:
           import glob, xml.etree.ElementTree as ET
           suites=[ET.parse(p).getroot() for p in glob.glob("TEST-*.xml")]
           new=[s for s in suites if "V2006GuideContentTest" in s.attrib["name"]]
-          assert len(new)==1 and int(new[0].attrib["tests"])>=4
+          assert len(new)==1 and int(new[0].attrib["tests"])>=5
           assert not any(int(new[0].attrib[k]) for k in ("failures","errors","skipped"))
           CHECK
       - name: Assert photographed station grouping and VIP failover regression tests

@@ -129,6 +129,21 @@ edit(ui/"V2006GuideContent.kt",
     '"Unter Fernwartung beenden kannst du die Freigabe jederzeit widerrufen. Andere Apps und Zugangsdaten sind nicht Teil der Fernwartung.",\n'
     '            "Wenn Fehlerüberwachung und automatische Reparaturen aktiviert sind, kann EpiCare in einer Nutzungspause einen fehlerhaften Katalog oder das TV-Programm erneut abrufen, den Speicher entlasten und eine zuvor sichere VPN-Verbindung wiederherstellen. Im Player kann EpiCare den vorhandenen Alternativstream oder Kompatibilitätsplayer überwachen. Erst eine erfolgreiche Kontrolle zählt als behoben.",\n'
     '            "Unter Automatische Meldungen erlauben kannst du ungelöste Fehler freiwillig an den zuständigen Support senden lassen. Einen offenen Fall findest du unter Meine Meldungen. Widerrufen kannst du die Freigabe im selben Menü."),"Freigabe ausprobieren",2),')
+# All older lessons retain exactly two actionable steps. The expanded remote
+# support lesson deliberately has four; both wide and compact layouts already
+# display all steps in a scrollable column. Keep the chapter-count, practice,
+# phase and navigation assertions intact, and verify the four-step exception.
+guide_test=root/"app/src/test/java/de/epimediahub/app/ui/V2006GuideContentTest.kt"
+edit(guide_test,'it.steps.size==2 && it.title.isNotBlank()',
+    'it.steps.size==(if(it.id==V2006GuideId.REMOTE_SUPPORT)4 else 2) && it.steps.all{step->step.isNotBlank()} && it.title.isNotBlank()')
+edit(guide_test,'    @Test fun everyPracticeCyclesAndCanReset(){','''    @Test fun intelligenceGuideRetainsConsentAndRepairVerification(){
+        val lesson=V2006GuideContent.lessons.single{it.id==V2006GuideId.REMOTE_SUPPORT}
+        assertEquals(4,lesson.steps.size)
+        assertEquals(4,lesson.steps.toSet().size)
+        assertTrue(lesson.steps.all{it.isNotBlank()})
+        assertTrue(V2006GuideContent.chapters(false,2103).any{it.id==V2006GuideId.REMOTE_SUPPORT})
+    }
+    @Test fun everyPracticeCyclesAndCanReset(){''')
 # Current internationalization writes a German-key, five-column TSV.
 # Discover the exact catalog by its first two known keys; never patch arbitrary files.
 candidates=[]
