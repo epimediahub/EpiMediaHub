@@ -1,0 +1,16 @@
+[Unit]
+Description=EpiMediaHub independent Smart EPG endpoint
+After=network-online.target
+[Service]
+User=epimedia-epg
+Group=epimedia-epg
+ExecStart=/usr/bin/python3 /opt/epimediahub/smart-epg/smart_epg.py serve
+StateDirectory=epimediahub-smart-epg
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+Restart=on-failure
+MemoryMax=192M
+[Install]
+WantedBy=multi-user.target
