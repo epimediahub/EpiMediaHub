@@ -197,7 +197,11 @@ edit(p,'    fun next(events:List<EpgItem>,now:Long):EpgItem? {','''    fun confl
 
     fun next(events:List<EpgItem>,now:Long):EpgItem? {''')
 edit(main/'ui/V163EpgBanner.kt','return current?.title.orEmpty()','return current?.title ?: V2102ProviderEpg.conflictTitle(events,now)')
-edit(main/'ui/V163LiveInfo.kt','else Text("Keine aktuellen EPG-Daten verfügbar",','else Text(V2102ProviderEpg.conflictTitle(events,now).ifBlank{"Keine aktuellen EPG-Daten verfügbar"},')
+p=main/'ui/V163LiveInfo.kt'
+if 'else Text(epiText("Keine aktuellen EPG-Daten verfügbar"),' in p.read_text():
+    edit(p,'else Text(epiText("Keine aktuellen EPG-Daten verfügbar"),','else Text(V2102ProviderEpg.conflictTitle(events,now).ifBlank{epiText("Keine aktuellen EPG-Daten verfügbar")},')
+else:
+    edit(p,'else Text("Keine aktuellen EPG-Daten verfügbar",','else Text(V2102ProviderEpg.conflictTitle(events,now).ifBlank{"Keine aktuellen EPG-Daten verfügbar"},')
 edit(main/'ui/V1100SimpleUi.kt','Text(current?.title ?: "Keine Programminfo",','Text(current?.title ?: V2102ProviderEpg.conflictTitle(events,now).ifBlank{"Keine Programminfo"},')
 # Do not let the generic copy worker propagate corrected or borrowed XML rows.
 edit(m,'state.catalogRows, libraryCatalogCache[key]?.rows.orEmpty(), state.epg))','state.catalogRows, libraryCatalogCache[key]?.rows.orEmpty(), state.epg,\n            v2113Selections.keys.filter{it.startsWith(key+"|")}.map{it.removePrefix(key+"|")}.toSet()))')
