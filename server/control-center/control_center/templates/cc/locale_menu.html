@@ -1,0 +1,6 @@
+<form class="locale-menu" method="post" action="/{{ 'reseller' if request.path.startswith('/reseller') else 'admin' }}/sprache">
+<label class="sr" for="cc-lang-{{ lang_id }}">{{ _('Sprache') }}</label>
+<input type="hidden" name="return_to" value="{{ request.path }}">
+<select id="cc-lang-{{ lang_id }}" name="lang" aria-label="{{ _('Sprache') }}">{% for code,name,flag in cc_languages %}<option value="{{ code }}"{% if code==cc_language %} selected{% endif %}>{{ flag }} {{ name }}</option>{% endfor %}</select>
+<button type="submit" class="ghost" aria-label="{{ _('Sprache übernehmen') }}">✓</button>
+</form>

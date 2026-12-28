@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>EpiMediaHub · App-Updates</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#080e18;color:#e4edf9;font:16px/1.5 system-ui,sans-serif}
+main{width:min(1200px,100%);margin:auto;padding:clamp(16px,4vw,36px)}a{color:#7ac4ff}h1,h2{line-height:1.2}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+section{background:#101b2c;border:1px solid #263d57;border-radius:16px;margin:20px 0;padding:clamp(14px,3vw,24px)}
+.muted{color:#a7b9cd}label{display:block;font-weight:600;margin:12px 0 4px}select,input,button{font:inherit;color:inherit}
+select,input:not([type=checkbox]){background:#0b1524;border:1px solid #476382;border-radius:8px;padding:10px;width:100%;min-width:0}
+select[multiple]{min-height:120px}button{border:1px solid #488bb9;background:#16466b;border-radius:9px;padding:10px 16px;cursor:pointer;font-weight:600}
+.danger{background:#761e31;border-color:#c45966}button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #7ac4ff;outline-offset:3px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:16px}.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:650px}th,td{text-align:left;padding:10px;border-bottom:1px solid #263d57}
+p{overflow-wrap:anywhere}.flash{padding:10px;border:1px solid #476382;border-radius:8px}.inline{font-weight:400}
+</style></head>
+<body><main><header><div><strong>EpiMediaHub</strong><h1>App-Updates</h1></div><a href="/admin">Zum Dashboard</a></header>
+{% for category,message in get_flashed_messages(with_categories=true) %}<p class="flash" role="status">{{ message }}</p>{% endfor %}
+<section>
+<h2>Update anstoßen</h2><p class="muted">Nur für gepaarte Android-/Fire-TV-Geräte mit der neuen Update-Verwaltung. Die App verwendet ausschließlich das verifizierte offizielle Release. Ein Pflichtupdate erscheint erst beim sicheren Start; Android verlangt weiterhin die Installationsbestätigung.</p>
+<form action="/admin/app-updates" method="post"><input type="hidden" name="_epi_update_csrf" value="{{ csrf }}"><input type="hidden" name="action" value="set">
+<div class="grid"><div><label for="scope">Empfänger</label><select name="scope" id="scope"><option value="device">Ausgewählte Geräte</option><option value="customer">Ausgewählte Kunden</option><option value="global">Alle Kunden</option></select></div>
+<div><label for="mode">Update-Art</label><select name="mode" id="mode"><option value="optional">Empfohlen – später möglich</option><option value="required">Pflichtupdate – App-Start</option><option value="off">Für Auswahl aussetzen</option></select></div>
+<div><label for="target">Offizielle Buildnummer</label><input id="target" name="target_build" type="number" min="1" max="2147483647" placeholder="Build aus dem offiziellen Release"></div>
+<div><label for="hours">Gültigkeit (Stunden)</label><input id="hours" name="hours" type="number" min="1" max="72" value="24" required></div></div>
+<div class="grid"><div><label for="devices">Geräte auswählen</label><select name="device_ids" id="devices" multiple>{% for d in devices %}<option value="{{ d.id }}">{{ d.customer }} · {{ d.label }} · {{ d.version or 'unbekannt' }}</option>{% endfor %}</select></div>
+<div><label for="customers">Kunden auswählen</label><select name="customer_ids" id="customers" multiple>{% for c in customers %}<option value="{{ c[0] }}">{{ c[1] }}</option>{% endfor %}</select></div></div>
+<label class="inline"><input name="confirm" type="checkbox" value="PFLICHTUPDATE"> Ich bestätige ausdrücklich ein Pflichtupdate, falls diese Update-Art gewählt ist.</label>
+<button type="submit">Update-Steuerung speichern</button></form></section>
+<section><h2>Not-Aus</h2><p class="muted">Alle zentralen Kampagnen beenden. Bereits gestartete, vom Nutzer bestätigte Installationen können nicht rückgängig gemacht werden.</p><form method="post" action="/admin/app-updates"><input type="hidden" name="_epi_update_csrf" value="{{ csrf }}"><input type="hidden" name="action" value="stop_all"><button class="danger">Alle Kampagnen sofort deaktivieren</button></form></section>
+<section><h2>Geräte und installierte Versionen</h2><p class="muted">Letzte Rückmeldung des jeweiligen Geräts; unbekannt bedeutet noch keine Meldung. Angaben sind keine kryptografische Installationsbestätigung.</p><div class="scroll"><table><thead><tr><th>Kunde / Gerät</th><th>Plattform</th><th>Installiert gemeldet</th><th>Letzte Meldung</th><th>Update-Ziel</th><th>Status</th></tr></thead><tbody>
+{% for d in devices %}<tr><td>{{ d.customer }} / {{ d.label }}</td><td>{{ d.platform }}</td><td>{% if d.build %}{{ d.version }} · {{ d.build }}{% else %}Unbekannt{% endif %}</td><td>{{ timestamp(d.checked) }}</td><td>{% if d.grant.mode != 'off' %}{{ d.grant.target_build }} · {{ 'Pflicht' if d.grant.mode == 'required' else 'Empfohlen' }}{% else %}–{% endif %}</td><td>{{ {'checked':'Gemeldet','offered':'Angeboten','installer_opened':'Installer geöffnet','failed':'Fehler','deferred':'Später'}.get(d.status,'Keine Meldung') }}</td></tr>{% else %}<tr><td colspan="6">Keine passenden Geräte.</td></tr>{% endfor %}</tbody></table></div></section>
+<section><h2>Aktive Kampagnen</h2><div class="scroll"><table><thead><tr><th>Ziel</th><th>Modus</th><th>Build</th><th>Ende</th></tr></thead><tbody>{% for p in policies %}<tr><td>{{ p[0] }} {{ p[1] }}</td><td>{{ p[2] }}</td><td>{{ p[3] }}</td><td>{{ timestamp(p[4]) }}</td></tr>{% else %}<tr><td colspan="4">Keine aktiven Kampagnen.</td></tr>{% endfor %}</tbody></table></div></section>
+<section><h2>Letzte Aktionen</h2><div class="scroll"><table><thead><tr><th>Zeit</th><th>Aktion</th><th>Ziel</th><th>Modus</th><th>Build</th></tr></thead><tbody>{% for a in audit %}<tr><td>{{ timestamp(a[0]) }}</td><td>{{ a[1] }}</td><td>{{ a[2] }} {{ a[3] }}</td><td>{{ a[4] }}</td><td>{{ a[5] }}</td></tr>{% else %}<tr><td colspan="5">Keine Aktionen.</td></tr>{% endfor %}</tbody></table></div></section>
+</main></body></html>

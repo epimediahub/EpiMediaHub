@@ -1,0 +1,14 @@
+{
+  "sources": {},
+  "stations": {
+    "pro7maxx": {
+      "aliases": [
+        "ProSieben MAXX",
+        "ProSieben MAXX HD",
+        "Pro7 MAXX",
+        "Pro7 MAXX HD"
+      ],
+      "channels": {}
+    }
+  }
+}
