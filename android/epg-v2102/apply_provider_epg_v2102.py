@@ -13,9 +13,9 @@ def edit(p,old,new,count=1):
     if actual!=count:raise SystemExit(f"Unexpected preimage: {p.name}: {old[:95]!r}: {actual} != {count}")
     changes[p]=s.replace(old,new)
 m=main/"MainViewModel.kt"
+# refreshProfiles() calls set() during construction. Initialize before init.
+edit(m,'    private var v163EpgRevision = 0L','    // Direct provider guide storage must exist before startup refreshProfiles().\n    private val v2102ProviderGuides = java.util.concurrent.ConcurrentHashMap<String,List<EpgItem>>()\n    private var v163EpgRevision = 0L')
 edit(m,'    private val v1102FallbackGuides = linkedMapOf<String, List<EpgItem>>()','''    private val v1102FallbackGuides = linkedMapOf<String, List<EpgItem>>()
-    // Only the directly requested stream (never worker-borrowed data).
-    private val v2102ProviderGuides = java.util.concurrent.ConcurrentHashMap<String,List<EpgItem>>()
     private fun v2102RememberProvider(profile:PlaylistProfile,item:MediaEntry,rows:List<EpgItem>,now:Long) {
         if(!V2102ProviderEpg.eligible(item) || rows.isEmpty())return
         val key=v1102GuideKey(profile,item)
@@ -131,5 +131,9 @@ edit(b,'versionName = "2.1.1"','versionName = "2.1.2"')
 for dest,src in ((main/"ui/V2102ProviderEpg.kt",here/"V2102ProviderEpg.kt"),(test/"ui/V2102ProviderEpgTest.kt",here/"V2102ProviderEpgTest.kt")):
     if dest.exists():raise SystemExit("Unexpected existing "+str(dest))
     changes[dest]=src.read_text()
+# Reject accidental late initialization before writing the overlay.
+vm_source=changes[m]
+assert vm_source.count("private val v2102ProviderGuides =")==1
+assert vm_source.index("private val v2102ProviderGuides =") < vm_source.index("    init {")
 for p,s in changes.items():p.write_text(s)
 print("PASS: EPG display and provider recovery overlay",len(changes),"files")
