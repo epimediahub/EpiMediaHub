@@ -126,6 +126,7 @@ internal val LocalV2112VodParents = compositionLocalOf<Map<Pair<String, String>,
         val canPreview = videoWidth >= 200.dp && maxHeight >= 200.dp
         val compact = maxHeight < 180.dp
         val scaledLine = 24.dp * androidx.compose.ui.platform.LocalDensity.current.fontScale.coerceAtLeast(1f)
+        val availablePreviewHeight = maxHeight
         if (maxHeight <= 0.dp) {
             // The focused title is already shown in the existing top bar.
         } else if (maxHeight < 140.dp && item != null && detail != null) {
@@ -133,9 +134,9 @@ internal val LocalV2112VodParents = compositionLocalOf<Map<Pair<String, String>,
                 verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.Center) {
                     Text(heading, color = Color.White, fontSize = 21.sp, lineHeight = 24.sp,
-                        maxLines = if (maxHeight >= scaledLine * 2 + 4.dp) 2 else 1,
+                        maxLines = if (availablePreviewHeight >= scaledLine * 2 + 4.dp) 2 else 1,
                         fontWeight = FontWeight.Black, overflow = TextOverflow.Ellipsis)
-                    if (maxHeight >= scaledLine * 3 + 4.dp) {
+                    if (availablePreviewHeight >= scaledLine * 3 + 4.dp) {
                         val metadata = if (locked || detailLocked) epiText("PIN erforderlich") else
                             listOf(detail.year, detail.genre, detail.rating.takeIf { it.isNotBlank() }?.let { "★ $it" }.orEmpty())
                                 .filter { it.isNotBlank() }.joinToString(" · ")
@@ -143,7 +144,7 @@ internal val LocalV2112VodParents = compositionLocalOf<Map<Pair<String, String>,
                             maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }
                 }
-                if (trailer != null && maxHeight >= 48.dp) {
+                if (trailer != null && availablePreviewHeight >= 48.dp) {
                     TextButton(onClick = { fullscreen = true }) { Text("▶ Trailer", color = Color.White, fontSize = 16.sp) }
                 }
             }

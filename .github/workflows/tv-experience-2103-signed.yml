@@ -118,7 +118,7 @@ jobs:
           python3 android/epicare/apply_epicare.py "$PROJECT_ROOT"
           python3 android/internationalization/apply_international.py "$PROJECT_ROOT"
           python3 android/epg-v2102/apply_provider_epg_v2102.py "$PROJECT_ROOT"
-          # Complete the combined approved update; preserve the already bounded international EPG path.
+          # Complete the combined approved update; capture preview bounds before nested Compose scopes.
           python3 android/general-provider-epg/apply_general_epg.py "$PROJECT_ROOT"
           python3 android/large-tv-posters/apply_large_tv_posters.py "$PROJECT_ROOT"
           python3 android/live-nav-preview/apply_live_nav_preview.py "$PROJECT_ROOT"
