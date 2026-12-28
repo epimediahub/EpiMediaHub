@@ -1,0 +1,29 @@
+{% extends "cc/base.html" %}
+{% block title %}EpiCare Intelligence{% endblock %}
+{% block content %}
+<div class="head"><h1>EpiCare Intelligence</h1></div>
+<div class="panel">
+  <dl class="facts">
+    <div><dt>{{ _("Geräte") }}</dt><dd>{{ stats.devices }}</dd></div>
+    <div><dt>{{ _("Nachweislich behoben") }}</dt><dd>{{ stats.verified }}</dd></div>
+    <div><dt>{{ _("Laufende Diagnose") }}</dt><dd>{{ stats.pending }}</dd></div>
+    <div><dt>{{ _("Support erforderlich") }}</dt><dd>{{ stats.escalated }}</dd></div>
+  </dl>
+</div>
+{% set labels = {"stream":_("Wiedergabe"),"decoder":_("Decoder"),"memory":_("Speicher"),"epg":_("TV-Programm"),"vod":_("Videothek"),"playlist":_("Playlist"),"network":_("Internet"),"vpn":"VPN","provider":_("Anbieter"),"configuration":_("Einstellungen"),"detected":_("Erkannt"),"started":_("Reparatur läuft"),"applied":_("Ausgeführt – Prüfung offen"),"verified":_("Nachweislich behoben"),"failed":_("Nicht behoben"),"unresolved":_("Support erforderlich"),"recovered":_("Wieder verfügbar"),"none":"–","stream_alternative":_("Alternativstream"),"player_compatibility":_("Kompatibilitätsplayer"),"reduce_cache":_("Cache begrenzen"),"refresh_epg":_("EPG aktualisieren"),"refresh_vod":_("Videothek aktualisieren"),"refresh_playlist":_("Playlist aktualisieren"),"vpn_reconnect":_("VPN erneut verbinden"),"restore_good":_("Konfiguration wiederherstellen")} %}
+{% if role == "admin" %}
+<section class="panel"><h2>{{ _("Automatische Reparaturen") }}</h2>
+<p>{{ _("Standardmäßig deaktiviert. Bestehende Gerätefreigaben bleiben wirksam; automatische Eskalation benötigt eine getrennte Zustimmung.") }}</p>
+<form method="post" action="/admin/epicare-intelligence" class="filters">
+<input type="hidden" name="intel_csrf" value="{{ csrf }}"><input type="hidden" name="confirm" value="yes">
+{% for key,value in policy.items() %}<label><input type="checkbox" name="policy_{{key}}" {% if value %}checked{% endif %} {% if key not in ("enabled","auto_escalate","refresh_vod") %}disabled{% endif %}>{{ labels.get(key, _("Aktivieren") if key=="enabled" else _("Automatische Eskalation") if key=="auto_escalate" else key) }}{% if key not in ("enabled","auto_escalate","refresh_vod") %} · {{ _("Noch nicht verfügbar") }}{% endif %}</label>{% endfor %}
+<button type="submit">{{ _("Speichern") }}</button></form></section>
+<section class="panel"><h2>{{ _("Mögliche Anbieterausfälle") }}</h2>
+{% for incident in incidents %}<p>{{ _("Verdacht") if incident.status=="suspected" else _("Wiederherstellung beobachtet") }} · {{ incident.last_seen|cc_when }}</p>{% else %}<p>{{ _("Keine gemeinsamen Vorfälle.") }}</p>{% endfor %}</section>
+{% endif %}
+<section class="panel"><h2>{{ _("Reparaturverlauf") }}</h2>
+{% for row in rows %}
+<div class="head"><strong>{{ labels.get(row.problem,row.problem) }} · {{ labels.get(row.status,row.status) }}</strong><span>{{ row.last_seen|cc_when }}</span></div>
+<dl class="facts"><div><dt>{{ _("Gerät") }}</dt><dd><a href="/{{role}}/geraete/{{row.device}}">#{{row.device}}</a></dd></div><div><dt>{{ _("Maßnahme") }}</dt><dd>{{ labels.get(row.action,row.action) }}</dd></div>{% if row.escalation in ("open","limited") %}<div><dt>{{ _("Support") }}</dt><dd>{{ _("Automatisch gemeldet") if row.report_id else _("Meldelimit erreicht") }}</dd></div>{% endif %}</dl>
+{% else %}<p>{{ _("Noch keine Diagnosedaten.") }}</p>{% endfor %}</section>
+{% endblock %}
