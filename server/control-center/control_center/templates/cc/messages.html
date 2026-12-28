@@ -1,0 +1,9 @@
+{% extends "cc/base.html" %}
+{% block title %}{{ _("Nachrichten") }}{% endblock %}
+{% block content %}
+<h1>{{ _("Nachrichten") }}</h1>
+<p class="sub">Private Kommunikation mit deinen Resellern.</p>
+<ul class="list panel">
+{% for t in threads %}<li><a class="message-thread-link" href="/admin/nachrichten/{{ t.id }}"><div><strong>{{ t.name }}</strong>{% if not t.enabled %} · Gesperrt{% endif %}<p class="sub">{{ t.latest.body|truncate(100) if t.latest else 'Noch keine Nachrichten' }}</p></div>{% if t.unread %}<b class="count">{{ t.unread }}</b>{% endif %}</a></li>{% else %}<li>Keine Reseller vorhanden.</li>{% endfor %}
+</ul>
+{% endblock %}

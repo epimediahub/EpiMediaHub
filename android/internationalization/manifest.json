@@ -1,0 +1,362 @@
+{
+  "app/src/main/java/de/epimediahub/app/EpiMediaHubApp.kt": {
+    "before": "8534cdbb05254bec8c5bda620939b6d6f5a160a0a37d8227b7cdfd177106408e",
+    "after": "24da4b4c7ca078a375a2d1b27e902a5235e9c81a3a8ff8149ad81e9a84af8597"
+  },
+  "app/src/main/java/de/epimediahub/app/MainActivity.kt": {
+    "before": "ee5cc7de71cf99651f61d3a35424a863bcd5fc0400c2d704c320baab8f664cd4",
+    "after": "17d005e23c3948388695c068974ac7a1568626d067669ef3f8f2e01e967a3645"
+  },
+  "app/src/main/java/de/epimediahub/app/ui/V035Screens.kt": {
+    "before": "123c6f972114fef68314e87b63a6c3eb2cbe3e1a53af09664c96d2598ab31925",
+    "after": "801d1025d18f895a5ed59d7b8eec2b3354d37a64e160c3db12638df3b029ed3c"
+  },
+  "app/src/main/java/de/epimediahub/app/ui/V2006VisualGuide.kt": {
+    "before": "57a4a528faafa0bda83afb45685d34b736793e8cc7138ef869e20e3ed7343f72",
+    "after": "5e762a446eeffe5261c1a377bae1fbe934fbe11aea889327c04a6e7c537ee200"
+  },
+  "app/src/main/java/de/epimediahub/app/ui/V195LibraryPreview.kt": {
+    "before": "a5c449da2345adf08d06c7cbf07941ed116b4fda510f056eb293d05829798138",
+    "after": "cb27e56330c62e2aaac28a16ad15f1dc64ae412c1c5a666d2558c4c18958a8a8"
+  },
+  "app/src/main/java/de/epimediahub/app/ui/V081WeatherSettings.kt": {
+    "before": "7fd648bb891c92e1211556d06709c1f5bcaa5a3e57591be5d54b98d892af0b9e",
+    "after": "8eca538432d92aacdc999e88f9208a7275a424d4a7c33ca6e80e71936ff63af5"
+  },
+  "app/src/main/java/de/epimediahub/app/ui/V115PlayerChrome.kt": {
+    "before": "7024b3780aac17145470378ae0275bc0c59803ac2796b0f4cf61a6d23cd61ebd",
+    "after": "a37d2785ae9c4c03607e57580249bff8b4f19196f8494feab2fe191f6c90580c"
+  },
+  "app/src/main/java/de/epimediahub/app/ui/V120LicenseGate.kt": {
+    "before": "f8c5d261f338c19d3c801af1455917132097955470b563a2c486e46490e1c921",
+    "after": "ad2ace798ae951f686f05cf3f9dbf8e6f9d08204def3e9214eaf89e73e8d4d7d"
+  },
+  "app/src/main/java/de/epimediahub/app/ui/V093CategoryVisibility.kt": {
+    "before": "711930b919c8b755dc00f9cbbbab0dbf915aafc56b37b35189c24412bd26874f",
+    "after": "4051650e85e809ebca8856526e01392f28dd42916a4112a4eaacdbe007a95604"
+  },
+  "app/src/main/java/de/epimediahub/app/ui/V126RadioKeyboard.kt": {
+    "before": "0cb24c3aa0b23dceb7bbb98b9f9b934ec0075bb78b636973f7ae53d2a558ee1a",
+    "after": "e7e6acafc3ec18d076e16b0ff6aef28f92b2c39df7a5c1fa256873b544bb520f"
+  },
+  "app/src/main/java/de/epimediahub/app/ui/PlayerScreen.kt": {
+    "before": "75fa9633a355ed87c7ee2eb1f56181c67bf62cff83798756e3158fdffbde2694",
+    "after": "68691882f454e3d633abb2dd0c1fb703cd739055b8b0b07bb9a098bb13a3a8d8"
+  },
+  "app/src/main/java/de/epimediahub/app/ui/V070Playlists.kt": {
+    "before": "a23687c5f909bb6faff95a060c1cc23c08626bff3a7ed79b4deafbf0f5d08371",
+    "after": "f45f32df965ce4d699f5fab7df7647f2a173db6bc034fa3c548f13607e1ddc42"
+  },
+  "app/src/main/java/de/epimediahub/app/ui/V047WebAdmin.kt": {
+    "before": "12f81a39302857d0957f00bde40707a5ab39cac5951f47d078e6e07acc07d26c",
+    "after": "060a91ff20cd38fbf1386876f0ed2081613f764b56ec9938fa1d465174a845bb"
+  },
+  "app/src/main/java/de/epimediahub/app/ui/RadioScreen.kt": {
+    "before": "c3d59191d6e9a19c5cd18901314035d0d7ca31a8044b6da9a606c6596344fcfb",
+    "after": "5a141378e6f05c57c0e154b9755b13467bc4738165d397d506654afa40a4d382"
+  },
+  "app/src/main/java/de/epimediahub/app/ui/V046WebAdmin.kt": {
+    "before": "8e077b73070ed34f4fc1f262fd17a30e084c789c88d0f8dba39633dc6b4ba374",
+    "after": "7eadad247440d1ad33a484c2f1df8486e73009389243537841a0229d9b363145"
+  },
+  "app/src/main/java/de/epimediahub/app/ui/V115PlayerDialogs.kt": {
+    "before": "6e37b4081d9c9f695b522837baa62e4d037ac5fd7d7546b4939b6d98b607488c",
+    "after": "4a65dacd295347ad90bf651df676734f5ad7e9c396beddf608a062d35c6c144a"
+  },
+  "app/src/main/java/de/epimediahub/app/ui/V168VlcVodPlayer.kt": {
+    "before": "d4ae6a5e3af94cdce5cb011f9d9d87959ab0504c77111dc54ea8c625acf4f65f",
+    "after": "475ae342273ec753debd09ff4b3514598b246d059741d7483ae12f5b458b58ea"
+  },
+  "app/src/main/java/de/epimediahub/app/ui/V159ChannelOverlay.kt": {
+    "before": "e893c2475c118ff3a023c4f732528552341d69e1db2edfee0e0bf63fe4a07309",
+    "after": "600232af6b69d9da56bdb772686b816395a6f16af2975d21858683c42d1052b6"
+  },
+  "app/src/main/java/de/epimediahub/app/ui/V129SmartTubeGate.kt": {
+    "before": "9cc357b236d8411ae2e48a9402458a39f2d5a88174b306e8ee50bb4a70723125",
+    "after": "5f8fe6bc1db8ca804e70fa91b1b1227889c99ab30242896470d79710e87dcb51"
+  },
+  "app/src/main/java/de/epimediahub/app/ui/SetupCodeLogin.kt": {
+    "before": "a7915a17e18c0e9b55c7ecbfe7870b3e722cb2fcaff1e2452da97adad00e79a3",
+    "after": "5111c2443fce8cf45e4fff250233b861f8d1e18699496e6eac6f13a5773594ba"
+  },
+  "app/src/main/java/de/epimediahub/app/ui/V116SkipEditor.kt": {
+    "before": "36cd5d34c06a4be9f134a6a26a768b79c25c9f7f0435c7113d40d30f878d6831",
+    "after": "e8895c6a0c31298e29380a75debbaac3b596d2cd7262b31e33ca440818f24db5"
+  },
+  "app/src/main/java/de/epimediahub/app/ui/V2110SupportModels.kt": {
+    "before": null,
+    "after": "5972ac1be5e28e6913a823ac32f616aa437fca81c5d65d8a9b4818952179e84d"
+  },
+  "app/src/main/java/de/epimediahub/app/ui/V2110Language.kt": {
+    "before": null,
+    "after": "28259db8a06fcb17bbc1db92d301f9a6e4a71ea1a41377b9bf15b1a289439c60"
+  },
+  "app/src/main/java/de/epimediahub/app/ui/V187SportModeOffer.kt": {
+    "before": "f1a16bfe179db1d3e6e8a52db0f4001a089da6ad3334eff0fb61ca31adf6c8b6",
+    "after": "a48bee69efb1b162bc52e273427bbc67c5c754c3ece7adaef44fb69832063b13"
+  },
+  "app/src/main/java/de/epimediahub/app/ui/V051DashboardConnect.kt": {
+    "before": "bd92f8210f9c8c28cfd66ffd3736c04fcf55331f6706c6cbba45867aa0407cbe",
+    "after": "47d797a0afbba3ff6e19f4d4ce5dc86abf425083ffbebac9908e67cb1ea011e7"
+  },
+  "app/src/main/java/de/epimediahub/app/ui/V111SmartTubeShell.kt": {
+    "before": "799c648de15770af56de7eafe09c156cc9832e94c73849c4ea9599bbd4a8d0e3",
+    "after": "dfc9f793cc282f2c0f414364048c6cb4720eaf57d8416678c7989a2b92fc5af9"
+  },
+  "app/src/main/java/de/epimediahub/app/ui/V2003SeriesBrowser.kt": {
+    "before": "ecacb8895d37a70646bcf1301a018d486c3e1ae66dd199591cf13fcfe69047e7",
+    "after": "7d041d51bb5ef4e7f6902217ed229a282907d86a2239cfbaf41b2cbd8347c85e"
+  },
+  "app/src/main/java/de/epimediahub/app/ui/Common.kt": {
+    "before": "d44155f455ca03079c7ca98f14033b29841edcfad2c2206f5efffed957a2cf22",
+    "after": "aa15155692f0089f3fa7f918abfe8d54a653543d1ae535a0129a7c67a7f889d6"
+  },
+  "app/src/main/java/de/epimediahub/app/ui/V079Themes.kt": {
+    "before": "e6ca9bab73ec7e3578d588c7a6b3883093b5a98c1651d359d5355d59123c64a2",
+    "after": "15b2adb9fe5744af87738bb5d8a42b65a23f85b27f5875106997a81627327d66"
+  },
+  "app/src/main/java/de/epimediahub/app/ui/V046Themes.kt": {
+    "before": "5601320019cb159a1e01bcbe1e1b8cfc66213dac499eafd26117e3bc8c76c0a7",
+    "after": "836abb97a5e8cc50cd799df37de08b626378db2cc9043ff2532108263a2e3c14"
+  },
+  "app/src/main/java/de/epimediahub/app/ui/V1102Ui.kt": {
+    "before": "8d72cbd39249e3580b60aeee1bae88bddfbdf4318168bbceb62c12a45425a205",
+    "after": "b81df318fa7785bc844446a1e07d64c1f3231c709637ef5f54e67cabd9c9b5b1"
+  },
+  "app/src/main/java/de/epimediahub/app/ui/V070Home.kt": {
+    "before": "60c30894103d394b07f0724198eeca14c03d7f1b1f796229928a96a895c7b75a",
+    "after": "e3b8ec391b61d1c72301c0a943548e95554ec056a98da834f268976fcae80158"
+  },
+  "app/src/main/java/de/epimediahub/app/ui/V112SmartTubeShell.kt": {
+    "before": "e613a7fcf3754bf0d8126873ab6fd309c379ff99a15eb8992764e5236ab7fb8d",
+    "after": "d356dfc32d74a3f2f6ca5c0b1a94083f18ee316c91aa697802d792995032ddf9"
+  },
+  "app/src/main/java/de/epimediahub/app/ui/V101CategorySettings.kt": {
+    "before": "32de8f8d311754dcc9adad2d727ba15b1229e43bceff139512155c48a04108a9",
+    "after": "5be0a7cab6a2786583d1ec56f52a3ae0a82e1d1419ecde319c0ac3bd6a455e83"
+  },
+  "app/src/main/java/de/epimediahub/app/ui/V2004EpgIdentity.kt": {
+    "before": "fe782179403e7a22be747ff1ca4e213ac49a8a2c2c593bcd002ffa5a2f75de6c",
+    "after": "a9226a2481a403b5a9c04c80f350676fcc488f1a064cc355a89ed14ce3928848"
+  },
+  "app/src/main/java/de/epimediahub/app/ui/V1107SmartFunctionsDialog.kt": {
+    "before": "fa8506f8a7dafd01c57a225d98e8bce2f76235749d66578e728dfbd609bd1f27",
+    "after": "a2a2f63b676d61c2144a3b4ea703c271c2ae873cda25664ac4b14e412d7e335a"
+  },
+  "app/src/main/java/de/epimediahub/app/ui/V079Home.kt": {
+    "before": "31d931b6d2b18e7580c62ab77a238203ac78fcb516d82db947f789d7a6b0aaff",
+    "after": "1757f97f928e62f0d689de7fc75311156bd0544ea47da358b232758f6c391146"
+  },
+  "app/src/main/java/de/epimediahub/app/ui/V112SmartTubePlayer.kt": {
+    "before": "6ee69df45c86106e380e691912a7735c603a39101545eb1c7e6bfd2a265327d6",
+    "after": "fd1d31cfd5a5233a093cc32e8baf0b3b6fbd58f4cc6ca5e0dbf05f0917612ae6"
+  },
+  "app/src/main/java/de/epimediahub/app/ui/V128ParentalUi.kt": {
+    "before": "6a5d09ac683393d60208af75f24ff9707ccdf6341a05fabee1a5561ace74b5fe",
+    "after": "74c8fc2137f1fb5925741c1cf5ceb96a1a68073fae0baddf84d6e538c05964db"
+  },
+  "app/src/main/java/de/epimediahub/app/ui/V111SmartTubePlayer.kt": {
+    "before": "f0ce09a68aa3e657e2c5897f46bbcdd0f4542a6d8c3e71ff0215a4f05ed9732b",
+    "after": "3fb2c1a24b706a2a19203b0cd50994eb24f51132beffe6f19758b103d6e7a4f9"
+  },
+  "app/src/main/java/de/epimediahub/app/ui/V082Home.kt": {
+    "before": "dffdd307c6209b2d6128abf8957207e3c65446a698c657f3faf73a934d8be8a2",
+    "after": "9f35b355eff6c90f23e9507ab6d89c918b2000bd3c817c643dafc5df1ddc5dee"
+  },
+  "app/src/main/java/de/epimediahub/app/ui/V1100SimpleUi.kt": {
+    "before": "7d71376b21fd4554f25206610a5cc6853975814040fff8541c081d7af50d6d13",
+    "after": "6188cfba4d4d4e61317ee8ffe5102b614eb9646d9d5758e4e1169dc4d93b417f"
+  },
+  "app/src/main/java/de/epimediahub/app/ui/V060CinematicHub.kt": {
+    "before": "1db93a231d3d6cab0d776c344441cfb1f2698dfdfd2dfbffc8f51b71e1603fb8",
+    "after": "4b223df8829f6015d04e6b7456dd3eca0580893e7c307990b1bf3c0d4ac19716"
+  },
+  "app/src/main/java/de/epimediahub/app/ui/V045WebAdmin.kt": {
+    "before": "d744bc2ff402591f971105d22a2db97c6418f6540b970ac40f93db61a3a1a3c5",
+    "after": "8e8330d334b207b097c9eda989c7268326e51f64958fffcefedc20277032ec6d"
+  },
+  "app/src/main/java/de/epimediahub/app/ui/V161VpnBanner.kt": {
+    "before": "618e04f38170d3a83198a494cbde4d6c6ba69afeeca9ed2040429b136a4917b3",
+    "after": "5a2188e0848eae028b41e1e7f3ee53854c2a9c3d595502d5e58b98db2005ee26"
+  },
+  "app/src/main/java/de/epimediahub/app/ui/V122PlaybackInfo.kt": {
+    "before": "615bcb4c6ff2c59299a6c90eaae9703e27e6785ed5fc611a68d1cd7821c050cb",
+    "after": "9ac74d9f4503a2123db9d967c815f87dd16c76fc75f254aaa944b1b4e60bda29"
+  },
+  "app/src/main/java/de/epimediahub/app/ui/ParityScreens.kt": {
+    "before": "d26dbe3137078332fe587cd5e1595fa35f09ec8e84a508b0543a39c71c09923e",
+    "after": "f23fc85bfa354c72b42e7e418c01c6565b271fd7ba48252abd54a1ba66045901"
+  },
+  "app/src/main/java/de/epimediahub/app/ui/V124SmartTubeBrowseLayer.kt": {
+    "before": "500a5129cadd3fc595a089c4229e6410f12630b453476263f55f7f9e4dbc232a",
+    "after": "d4ad62868d8b306c5a02b9682541518877ace1c5e4aaa5e96ad50bc53add33de"
+  },
+  "app/src/main/java/de/epimediahub/app/ui/V078DashboardPairingGate.kt": {
+    "before": "ea568cd66bb670314bd282df7329309b073c4d130c4f0a9c6440cf204bdb875f",
+    "after": "2601f568a7e9ac7b53904fb57834b3f3f3662840eee94ddc441792061e20295c"
+  },
+  "app/src/main/java/de/epimediahub/app/ui/V159BootAutostart.kt": {
+    "before": "7070736a94ecfa5eee0e94dd3e8bf956703e262cecea923d3743a35522fa8e4f",
+    "after": "ada41d46e171e85f1f949017bd8fcce2c7850c34b46cd829d1f4667bd76bed0d"
+  },
+  "app/src/main/java/de/epimediahub/app/ui/V121VodSurface.kt": {
+    "before": "fb6b2b09d9ba3caece87e7e750b64ab476b1117e9fdb77880eeff4854126e30f",
+    "after": "b34dffb25f6ac07efc2cc4c6e38bed782962ad2200453ee3a1834253fd5bb06a"
+  },
+  "app/src/main/java/de/epimediahub/app/ui/V110SmartTubeShell.kt": {
+    "before": "bfb37cc2d1e47231093c71b63eb5399bff521e732dfd94cf9022d33149ab6ed7",
+    "after": "2ffb3e7d58f396fcf9215dc311e49becd3369edbb772a528367adbcda33c974d"
+  },
+  "app/src/main/java/de/epimediahub/app/ui/V2006GuideContent.kt": {
+    "before": "ba784c02be996547a33ae7b87c54039303ebdcf335fd0321ce22046096302a91",
+    "after": "fde9876a978cc1902c100ca59a65b8a2ebe679ae194723c21df83665998624b8"
+  },
+  "app/src/main/java/de/epimediahub/app/ui/V043Details.kt": {
+    "before": "9fc71e819dd1e8886ede3325b178a956e643e4b4067211399ef66087ef43b5b1",
+    "after": "3a1317a0bdbe639c84b464974648dd0c7d894406ce305cc32bb73d6e240b7006"
+  },
+  "app/src/main/java/de/epimediahub/app/ui/V183SmartTubeCommentsDrawer.kt": {
+    "before": "a43090b5cb388828ea6d37431d1109f428ed22631be6ad78ca03cb3ccb65708c",
+    "after": "0a7290dd66267de0e84ab090d9ab04f42b3e1a6154429c729cdfa6c661dc6303"
+  },
+  "app/src/main/java/de/epimediahub/app/ui/V160IntroWorlds.kt": {
+    "before": "621e3925cdc7515587e740e5bb7ae982c7dab94d7fa637f8593544e65d0b58a6",
+    "after": "95b184186d051872dc5ad052f1d2352433ebe2db5c163d0e3f975fa36de0f7e6"
+  },
+  "app/src/main/java/de/epimediahub/app/ui/V080Home.kt": {
+    "before": "54a18b06383fe5fa0a9b3164cf206df5beb0dd94b3b02c8061a113aae9cd512b",
+    "after": "fbb4df9c61badb01784494ee7d4325e490272f75e60f56ec531d7bca5206edd2"
+  },
+  "app/src/main/java/de/epimediahub/app/ui/V110SmartTubePlayer.kt": {
+    "before": "d2531475c776f49926363e5917b095f7e801e18cb47070a9692059aa71b46751",
+    "after": "31339227c76b70033bebd530103f45d5d47fb2bb8306364d350aaaa08d0b221a"
+  },
+  "app/src/main/java/de/epimediahub/app/ui/V075LiveTv.kt": {
+    "before": "927b00bfc3bb334baa7262e8dda14d49a263c45ee078e838fbc2f38b0e26d855",
+    "after": "89b1bb97df7125e83fe56f7062a6a47c79e32197c6b50a901612084af277104e"
+  },
+  "app/src/main/java/de/epimediahub/app/ui/V114DetailLayout.kt": {
+    "before": "5b20373dcc27e4dc71ac041bcd424dbdc0d10035b1bbd16a2b35ea3b6aaee7a3",
+    "after": "2ace450a8821c1ab64f3e500387bbb25537cd6464c12ebd41b064752140c85d8"
+  },
+  "app/src/main/java/de/epimediahub/app/ui/V081Home.kt": {
+    "before": "592159a4b13eb944f23c802d49f88d91ab5004b5f6fd8edd33f13a0784f10859",
+    "after": "ccaeb3fcc6572df2f251913f7f0d9354e64dd4dae8f61ff9589f2e74284ebb3e"
+  },
+  "app/src/main/java/de/epimediahub/app/ui/V163LiveInfo.kt": {
+    "before": "46e0141aeef351023351e728e943f9e4d0a739aba29edc90a1af9ef471bd73b9",
+    "after": "7d00cbd180026eacc806f03aeb897005ba44ba284a489edaf1bb2e8c724fff4e"
+  },
+  "app/src/main/java/de/epimediahub/app/ui/UpdateScreen.kt": {
+    "before": "335de1e871c4f0671a2db800aa800c64dbb58fb1fc9131d15028e8cd8eaf68bd",
+    "after": "f80b28cf4e9c80ac160d82b9650dea65badb4736b1d47628e02dbcb3e9a14a3a"
+  },
+  "app/src/main/java/de/epimediahub/app/ui/V2100CareUi.kt": {
+    "before": "9726fb5fec850e4f8749c1999a8a6572e608fa5ba3919762702830202701b58f",
+    "after": "f1ba841e0855bc6bfff97e36a5abfee413135dcdc2edaa48ad2e355f574c6c3d"
+  },
+  "app/src/main/java/de/epimediahub/app/ui/V2100Banner.kt": {
+    "before": "25b997a2c2fa0125f259b07b3dcf63d3abc46130544e281e7c97a9661a48c2f6",
+    "after": "6fe2ba49c9b45344be20f23dec7fdb80bcc2b48eba333045d2d970dddde5ab52"
+  },
+  "app/src/main/java/de/epimediahub/app/ui/V044Themes.kt": {
+    "before": "831e931494013c641e1dee4d65f1d3268857f29c384c5df69be3984f2d81958e",
+    "after": "6a6e093d0b0580a26cf53186b272184ea72b74653f64e489e4f59663769a733c"
+  },
+  "app/src/main/java/de/epimediahub/app/ui/V104SmartTubeShell.kt": {
+    "before": "120cc679f3e9c60dc56a3cd32967de9c1364fe2bcf661ea85bf854c0f3272359",
+    "after": "c3fecdd98f1545ccf1400458a287f9166d214bc6b1eb4e93c5ed0234b90b046f"
+  },
+  "app/src/main/java/de/epimediahub/app/ui/V076LiveTv.kt": {
+    "before": "dca1f05ff488219a9e47754e3ecbd4f55454e54d111d7db233ebc1adaa6fd1f3",
+    "after": "c3330fae0cb27baeb0814107397d4dfecd4b81a72c5529056d46d9693ac9c531"
+  },
+  "app/src/main/java/de/epimediahub/app/ui/V083Home.kt": {
+    "before": "330c2990a43e6e156e81a093110d139047f05eb554507391bae0802e25ef2ada",
+    "after": "9bc46706e5911bf5affca3f91102605509c20ec678bcef1e16687f40f4f37b95"
+  },
+  "app/src/main/java/de/epimediahub/app/ui/Screens.kt": {
+    "before": "b84c3c83f509ad1f9abf3425cc972f11c9412cc5f72bdba7509b6c1e0b5ef32f",
+    "after": "eac908059e7cb8e89bc4b2c87ab0740b4f1048b2fbd1f60057848d46ee3aa8a6"
+  },
+  "app/src/main/java/de/epimediahub/app/ui/V108SmartTubeShell.kt": {
+    "before": "ba1fe4930144cf62e2f7c89e9516f9d3df916ed889de831d0506dbd206e5a064",
+    "after": "2fc9676ff6ae9bc2e22dafd802592dbe30edc4d2bef9e434a1ffac0392d064fa"
+  },
+  "app/src/main/java/de/epimediahub/app/ui/V149QuickMenu.kt": {
+    "before": "34a5dcd009a6c983e9766bbec05a84a6b71485d861698bcfb46f66b3a98fa937",
+    "after": "d20f9e4259429f59cb83a5747bfde12dc9b284b0e7daabf3ba0f39966dd8156e"
+  },
+  "app/src/main/java/de/epimediahub/app/ui/V106SmartTubePlayer.kt": {
+    "before": "c1dc152768a6bf47d2f5bdef345fb138d7da0486c19a6feb1deb8e84e41713b9",
+    "after": "1a682da0022395a911de8fd9a7b642847a257a616f035335fd19d4f940e6d1b9"
+  },
+  "app/src/main/java/de/epimediahub/app/ui/V100SmartTubeShell.kt": {
+    "before": "e18ea7a3519de97e7f9c3d68602a086fe7819e498c342641add8fccbb46ff064",
+    "after": "bad82c301df82ef947ec6ff96f2805b2eab1d379092318b011826f227902d968"
+  },
+  "app/src/main/java/de/epimediahub/app/ui/V2000ThemedDialogs.kt": {
+    "before": "50bbf3c809c921c2af4462ec010ae55ba6d58d3ce63f0b6bec635fd6d8da1dcf",
+    "after": "9a11e2ca9ea8aa744c7fc6e47b9044d81d4db92481630a6e64b488392afeef43"
+  },
+  "app/src/main/java/de/epimediahub/app/ui/V176SmartTubeQuality.kt": {
+    "before": "17f0af7df9f3d4bbcf9e15a3632532e73cbb7a5e320050833686224065d3f1b1",
+    "after": "04ffa8a00a6e250a5d1d2714894f3ac18d3ae2141243824aa1de164290bae70a"
+  },
+  "app/src/main/java/de/epimediahub/app/data/XtreamClient.kt": {
+    "before": "52eb9ecb185ce1ca268865e1b20001fcf16ac9adecc563861c1b0e9cbb159f26",
+    "after": "998e885d04aaf2d810b8f8c6781aac5d0cdc9f48e3788f79fc90065c6b70e810"
+  },
+  "app/src/main/java/de/epimediahub/app/data/V2100CareClient.kt": {
+    "before": "e8c3275632bf1464fe75f5d14ae433587d1743c48b370c3ee140e96beb033749",
+    "after": "390fd255d654c6fa7227f1fe16787b037ddd7427b0910742b71eb47d8ccc3df6"
+  },
+  "app/src/main/java/de/epimediahub/app/data/V2100CareProtocol.kt": {
+    "before": "b32e31a710b47241449beaefbc441a3fe7f2cc7000127f0b7ba48b540ebdc6f3",
+    "after": "c13a0e2291545115ee967c2e7c2d83082a393fbe0598ccd3198d3f41dfe8a8de"
+  },
+  "app/src/main/java/de/epimediahub/app/data/V2100CareQueue.kt": {
+    "before": "6f1d6cc3a9802d81d096aead2d32724fe24f09b17754483a9235e5248a0ccb3b",
+    "after": "0a85427e2a3a401b086c63abd09b2c66da85aabf278517a6d25bc3ea6e266b34"
+  },
+  "app/src/test/java/de/epimediahub/app/ui/V2100CareUiTest.kt": {
+    "before": "f9eaa5c24afaafe798ce203758f1ea6e8a888a8362289ac62917df1976f60968",
+    "after": "39e4ff0cdca7c4ca8ab33cb4dc8399e18447883ceec93668d6753ba5c4af5633"
+  },
+  "app/src/test/java/de/epimediahub/app/ui/V2006GuideContentTest.kt": {
+    "before": "e56ef1fa31178ebefa9760baccbc2c329f40cdb856144debbcfac108c9c86476",
+    "after": "64965f87b7f61d6c901ae951da295fa26fb2f02edf50ec0c14e76b0322c152c8"
+  },
+  "app/src/test/java/de/epimediahub/app/ui/V2110SupportModelsTest.kt": {
+    "before": null,
+    "after": "83f390cebfc84b914c83f3dbfb5a0762e5ceed6b05adb62f9c9021ee32479fdc"
+  },
+  "app/src/test/java/de/epimediahub/app/ui/V2110EpgTest.kt": {
+    "before": null,
+    "after": "7a854d39512b374c37ae29d7ec9da152699154626fb2944e0e21f0144eec29b9"
+  },
+  "app/src/main/res/drawable/language_tr.xml": {
+    "before": null,
+    "after": "63a16cebee8c5989c092a0a92222a8f8cb50ceb82d1b9a02aa12487c4ce4d9dc"
+  },
+  "app/src/main/res/drawable/language_en.xml": {
+    "before": null,
+    "after": "e6132de80625f9d0b88e665797c545d8cf7210ef7ddd4400e104b92b2bd10a5e"
+  },
+  "app/src/main/res/drawable/language_de.xml": {
+    "before": null,
+    "after": "a179d9e6ef0d333d13474fa4eb26872d4cb05fd391cc7dd05223d747fe8689a7"
+  },
+  "app/src/main/res/drawable/language_it.xml": {
+    "before": null,
+    "after": "7ae729cf1c7fe6c523788e2445094e7587b7479d0b9415628acd516c12a98f6f"
+  },
+  "app/src/main/res/drawable/language_pl.xml": {
+    "before": null,
+    "after": "eb47a996fb6fa247ced6ccc2cf51441f6f9fa2da63de840244b7dc528ccf085b"
+  },
+  "app/src/main/assets/epi_ui_translations.tsv": {
+    "before": null,
+    "after": "71956753c1252764bc50600036eec8b5f02fa5efff03dcdd82a5e30f40272164"
+  }
+}

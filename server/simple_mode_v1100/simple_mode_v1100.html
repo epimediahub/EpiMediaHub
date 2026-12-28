@@ -1,0 +1,21 @@
+{% set sm = (v1100_states|default({}, true)).get(device.id) %}
+{% if sm %}
+<form method="post" action="{{ url_for('v1100_set_mode', device_id=device.id) }}" class="device-actions" aria-label="Seniorenmodus für {{ device.display_name or device.device_id }}">
+  <input type="hidden" name="owner" value="{{ sm.customer_id }}">
+  <input type="hidden" name="revision" value="{{ sm.revision }}">
+  <label for="simple-mode-{{ device.id }}"><strong>Seniorenmodus</strong></label>
+  <select name="policy" id="simple-mode-{{ device.id }}" style="width:auto;min-height:38px;max-width:100%;padding:6px 12px;border-radius:8px;color:#eff8ff;background:#15263e;border:1px solid #6889ab">
+    {% for value, label in [('local', 'Am Gerät wählen'), ('on', 'Einschalten'), ('off', 'Ausschalten')] %}
+      <option value="{{ value }}" {% if sm.policy == value %}selected{% endif %}>{{ label }}</option>
+    {% endfor %}
+  </select>
+  <button type="submit" class="button button-secondary button-small">Übernehmen</button>
+  {% if sm.reported_revision == sm.revision %}
+    <span class="sync-state ok" title="Zuletzt geändert am {{ sm.reported_at }}">Gerät meldet {{ 'Ein' if sm.reported else 'Aus' }}</span>
+  {% elif sm.revision %}
+    <span class="sync-state pending">Bestätigung ausstehend{% if sm.reported is not none %} · zuletzt {{ 'Ein' if sm.reported else 'Aus' }}{% endif %}</span>
+  {% else %}
+    <span class="beta-status">Noch keine Rückmeldung · ab App 1.1</span>
+  {% endif %}
+</form>
+{% endif %}

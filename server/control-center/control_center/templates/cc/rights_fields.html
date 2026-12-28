@@ -1,0 +1,2 @@
+<fieldset><legend>Erlaubte App-Wartung</legend>{% for k in K.DELEGABLE %}<label class="check"><input type="checkbox" name="aktion" value="{{ k }}" {% if k in rights.actions %}checked{% endif %}><span>{{ K.COMMANDS[k][0] }}<span class="sub">{{ K.COMMANDS[k][1] }}</span></span></label>{% endfor %}</fieldset>
+<label>Freiwilliges App-Update empfehlen, Buildnummer (0 = nicht erlaubt)<input type="number" name="update_build" min="0" value="{{ rights.update_build }}"></label>
