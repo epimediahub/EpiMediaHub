@@ -1,0 +1,41 @@
+name: EpiMediaHub 2.1.4 · Automatic verified updater release
+on:
+  push:
+    branches: [draft/epicare-intelligence-2]
+    paths:
+      - '.github/workflows/publish-epicare-2104.yml'
+permissions:
+  contents: write
+  actions: read
+concurrency:
+  group: epimediahub-official-updater-publication
+  cancel-in-progress: false
+jobs:
+  publish-official:
+    if: github.repository == 'epimediahub/EpiMediaHub' && github.ref == 'refs/heads/draft/epicare-intelligence-2'
+    runs-on: ubuntu-22.04
+    timeout-minutes: 65
+    env:
+      GH_TOKEN: ${{ github.token }}
+      BUILD_SHA: 2b5c2d3a2a117bee80780659f3d9acd98e29cdf6
+      BUILD_RUN: '52313960016'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: .github/scripts/publish-v2104.py
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Confirm Android signing verification tools
+        shell: bash
+        run: |
+          set -euo pipefail
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses >/dev/null || true
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "build-tools;35.0.0"
+      - name: Wait for signed QA and promote exact voluntary 2.1.4 update
+        run: python3 -u .github/scripts/publish-v2104.py publish
+      - name: Verify live In-App-Updater and all three server APKs
+        run: python3 -u .github/scripts/publish-v2104.py probe
+
