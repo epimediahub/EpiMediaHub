@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Add the 2.2.0 home tile finish after the previously verified combined.patch.
-Only two home tile functions plus the QA fixture are edited. Strict, unique anchors.
+Only the home tiles, home header logo and QA fixtures are edited. Strict, unique anchors.
 """
 from pathlib import Path
 import sys
@@ -16,6 +16,17 @@ def replace(text, old, new):
 def normal(text):
     start=text.index('internal fun V083TileCard(')
     prefix, cards=text[:start],text[start:]
+    # Keep narrow TV layouts at the proven width; increase the wide TV mark by up to 14%.
+    prefix=replace(prefix,'@Composable\nprivate fun V083Header(','''internal fun v2201HomeTvLogoWidth(screenWidthDp: Int) =
+    ((screenWidthDp - 72) * .405f).coerceIn(315f,360f).dp
+
+@Composable
+private fun V083Header(''')
+    prefix=replace(prefix,'''    Box(modifier.padding(horizontal = if (isTv) 36.dp else 9.dp, vertical = 6.dp)) {''','''    val tvLogoWidth = v2201HomeTvLogoWidth(context.resources.configuration.screenWidthDp)
+    Box(modifier.padding(horizontal = if (isTv) 36.dp else 9.dp, vertical = 6.dp)) {''')
+    prefix=replace(prefix,'''                .width(if (isTv) 315.dp else if (compact) 168.dp else 205.dp)
+                .height(if (isTv) 108.dp else if (compact) 58.dp else 72.dp),''','''                .width(if (isTv) tvLogoWidth else if (compact) 168.dp else 205.dp)
+                .height(if (isTv) tvLogoWidth / 3f else if (compact) 58.dp else 72.dp),''')
     cards=replace(cards,'    val standard=LocalV2150StandardSkin.current\n','    val standard=LocalV2150StandardSkin.current\n    val iconFilter=remember(standard?.accent){standard?.let{v2201HomeIconFilter(it.accent)}}\n    val iconShape=RoundedCornerShape(if (isTv) 17.dp else 13.dp)\n')
     cards=replace(cards,'''            .background(
                 Brush.linearGradient(
@@ -52,6 +63,8 @@ def normal(text):
 def senior(text):
     start=text.index('private fun V1103HomeTile('); end=text.index('\nprivate fun v1103ExpiryColor',start)
     before,card,after=text[:start],text[start:end],text[end:]
+    after=replace(after,'Modifier.weight(1f).widthIn(max=240.dp).height(46.dp),contentScale=ContentScale.Fit,alignment=Alignment.CenterStart)',
+        'Modifier.weight(1f).widthIn(max=240.dp).height(if(compact)46.dp else 50.dp),contentScale=ContentScale.Fit,alignment=Alignment.CenterStart)')
     card=replace(card,'private fun V1103HomeTile(','internal fun V1103HomeTile(')
     card=replace(card,'''    Row(modifier.clip(shape).background(androidx.compose.ui.graphics.Brush.linearGradient(
         if(standard!=null) { if(focused)listOf(v2200FocusFill(standard,standard.accent),standard.tileEnd.copy(alpha=1f)) else listOf(standard.tileStart,standard.tileEnd) }
@@ -77,11 +90,19 @@ def custom_test(text):
     text=replace(text,'        val activity=compose.activity','        // Let the original delayed home focus restoration settle first.\n        compose.mainClock.advanceTimeBy(300L)\n        compose.waitForIdle()\n        compose.onNodeWithTag("customer-tile-1").performSemanticsAction(SemanticsActions.RequestFocus)\n        compose.mainClock.advanceTimeBy(200L)\n        compose.waitForIdle()\n        compose.onNodeWithTag("customer-tile-1").assertIsFocused().assert(SemanticsMatcher.expectValue(V114FocusVisible,true))\n        val activity=compose.activity')
     return text
 
+def home_test(text):
+    text=replace(text,'                                Image(painterResource(R.drawable.brand_header),"EpiMediaHub",Modifier.width(180.dp).height(42.dp),contentScale=ContentScale.Fit)', '''                                val logoWidth=if(realisticHeight)v2201HomeTvLogoWidth(maxWidth.value.toInt()) else 210.dp
+                                val logoHeight=if(realisticHeight)logoWidth / 3f else 48.dp
+                                Image(painterResource(R.drawable.brand_header),"EpiMediaHub",Modifier.width(logoWidth).height(logoHeight).testTag("home-logo"),contentScale=ContentScale.Fit)''')
+    return replace(text,'        for(i in 0 until (if(senior)5 else 6))compose.onNodeWithTag("home-$i").assertIsDisplayed()',
+        '        compose.onNodeWithTag("home-logo").assertIsDisplayed()\n        for(i in 0 until (if(senior)5 else 6))compose.onNodeWithTag("home-$i").assertIsDisplayed()')
+
 files={ui/'V083Home.kt':normal,ui/'V1100SimpleUi.kt':senior,tests/'V2200CustomSkinUiTest.kt':custom_test}
 changes={path:fn(path.read_text()) for path,fn in files.items()}
 for dest,name in [(ui/'V2201HomeTileFinish.kt','V2201HomeTileFinish.kt'),(tests/'V2201HomeTileUiTest.kt','V2201HomeTileUiTest.kt')]:
     assert not dest.exists(), f'Unexpected existing file {dest}'
-    changes[dest]=(source/name).read_text()
+    code=(source/name).read_text()
+    changes[dest]=home_test(code) if name=='V2201HomeTileUiTest.kt' else code
 for dest,code in changes.items():
     dest.write_text(code)
-print('Premium Home tile overlay applied: 2 production home tile classes + renderer and 2 QA test files; settings unchanged')
+print('Premium Home tile overlay applied: tiles, TV home logo and 2 QA fixtures; settings unchanged')
