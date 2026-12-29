@@ -91,11 +91,14 @@ def custom_test(text):
     return text
 
 def home_test(text):
-    text=replace(text,'                                Image(painterResource(R.drawable.brand_header),"EpiMediaHub",Modifier.width(180.dp).height(42.dp),contentScale=ContentScale.Fit)', '''                                val logoWidth=if(realisticHeight)v2201HomeTvLogoWidth(maxWidth.value.toInt()) else 210.dp
-                                val logoHeight=if(realisticHeight)logoWidth / 3f else 48.dp
-                                Image(painterResource(R.drawable.brand_header),"EpiMediaHub",Modifier.width(logoWidth).height(logoHeight).testTag("home-logo"),contentScale=ContentScale.Fit)''')
+    # Read the BoxWithConstraints receiver before entering Column/Row layout scopes.
+    text=replace(text,'                        val headerHeight=if(realisticHeight)maxHeight*.36f else 48.dp','''                        val headerHeight=if(realisticHeight)maxHeight*.36f else 48.dp
+                        val logoWidth=if(realisticHeight)v2201HomeTvLogoWidth(maxWidth.value.toInt()) else 210.dp
+                        val logoHeight=if(realisticHeight)logoWidth / 3f else 48.dp''')
+    text=replace(text,'                                Image(painterResource(R.drawable.brand_header),"EpiMediaHub",Modifier.width(180.dp).height(42.dp),contentScale=ContentScale.Fit)', '''                                Image(painterResource(R.drawable.brand_header),"EpiMediaHub",Modifier.width(logoWidth).height(logoHeight).testTag("home-logo"),contentScale=ContentScale.Fit)''')
     return replace(text,'        for(i in 0 until (if(senior)5 else 6))compose.onNodeWithTag("home-$i").assertIsDisplayed()',
         '        compose.onNodeWithTag("home-logo").assertIsDisplayed()\n        for(i in 0 until (if(senior)5 else 6))compose.onNodeWithTag("home-$i").assertIsDisplayed()')
+
 
 files={ui/'V083Home.kt':normal,ui/'V1100SimpleUi.kt':senior,tests/'V2200CustomSkinUiTest.kt':custom_test}
 changes={path:fn(path.read_text()) for path,fn in files.items()}
