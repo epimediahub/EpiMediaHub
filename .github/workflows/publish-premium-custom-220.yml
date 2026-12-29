@@ -1,0 +1,68 @@
+name: EpiMediaHub 2.2.0 · Verified voluntary updater publication
+on:
+  push:
+    branches: [draft/premium-custom-skins-220]
+    paths:
+      - '.github/workflows/publish-premium-custom-220.yml'
+permissions:
+  contents: write
+  actions: read
+concurrency:
+  group: epimediahub-official-updater-publication
+  cancel-in-progress: false
+jobs:
+  publish-official:
+    if: github.repository == 'epimediahub/EpiMediaHub' && github.ref == 'refs/heads/draft/premium-custom-skins-220'
+    runs-on: ubuntu-22.04
+    timeout-minutes: 90
+    env:
+      GH_TOKEN: ${{ github.token }}
+      BUILD_SHA: 6cc4a8a13c0f4e27ebbd424e6d1c9a3786a943c7
+      BUILD_RUN: '52530107016'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: .github/scripts/publish-v2200.py
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Wait for exact signed QA run and pin its immutable artifact
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import json, os, re, subprocess, time
+          repo="epimediahub/EpiMediaHub"; run=52530107016
+          sha="5ceefa1d95a914b0aa72473f47f4f709c454d9ea"
+          def get(path):
+              return json.loads(subprocess.check_output(["gh","api",f"repos/{repo}/{path}"],text=True))
+          for attempt in range(90):
+              result=get(f"actions/runs/{run}")
+              assert (result["id"],result["head_sha"],result["head_branch"],result["path"]) == (run,sha,"draft/premium-custom-skins-220",".github/workflows/premium-custom-skins-220-signed.yml")
+              if result["status"]=="completed": break
+              print("Waiting on the exact signed candidate:",result["status"],flush=True)
+              time.sleep(20)
+          else: raise RuntimeError("Signed build timed out; updater unchanged")
+          assert result["conclusion"]=="success", "Signed build failed; updater unchanged"
+          a=[x for x in get(f"actions/runs/{run}/artifacts")["artifacts"] if x["name"]=="EpiMediaHub-v2200-signed-candidate" and not x["expired"]]
+          assert len(a)==1
+          a=a[0]
+          assert a["workflow_run"]["id"]==run and a["workflow_run"]["head_sha"]==sha and a["size_in_bytes"]>0
+          match=re.fullmatch(r"sha256:([a-f0-9]{64})",a["digest"])
+          assert match
+          with open(os.environ["GITHUB_ENV"],"a") as out:
+              print(f"ARTIFACT_ID={a['id']}",file=out)
+              print(f"ARTIFACT_DIGEST={match[1]}",file=out)
+          print("Pinned signed artifact ID and digest:",a["id"],match[1],flush=True)
+          PY
+      - name: Confirm Android signing verification tools
+        shell: bash
+        run: |
+          set -euo pipefail
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses >/dev/null || true
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "build-tools;35.0.0"
+      - name: Promote verified 2.2.0 freiwilliges Update only after server readiness
+        run: python3 -u .github/scripts/publish-v2200.py publish
+      - name: Verify live In-App-Updater and all three server APKs
+        run: python3 -u .github/scripts/publish-v2200.py probe
