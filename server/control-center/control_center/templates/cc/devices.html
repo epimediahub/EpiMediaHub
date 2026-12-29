@@ -1,0 +1,10 @@
+{% extends "cc/base.html" %}{% import "cc/parts.html" as p with context %}
+{% block title %}{{ _("Geräte") }}{% endblock %}
+{% block content %}
+<div class="head"><h1>{{ _("Geräte") }}</h1></div>
+<nav class="tabs" aria-label="Filter">{% for k,v in filters.items() %}<a href="?{{ {'filter':k,'q':q}|urlencode }}" {% if chosen==k %}aria-current="page"{% endif %}>{{ v[0] }}</a>{% endfor %}</nav>
+<form class="filters" method="get" role="search"><input type="hidden" name="filter" value="{{ chosen }}"><label>{{ _("Suche") }}<input type="search" name="q" value="{{ q }}" placeholder="Gerät, Geräte-ID oder Kunde"></label><button type="submit">{{ _("Suchen") }}</button></form>
+{% if rows %}<p class="sub">{{ total }} {{ _('Gerät') if total==1 else _('Geräte') }}</p><ul class="list panel">{% for d in rows %}<li><a class="item" href="/{{ role }}/geraete/{{ d.id }}"><span class="item-main"><strong>{{ d.display_name or d.device_id }}</strong><span class="sub">{{ 'Ohne Kunden' if d.unassigned else d.customer_name }} · {{ d.platform|cc_platform }}{% if d.state %} · App {{ d.state.version }}{% endif %}</span></span><span class="item-side">{% if d.cases %}<span class="state warn">{{ d.cases }} {{ 'Fall' if d.cases==1 else 'Fälle' }}</span>{% endif %}{{ p.sync(d) }}</span></a></li>{% endfor %}</ul>{{ p.pager(page,pages,{'q':q,'filter':chosen}) }}
+{% else %}<div class="panel calm"><p><strong>Keine Geräte in dieser Ansicht.</strong></p></div>{% endif %}
+<section class="panel" id="verbinden" aria-labelledby="h-v"><h2 id="h-v">Gerät per Code verbinden</h2><form class="filters" method="post" action="{{ act('claim') }}"><label>Code aus der App<input name="code" maxlength="9" placeholder="ABCD-EFGH" autocomplete="one-time-code" autocapitalize="characters" required></label><label>Kunde<select name="customer_id" required><option value="">{{ _("Bitte wählen") }}</option>{% for c in customers %}<option value="{{ c.id }}">{{ c.name }}</option>{% endfor %}</select></label><button type="submit" class="primary" {% if not customers %}disabled{% endif %}>Verbinden</button></form></section>
+{% endblock %}

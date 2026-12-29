@@ -1,0 +1,4 @@
+<div class="grid2"><label>{{ _("Name") }}<input name="name" value="{{ r.name if r else '' }}" required></label><label>{{ _("Benutzername") }}<input name="username" value="{{ r.username if r else '' }}" autocomplete="off" required></label></div>
+<label>{{ 'Neues Passwort, leer lassen für unverändert' if r else 'Startpasswort, mindestens 8 Zeichen' }}<input type="password" name="password" minlength="8" autocomplete="new-password" {% if not r %}required{% endif %}></label>
+<div class="grid2"><label>Kundenlimit (0 = unbegrenzt)<input type="number" name="customer_limit" min="0" value="{{ r.customer_limit if r else 0 }}"></label><label>Gerätelimit (0 = unbegrenzt)<input type="number" name="device_limit" min="0" value="{{ r.device_limit if r else 0 }}"></label></div>
+<label>Firmenname im Dashboard (freiwillig)<input name="branding_name" value="{{ r.branding_name if r else '' }}"></label>

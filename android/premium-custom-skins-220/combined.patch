@@ -1,0 +1,2886 @@
+diff --git a/app/build.gradle.kts b/app/build.gradle.kts
+index def401bdeee05e81bc2a561ffb2ae6efb81c130b..ccbdebfb350064d40eb27e485c68defbe671b469 100644
+--- a/app/build.gradle.kts
++++ b/app/build.gradle.kts
+@@ -12,8 +12,8 @@ android {
+         applicationId = "de.epimediahub.app"
+         minSdk = 25
+         targetSdk = 35
+-        versionCode = 2106
+-        versionName = "2.1.6"
++        versionCode = 2200
++        versionName = "2.2.0"
+         buildConfigField("String", "EPICARE_KEY_DER_B64", "\"MIIBojANBgkqhkiG9w0BAQEFAAOCAY8AMIIBigKCAYEAtcv7Ma0C7eura0dglfsdC_ZZzruJp51UPgXoBXbwL964Bf1nDn12U6PNhKiOvi6brI_wcAjXlxoczft8rrdDi7y_42j6HMPVZfqkv5kcFHHWeb3pVfCLkGOOQ3j_kAcXjLEqB_jVS4OwAWr-hee0X3reilS5hcUdJd9J73McDBcHIEwk-Y8uRwCk5u8KR8KjSOuGFL-bYkTRpf9Gw3v-mBoD3CEo3AmV-loH7-GFVIpkl57d5fLJQs62VZovI-n-3yZ-pqfqYzZissWAzQlI8_1kIZGVb0fL6REmsKdZLOzlbdagCxdu1CFlpApro8k7zk8yL23guKk3ZHYm5yVvQSAE2z86Ox_2-ahZk0WlPIPqT1rmfBPVpHnHeX3d-vVhB7iwdTgZmfxHR1Rf-3GN-gOb-MAyrYr2Y9ylPoiE40pxq3S9iCR3JHJpbiPwvdMqihIn07aIA1EHl6L7nhurVWX6bVNuhLLGWi8LHVjL5u-S79TjD3yDHxA6ldYGPABrAgMBAAE\"")
+     }
+ 
+diff --git a/app/src/main/assets/epi_ui_translations.tsv b/app/src/main/assets/epi_ui_translations.tsv
+index f0724e86110c352b9e770229b0506adcdfdc508e..45fbf49c82a3ffa2d270f2460414655cb41c5eb8 100644
+--- a/app/src/main/assets/epi_ui_translations.tsv
++++ b/app/src/main/assets/epi_ui_translations.tsv
+@@ -718,3 +718,75 @@ Automatische Meldungen erlauben	Allow automatic reports	Consenti segnalazioni au
+ EpiCare darf ungelöste technische Fehler automatisch an deinen zuständigen Support melden. Keine Titel oder Zugangsdaten. Du kannst diese Freigabe jederzeit widerrufen.	EpiCare may automatically report unresolved technical issues to your assigned support team. No titles or login credentials. You can revoke this permission at any time.	EpiCare può segnalare automaticamente al tuo servizio di assistenza i problemi tecnici non risolti. Nessun titolo o credenziale di accesso. Puoi revocare il consenso in qualsiasi momento.	EpiCare çözülmeyen teknik sorunları sorumlu destek ekibine otomatik olarak bildirebilir. Başlık veya giriş bilgisi paylaşılmaz. Bu izni istediğiniz zaman geri alabilirsiniz.	EpiCare może automatycznie zgłaszać nierozwiązane problemy techniczne do właściwego zespołu wsparcia. Bez tytułów ani danych logowania. Zgodę można wycofać w każdej chwili.
+ Wenn Fehlerüberwachung und automatische Reparaturen aktiviert sind, kann EpiCare in einer Nutzungspause einen fehlerhaften Katalog oder das TV-Programm erneut abrufen, den Speicher entlasten und eine zuvor sichere VPN-Verbindung wiederherstellen. Im Player kann EpiCare den vorhandenen Alternativstream oder Kompatibilitätsplayer überwachen. Erst eine erfolgreiche Kontrolle zählt als behoben.	When monitoring and automatic repairs are enabled, EpiCare can retry a faulty catalogue or TV guide, release temporary cache memory and reconnect a previously verified VPN during idle time. It can monitor the existing alternative stream or compatibility player. Only a successful verification counts as fixed.	Con il monitoraggio e le riparazioni automatiche attivi, EpiCare può ricaricare un catalogo o la guida TV, liberare la cache temporanea e ripristinare una VPN già verificata durante una pausa. Può monitorare lo stream alternativo o il lettore compatibile già disponibili. Solo una verifica riuscita conferma la riparazione.	İzleme ve otomatik onarım açıkken EpiCare kullanım aralarında hatalı kataloğu veya TV rehberini yeniden isteyebilir, geçici önbelleği boşaltabilir ve önceden doğrulanmış VPN bağlantısını yeniden kurabilir. Mevcut alternatif yayını veya uyumluluk oynatıcısını izleyebilir. Sorun ancak başarılı kontrolden sonra çözülmüş sayılır.	Po włączeniu monitorowania i automatycznych napraw EpiCare może podczas przerwy ponownie pobrać katalog lub program TV, zwolnić pamięć podręczną i przywrócić wcześniej zweryfikowane połączenie VPN. Może monitorować istniejący strumień alternatywny lub odtwarzacz zgodności. Naprawa jest potwierdzona dopiero po pomyślnej kontroli.
+ Unter Automatische Meldungen erlauben kannst du ungelöste Fehler freiwillig an den zuständigen Support senden lassen. Einen offenen Fall findest du unter Meine Meldungen. Widerrufen kannst du die Freigabe im selben Menü.	Use Allow automatic reports to optionally send unresolved issues to your assigned support team. You can find open cases under My reports and revoke permission in the same menu.	In Consenti segnalazioni automatiche puoi scegliere di inoltrare i problemi non risolti al tuo servizio di assistenza. Trovi le pratiche aperte in Le mie segnalazioni e puoi revocare il consenso nello stesso menu.	Otomatik bildirimlere izin ver seçeneği ile çözülmeyen sorunları isteğe bağlı olarak sorumlu destek ekibine iletebilirsiniz. Açık kayıtları Bildirimlerim bölümünde bulabilir, aynı menüden izni geri alabilirsiniz.	Użyj opcji Zezwól na zgłoszenia automatyczne, aby dobrowolnie przekazywać nierozwiązane problemy do właściwego wsparcia. Otwarte sprawy znajdziesz w sekcji Moje zgłoszenia. Zgodę wycofasz w tym samym menu.
++Allgemein	General	Generale	Genel	Ogólne
++Design	Design	Design	Tasarım	Wygląd
++Playlists & Inhalte	Playlists & content	Playlist e contenuti	Oynatma listeleri ve içerik	Listy i treści
++VPN & Netzwerk	VPN & network	VPN e rete	VPN ve ağ	VPN i sieć
++EpiCare & Hilfe	EpiCare & help	EpiCare e assistenza	EpiCare ve yardım	EpiCare i pomoc
++System & Lizenz	System & license	Sistema e licenza	Sistem ve lisans	System i licencja
++Wetter & Standort	Weather & location	Meteo e posizione	Hava durumu ve konum	Pogoda i lokalizacja
++Autostart beim Gerätestart	Launch at device startup	Avvio automatico del dispositivo	Cihaz açılışında başlat	Uruchom przy starcie urządzenia
++EPG & Videothek-Cache	EPG & library cache	EPG e cache catalogo	EPG ve kitaplık önbelleği	EPG i pamięć katalogu
++EPG-Land, Diagnose und Aktualisierung	EPG country, diagnostics and refresh	Paese EPG, diagnostica e aggiornamento	EPG ülkesi, tanılama ve yenileme	Kraj EPG, diagnostyka i odświeżanie
++Stream-Optimierung	Stream optimization	Ottimizzazione stream	Yayın optimizasyonu	Optymalizacja strumienia
++Inhalte wiederfinden	Find content again	Ritrova i contenuti	İçeriği yeniden bul	Znajdź treści ponownie
++Sportfunktionen	Sports features	Funzioni sportive	Spor özellikleri	Funkcje sportowe
++Player	Player	Lettore	Oynatıcı	Odtwarzacz
++VPN und Verbindungstest	VPN and connection test	VPN e test connessione	VPN ve bağlantı testi	VPN i test połączenia
++Systeminformationen	System information	Informazioni di sistema	Sistem bilgileri	Informacje o systemie
++Version, Lizenz und Geräte-ID	Version, license and device ID	Versione, licenza e ID dispositivo	Sürüm, lisans ve cihaz kimliği	Wersja, licencja i identyfikator urządzenia
++Geräte-ID	Device ID	ID dispositivo	Cihaz kimliği	Identyfikator urządzenia
++Lizenz	License	Licenza	Lisans	Licencja
++Lifetime-Lizenz aktiv	Lifetime license active	Licenza a vita attiva	Ömür boyu lisans etkin	Licencja dożywotnia aktywna
++Testphase aktiv	Trial active	Periodo di prova attivo	Deneme süresi etkin	Okres próbny aktywny
++Lizenzstatus prüfen	Check license status	Verifica stato licenza	Lisans durumunu kontrol et	Sprawdź stan licencji
++Verbleibende Tage	Days remaining	Giorni rimanenti	Kalan günler	Pozostałe dni
++Standort einrichten · bei VPN bitte PLZ angeben	Set location · enter postcode with VPN	Imposta posizione · con VPN inserisci il CAP	Konumu ayarla · VPN ile posta kodu gir	Ustaw lokalizację · z VPN wpisz kod pocztowy
++MEINE SKINS	MY SKINS	I MIEI SKIN	GÖRÜNÜMLERİM	MOJE SKÓRKI
++Meine Skins	My skins	I miei skin	Görünümlerim	Moje skórki
++Mein Design	My design	Il mio design	Tasarımım	Mój motyw
++Eigenes Design erstellen	Create your own design	Crea il tuo design	Kendi tasarımını oluştur	Utwórz własny motyw
++EIGENES DESIGN	YOUR OWN DESIGN	IL TUO DESIGN	KENDİ TASARIMIN	WŁASNY MOTYW
++DESIGN BEARBEITEN	EDIT DESIGN	MODIFICA DESIGN	TASARIMI DÜZENLE	EDYTUJ MOTYW
++Bearbeiten	Edit	Modifica	Düzenle	Edytuj
++Akzentfarbe	Accent colour	Colore principale	Vurgu rengi	Kolor akcentu
++Bisherige Farbe	Current colour	Colore attuale	Mevcut renk	Obecny kolor
++Hintergrund	Background	Sfondo	Arka plan	Tło
++Kachelform	Tile shape	Forma dei riquadri	Kutu şekli	Kształt kafelków
++Schriftgröße	Text size	Dimensione del testo	Yazı boyutu	Rozmiar tekstu
++Name des Designs	Design name	Nome del design	Tasarımın adı	Nazwa motywu
++Dein Anzeigename (freiwillig)	Your display name (optional)	Il tuo nome visualizzato (facoltativo)	Görünen adın (isteğe bağlı)	Twoja nazwa wyświetlana (opcjonalnie)
++Himmelblau	Sky blue	Azzurro	Gök mavisi	Błękitny
++Königsblau	Royal blue	Blu reale	Kraliyet mavisi	Królewski błękit
++Türkis	Turquoise	Turchese	Turkuaz	Turkusowy
++Grün	Green	Verde	Yeşil	Zielony
++Limette	Lime	Lime	Limon yeşili	Limonkowy
++Gelb	Yellow	Giallo	Sarı	Żółty
++Orange	Orange	Arancione	Turuncu	Pomarańczowy
++Rot	Red	Rosso	Kırmızı	Czerwony
++Pink	Pink	Rosa	Pembe	Różowy
++Violett	Violet	Viola	Mor	Fioletowy
++Sand	Sand	Sabbia	Kum	Piaskowy
++Silber	Silver	Argento	Gümüş	Srebrny
++Eckig	Square	Squadrata	Köşeli	Kanciaste
++Leicht rund	Slightly rounded	Leggermente arrotondata	Hafif yuvarlak	Lekko zaokrąglone
++Rund	Rounded	Arrotondata	Yuvarlak	Zaokrąglone
++Normal	Normal	Normale	Normal	Normalny
++Groß	Large	Grande	Büyük	Duży
++Sehr groß	Very large	Molto grande	Çok büyük	Bardzo duży
++Ausgewählt	Selected	Selezionato	Seçili	Wybrane
++Kachel	Tile	Riquadro	Kutu	Kafelek
++Deine Farbe wurde etwas aufgehellt, damit alles gut lesbar bleibt.	Your colour was lightened slightly so everything stays easy to read.	Il colore è stato leggermente schiarito per mantenere tutto ben leggibile.	Her şey rahat okunabilsin diye rengin biraz açıldı.	Twój kolor został lekko rozjaśniony, aby wszystko było czytelne.
++Wird gespeichert …	Saving …	Salvataggio …	Kaydediliyor …	Zapisywanie …
++Verwerfen	Discard	Scarta	Vazgeç	Odrzuć
++Design löschen?	Delete design?	Eliminare il design?	Tasarım silinsin mi?	Usunąć motyw?
++Änderungen verwerfen?	Discard changes?	Scartare le modifiche?	Değişikliklerden vazgeçilsin mi?	Odrzucić zmiany?
++Das Design wird gelöscht. Ist es gerade aktiv, erscheint wieder Epi Blue.	The design will be deleted. If it is active, Epi Blue will be shown again.	Il design verrà eliminato. Se è attivo, tornerà Epi Blue.	Tasarım silinecek. Şu anda etkinse yeniden Epi Blue görünür.	Motyw zostanie usunięty. Jeśli jest aktywny, wróci Epi Blue.
++Deine letzten Änderungen sind noch nicht gespeichert.	Your latest changes have not been saved yet.	Le ultime modifiche non sono ancora state salvate.	Son değişikliklerin henüz kaydedilmedi.	Ostatnie zmiany nie zostały jeszcze zapisane.
++Speichern braucht eine Internetverbindung. Bitte versuche es noch einmal.	Saving needs an internet connection. Please try again.	Per salvare serve una connessione a Internet. Riprova.	Kaydetmek için internet bağlantısı gerekir. Lütfen yeniden dene.	Zapis wymaga połączenia z internetem. Spróbuj ponownie.
++Du hast schon die höchste Zahl an Designs. Lösche zuerst eines.	You already have the maximum number of designs. Delete one first.	Hai già il numero massimo di design. Eliminane prima uno.	En fazla tasarım sayısına ulaştın. Önce birini sil.	Masz już maksymalną liczbę motywów. Najpierw usuń jeden.
++Dieses Design wurde inzwischen geändert. Bitte öffne es neu.	This design has been changed in the meantime. Please open it again.	Nel frattempo il design è stato modificato. Riaprilo.	Bu tasarım bu arada değiştirildi. Lütfen yeniden aç.	Ten motyw został w międzyczasie zmieniony. Otwórz go ponownie.
++Dieses Design gibt es nicht mehr.	This design no longer exists.	Questo design non esiste più.	Bu tasarım artık yok.	Ten motyw już nie istnieje.
++Zu viele Änderungen in kurzer Zeit. Bitte warte etwas.	Too many changes in a short time. Please wait a while.	Troppe modifiche in poco tempo. Attendi un momento.	Kısa sürede çok fazla değişiklik. Lütfen biraz bekle.	Zbyt wiele zmian w krótkim czasie. Poczekaj chwilę.
++Eigene Designs sind auf diesem Gerät gerade nicht verfügbar.	Custom designs are currently not available on this device.	I design personali non sono al momento disponibili su questo dispositivo.	Kendi tasarımların şu anda bu cihazda kullanılamıyor.	Własne motywy są obecnie niedostępne na tym urządzeniu.
++Bitte gib einen Namen mit höchstens 24 Zeichen ein.	Please enter a name with no more than 24 characters.	Inserisci un nome di massimo 24 caratteri.	Lütfen en fazla 24 karakterlik bir ad gir.	Wpisz nazwę o długości maksymalnie 24 znaków.
+diff --git a/app/src/main/java/de/epimediahub/app/EpiMediaHubApp.kt b/app/src/main/java/de/epimediahub/app/EpiMediaHubApp.kt
+index 7f7a363de5c4556c6f8201286550b2d933d82151..86080dbbb3bca6690fd50e875f55140e8da57cea 100644
+--- a/app/src/main/java/de/epimediahub/app/EpiMediaHubApp.kt
++++ b/app/src/main/java/de/epimediahub/app/EpiMediaHubApp.kt
+@@ -87,6 +87,9 @@ fun EpiMediaHubApp(isTv: Boolean, vm: MainViewModel = viewModel()) {
+             }
+         }
+     }
++    LaunchedEffect(dashboardPaired,foreground) {
++        if(foreground)vm.customSkins.keepFresh()
++    }
+     DisposableEffect(lifecycleOwner) {
+         val observer = LifecycleEventObserver { _, event ->
+             if (event == Lifecycle.Event.ON_START) {
+@@ -347,11 +350,12 @@ fun EpiMediaHubApp(isTv: Boolean, vm: MainViewModel = viewModel()) {
+                     onSeries = { vm.openLibrary(de.epimediahub.app.model.MediaKind.SERIES) },
+                     onFavorites = { vm.v1100Collection(true) },
+                     onContinue = { vm.v1100Collection(false) },
+-                    onSettings = { vm.navigate(Screen.Settings) }, playlists = u.playlists, active = u.active, onSelect = vm::selectPlaylist
++                    onSettings = { vm.navigate(Screen.Settings) }, playlists = u.playlists, active = u.active, onSelect = vm::selectPlaylist,
++                    displayName = CustomSkinRuntime.displayName(u.themeId)
+                 ) else HomeScreen(vm, isTv, accent)
+                 Screen.AddPlaylist -> AddPlaylistScreen(vm, accent)
+                 Screen.Playlists -> V070PlaylistsScreen(vm, accent)
+-                Screen.Settings -> de.epimediahub.app.vpn.V141VpnSettingsHost(context, u.active?.id?.toString(), accent) { SettingsScreen(vm, accent) }
++                Screen.Settings -> SettingsScreen(vm, accent, isTv, v120LicenseState)
+                 Screen.ParentalSettings -> V128ParentalSettingsScreen(vm, accent)
+                 Screen.CategorySettings -> V101CategorySettingsScreen(vm, accent, isTv)
+                 Screen.Themes -> V079ThemesScreen(vm, accent, isTv)
+diff --git a/app/src/main/java/de/epimediahub/app/MainViewModel.kt b/app/src/main/java/de/epimediahub/app/MainViewModel.kt
+index e07ec0230e3894cbcd3305b556370d721e052b16..d340b580c4610bef5962bd0121ab9d5df8a7aa31 100644
+--- a/app/src/main/java/de/epimediahub/app/MainViewModel.kt
++++ b/app/src/main/java/de/epimediahub/app/MainViewModel.kt
+@@ -89,7 +89,7 @@ val hiddenCategoryIds: Set<String> = emptySet(),
+ class MainViewModel(app: Application) : AndroidViewModel(app) {
+     private val prefs = PrefsRepository(app)
+     private val parental = V128ParentalControl(app)
+-    private val themes = ThemeRepository(app)
++    private val themes = ThemeRepository(app).also { de.epimediahub.app.ui.CustomSkinRuntime.publish(emptyList()) }
+     private val _ui = MutableStateFlow(
+         UiState(
+             themeCatalog = themes.load(),
+@@ -783,6 +783,10 @@ fun setCategoryVisible(kind: MediaKind, categoryId: String, visible: Boolean) {
+ }
+ 
+ 
++    internal val customSkins = de.epimediahub.app.ui.CustomSkinController.create(getApplication<Application>(), viewModelScope,
++        catalog = { _ui.value.themeCatalog }, shownId = { _ui.value.themeId }, savedId = { prefs.themeId }, saveId = { prefs.themeId = it },
++        apply = { catalog, id -> set { it.copy(themeCatalog = catalog, themeId = id) } })
++
+     init {
+         enforceFamilyThemeGate()
+         refreshProfiles()
+@@ -794,6 +798,11 @@ fun setCategoryVisible(kind: MediaKind, categoryId: String, visible: Boolean) {
+ 
+     private fun enforceFamilyThemeGate() {
+         val state = _ui.value
++        if(de.epimediahub.app.customskin.CustomSkinIds.claimsCustom(state.themeId) && state.themeCatalog?.themes?.containsKey(state.themeId)!=true) {
++            // Noch nicht geprueft: Epi Blue zeigen, gespeicherte Wahl behalten. CustomSkinController entscheidet danach.
++            _ui.value=state.copy(themeId="default",familySkinsUnlocked=BuildConfig.DEBUG && prefs.familySkinsUnlocked())
++            return
++        }
+         if(!BuildConfig.DEBUG) {
+             val selected=state.themeCatalog?.themes?.get(state.themeId)
+             if(selected==null || selected.family)_ui.value=state.copy(themeId="default",familySkinsUnlocked=false)
+diff --git a/app/src/main/java/de/epimediahub/app/customskin/CustomSkinModel.kt b/app/src/main/java/de/epimediahub/app/customskin/CustomSkinModel.kt
+new file mode 100644
+index 0000000000000000000000000000000000000000..bf56c47ce76895c24fa6067120b56faf8c172af2
+--- /dev/null
++++ b/app/src/main/java/de/epimediahub/app/customskin/CustomSkinModel.kt
+@@ -0,0 +1,121 @@
++package de.epimediahub.app.customskin
++
++import org.json.JSONArray
++import org.json.JSONObject
++
++/** Herkunft eines Skins folgt allein aus der Kennung: Nur der Server vergibt custom_<uuid>. */
++internal object CustomSkinIds {
++    const val PREFIX = "custom_"
++    private val pattern = Regex("custom_[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}")
++    fun isCustom(id: String): Boolean = pattern.matches(id)
++    /** Auch beschaedigte Kennungen mit unserem Praefix, damit sie nie als privat oder Standard gelten. */
++    fun claimsCustom(id: String): Boolean = id.startsWith(PREFIX)
++}
++
++internal enum class CustomSkinTile(val wire: String, val cornerFactor: Float) {
++    SQUARE("square", .2f), SOFT("soft", .6f), ROUNDED("rounded", 1f)
++}
++
++internal enum class CustomSkinText(val wire: String, val factor: Float) {
++    NORMAL("normal", 1f), LARGE("large", 1.08f), XLARGE("xlarge", 1.15f)
++}
++
++/** Was der Kunde einstellen kann. accent ist 0xRRGGBB ohne Transparenz. */
++internal data class CustomSkinDesign(
++    val label: String,
++    val baseSkin: String,
++    val accent: Int,
++    val background: String,
++    val tile: CustomSkinTile,
++    val text: CustomSkinText,
++    val displayName: String = ""
++)
++
++internal data class CustomSkinManifest(val id: String, val revision: Int, val design: CustomSkinDesign)
++
++internal object CustomSkinRules {
++    const val SCHEMA = 1
++    const val MAX_TEXT = 24
++    const val MAX_SKINS = 8
++    val presets = listOf("epi_blue", "midnight", "aurora", "royal_gold", "epi_glass", "epi_light")
++
++    private fun hidden(codePoint: Int): Boolean = when (Character.getType(codePoint).toByte()) {
++        Character.CONTROL, Character.FORMAT, Character.SURROGATE, Character.PRIVATE_USE,
++        Character.LINE_SEPARATOR, Character.PARAGRAPH_SEPARATOR -> true
++        else -> false
++    }
++
++    /** Eingabe aufraeumen: sichtbare Zeichen, einfache Leerzeichen, hoechstens 24 Zeichen. */
++    fun clean(value: String): String {
++        val normal = java.text.Normalizer.normalize(value.take(400), java.text.Normalizer.Form.NFC)
++        val out = StringBuilder()
++        var i = 0
++        while (i < normal.length) {
++            val c = normal.codePointAt(i); i += Character.charCount(c)
++            if (Character.getType(c).toByte() == Character.SPACE_SEPARATOR) {
++                if (out.isNotEmpty() && !out.endsWith(" ")) out.append(' ')
++            } else if (!hidden(c)) out.appendCodePoint(c)
++        }
++        val text = out.toString().trim(' ')
++        val end = text.offsetByCodePoints(0, minOf(MAX_TEXT, text.codePointCount(0, text.length)))
++        return text.substring(0, end).trim(' ')
++    }
++
++    fun validText(value: String, required: Boolean): Boolean {
++        if (value.isEmpty()) return !required
++        if (!java.text.Normalizer.isNormalized(value, java.text.Normalizer.Form.NFC)) return false
++        if (value.length > 2 * MAX_TEXT || value.codePointCount(0, value.length) > MAX_TEXT) return false
++        if (value.startsWith(' ') || value.endsWith(' ') || value.contains("  ")) return false
++        var i = 0
++        while (i < value.length) {
++            val c = value.codePointAt(i); i += Character.charCount(c)
++            if (hidden(c) || c != 0x20 && Character.getType(c).toByte() == Character.SPACE_SEPARATOR) return false
++        }
++        return true
++    }
++
++    fun valid(d: CustomSkinDesign): Boolean =
++        validText(d.label, true) && validText(d.displayName, false) && d.baseSkin in presets && d.background in presets && d.accent in 0..0xFFFFFF
++}
++
++/** Strenge Umwandlung: falscher Typ, fehlendes oder zusaetzliches Feld ergibt null, nie einen geratenen Wert. */
++internal object CustomSkinCodec {
++    private val designKeys = setOf("schema_version", "label", "base_skin", "accent", "background", "tile_shape", "text_scale", "display_name")
++    private val manifestKeys = designKeys + setOf("skin_id", "revision")
++    private val colorPattern = Regex("#[0-9A-F]{6}")
++
++    fun hex(accent: Int): String = "#" + (accent and 0xFFFFFF).toString(16).uppercase(java.util.Locale.ROOT).padStart(6, '0')
++
++    private fun keys(o: JSONObject): Set<String> = buildSet { val it = o.keys(); while (it.hasNext()) add(it.next()) }
++
++    fun design(d: CustomSkinDesign): JSONObject = JSONObject()
++        .put("schema_version", CustomSkinRules.SCHEMA).put("label", d.label).put("base_skin", d.baseSkin).put("accent", hex(d.accent))
++        .put("background", JSONObject().put("type", "preset").put("preset", d.background))
++        .put("tile_shape", d.tile.wire).put("text_scale", d.text.wire).put("display_name", d.displayName)
++
++    fun encode(m: CustomSkinManifest): JSONObject = design(m.design).put("skin_id", m.id).put("revision", m.revision)
++
++    fun decode(o: JSONObject): CustomSkinManifest? {
++        if (keys(o) != manifestKeys || o.get("schema_version") != CustomSkinRules.SCHEMA) return null
++        val id = o.get("skin_id") as? String ?: return null
++        val revision = o.get("revision") as? Int ?: return null
++        val accent = (o.get("accent") as? String)?.takeIf(colorPattern::matches) ?: return null
++        val background = o.get("background") as? JSONObject ?: return null
++        if (keys(background) != setOf("type", "preset") || background.get("type") != "preset") return null
++        val design = CustomSkinDesign(
++            label = o.get("label") as? String ?: return null,
++            baseSkin = o.get("base_skin") as? String ?: return null,
++            accent = accent.substring(1).toInt(16),
++            background = background.get("preset") as? String ?: return null,
++            tile = CustomSkinTile.entries.firstOrNull { it.wire == o.get("tile_shape") } ?: return null,
++            text = CustomSkinText.entries.firstOrNull { it.wire == o.get("text_scale") } ?: return null,
++            displayName = o.get("display_name") as? String ?: return null
++        )
++        return if (CustomSkinIds.isCustom(id) && revision > 0 && CustomSkinRules.valid(design)) CustomSkinManifest(id, revision, design) else null
++    }
++
++    /** Ein fehlerhafter Eintrag faellt weg, die uebrigen bleiben. Doppelte Kennungen: der erste gilt. */
++    fun decodeList(a: JSONArray): List<CustomSkinManifest> =
++        (0 until minOf(a.length(), 64)).mapNotNull { i -> (a.opt(i) as? JSONObject)?.let { runCatching { decode(it) }.getOrNull() } }
++            .distinctBy { it.id }.take(CustomSkinRules.MAX_SKINS)
++}
+diff --git a/app/src/main/java/de/epimediahub/app/customskin/CustomSkinPalette.kt b/app/src/main/java/de/epimediahub/app/customskin/CustomSkinPalette.kt
+new file mode 100644
+index 0000000000000000000000000000000000000000..2fad8cabf4670a0d2185924a30b59d4e8b021731
+--- /dev/null
++++ b/app/src/main/java/de/epimediahub/app/customskin/CustomSkinPalette.kt
+@@ -0,0 +1,69 @@
++package de.epimediahub.app.customskin
++
++import kotlin.math.pow
++import kotlin.math.roundToInt
++
++/** Farben eines Presets als 0xAARRGGBB. Kommt zur Laufzeit aus V2150StandardSkins, damit es nur eine Quelle gibt. */
++internal data class CustomSkinSource(val top: Int, val middle: Int, val bottom: Int, val tileStart: Int, val tileEnd: Int)
++
++/** Fertig kalibrierte Farben. Renderer, Vorschau, Normal- und Seniorenmodus benutzen genau diese Werte. */
++internal data class CustomSkinColors(
++    val accent: Int, val accentAdjusted: Boolean,
++    val top: Int, val middle: Int, val bottom: Int, val tileStart: Int, val tileEnd: Int,
++    val focusFill: Int, val focusRing: Int
++)
++
++/**
++ * Lesbarkeit nach WCAG 2.x. Der Kundenwunsch wird nie abgelehnt, sondern so weit aufgehellt, bis er auf jeder
++ * Flaeche lesbar ist. Reine Rechnung ohne Android, deshalb vollstaendig testbar.
++ */
++internal object CustomSkinPalette {
++    const val TEXT = 4.5
++    const val RING_BACKGROUND = 7.0
++    const val RING_FILL = 3.0
++    private const val WHITE = 0xFFFFFFFF.toInt()
++    private const val SUBTITLE = 0xFFC9D8E9.toInt()          // Untertitelfarbe in V2200SettingRow
++
++    private fun channel(c: Int, shift: Int) = c ushr shift and 0xFF
++    fun opaque(c: Int): Int = c or 0xFF000000.toInt()
++
++    fun mix(a: Int, b: Int, t: Double): Int {
++        fun part(s: Int) = (channel(a, s) + (channel(b, s) - channel(a, s)) * t).roundToInt().coerceIn(0, 255) shl s
++        return 0xFF000000.toInt() or part(16) or part(8) or part(0)
++    }
++
++    /** Halbtransparente Kachel auf dem Hintergrund. */
++    fun over(front: Int, back: Int): Int = mix(opaque(back), opaque(front), channel(front, 24) / 255.0)
++
++    fun luminance(c: Int): Double {
++        fun linear(s: Int): Double { val v = channel(c, s) / 255.0; return if (v <= .04045) v / 12.92 else ((v + .055) / 1.055).pow(2.4) }
++        return .2126 * linear(16) + .7152 * linear(8) + .0722 * linear(0)
++    }
++
++    fun contrast(a: Int, b: Int): Double {
++        val x = luminance(a); val y = luminance(b)
++        return (maxOf(x, y) + .05) / (minOf(x, y) + .05)
++    }
++
++    fun surfaces(s: CustomSkinSource, tiles: CustomSkinSource = s): List<Int> {
++        val back = listOf(s.top, s.middle, s.bottom).map(::opaque)
++        return back + back.flatMap { listOf(over(tiles.tileStart, it), over(tiles.tileEnd, it)) }
++    }
++
++    /** Erste Stufe von from nach to, die alle Bedingungen erfuellt. to selbst erfuellt sie immer. */
++    private inline fun approach(from: Int, to: Int, ok: (Int) -> Boolean): Int {
++        for (step in 0..50) { val c = mix(from, to, step / 50.0); if (ok(c)) return c }
++        return opaque(to)
++    }
++
++    fun derive(accent: Int, background: CustomSkinSource, tiles: CustomSkinSource): CustomSkinColors {
++        val wanted = opaque(accent)
++        val surfaces = surfaces(background, tiles)
++        val used = approach(wanted, WHITE) { c -> surfaces.all { contrast(c, it) >= TEXT } }
++        val dark = opaque(tiles.tileEnd)
++        // Fokusflaeche: so kraeftig wie moeglich, aber weisse Titel und graue Untertitel bleiben lesbar.
++        val fill = approach(mix(dark, wanted, .55), dark) { c -> contrast(c, WHITE) >= TEXT && contrast(c, SUBTITLE) >= TEXT }
++        val ring = approach(mix(used, WHITE, .55), WHITE) { c -> surfaces.all { contrast(c, it) >= RING_BACKGROUND } && contrast(c, fill) >= RING_FILL }
++        return CustomSkinColors(used, used != wanted, background.top, background.middle, background.bottom, tiles.tileStart, tiles.tileEnd, fill, ring)
++    }
++}
+diff --git a/app/src/main/java/de/epimediahub/app/customskin/CustomSkinStore.kt b/app/src/main/java/de/epimediahub/app/customskin/CustomSkinStore.kt
+new file mode 100644
+index 0000000000000000000000000000000000000000..fd1389fc3f343de609e9f981d0176a35d4d55154
+--- /dev/null
++++ b/app/src/main/java/de/epimediahub/app/customskin/CustomSkinStore.kt
+@@ -0,0 +1,208 @@
++package de.epimediahub.app.customskin
++
++import org.json.JSONObject
++import java.io.ByteArrayOutputStream
++import java.io.File
++import java.io.FileOutputStream
++import java.io.IOException
++import java.io.InputStream
++import java.net.HttpURLConnection
++import java.net.URL
++import java.security.MessageDigest
++
++internal data class CustomSkinSnapshot(val etag: String, val limit: Int, val skins: List<CustomSkinManifest>)
++
++/**
++ * Eine kleine JSON-Datei im privaten App-Speicher. Sie gilt nur fuer die Kopplung, fuer die sie geschrieben wurde.
++ * Gespeichert wird ein Pruefwert der Sitzung, nie der Sitzungsschluessel.
++ */
++internal class CustomSkinCache(private val directory: File) {
++    private val file = File(directory, "epi-custom-skins-v1.json")
++
++    fun read(binding: String): CustomSkinSnapshot? {
++        if (!file.isFile) return null
++        val snapshot = try {
++            check(file.length() in 2..MAX_BYTES)
++            val root = JSONObject(file.readText())
++            check(root.get("cache_version") == 1 && root.get("binding") == binding)
++            CustomSkinSnapshot(root.get("etag") as String, limit(root), CustomSkinCodec.decodeList(root.getJSONArray("skins")))
++        } catch (_: Exception) { null }
++        if (snapshot == null) clear()                        // beschaedigt oder fremde Kopplung
++        return snapshot
++    }
++
++    fun write(binding: String, s: CustomSkinSnapshot): Boolean {
++        val list = org.json.JSONArray(); s.skins.forEach { list.put(CustomSkinCodec.encode(it)) }
++        val text = JSONObject().put("cache_version", 1).put("binding", binding).put("etag", s.etag).put("limit", s.limit).put("skins", list).toString()
++        val temp = File(directory, file.name + ".tmp")
++        return try {
++            directory.mkdirs()
++            FileOutputStream(temp).use { it.write(text.toByteArray()); it.fd.sync() }
++            temp.renameTo(file).also { if (!it) temp.delete() }
++        } catch (_: IOException) { temp.delete(); false }
++    }
++
++    fun clear() { file.delete(); File(directory, file.name + ".tmp").delete() }
++
++    companion object {
++        const val MAX_BYTES = 65_536L
++        fun binding(token: String): String = MessageDigest.getInstance("SHA-256").digest("epi-custom-skins|$token".toByteArray())
++            .joinToString("") { "%02x".format(it.toInt() and 255) }
++        fun limit(o: JSONObject): Int = (o.opt("limit") as? Int ?: CustomSkinRules.MAX_SKINS).coerceIn(0, CustomSkinRules.MAX_SKINS)
++    }
++}
++
++internal data class CustomSkinReply(val status: Int, val etag: String, val body: String)
++
++internal fun interface CustomSkinTransport {
++    @Throws(IOException::class)
++    fun send(method: String, path: String, token: String, headers: Map<String, String>, body: String?): CustomSkinReply
++}
++
++/** Nur HTTPS zum festen API-Ursprung, keine Weiterleitungen, begrenzte Antwort. */
++internal class CustomSkinHttp(private val origin: String) : CustomSkinTransport {
++    init { require(origin.startsWith("https://")) }
++
++    override fun send(method: String, path: String, token: String, headers: Map<String, String>, body: String?): CustomSkinReply {
++        val conn = URL(origin + path).openConnection() as HttpURLConnection
++        try {
++            conn.requestMethod = method
++            conn.connectTimeout = 8_000; conn.readTimeout = 12_000; conn.instanceFollowRedirects = false; conn.useCaches = false
++            conn.setRequestProperty("Authorization", "Bearer $token")
++            conn.setRequestProperty("Accept", "application/json")
++            headers.forEach(conn::setRequestProperty)
++            if (body != null) {
++                val bytes = body.toByteArray()
++                conn.doOutput = true; conn.setFixedLengthStreamingMode(bytes.size)
++                conn.setRequestProperty("Content-Type", "application/json; charset=utf-8")
++                conn.outputStream.use { it.write(bytes) }
++            }
++            val status = conn.responseCode
++            val stream: InputStream? = if (status in 200..299) conn.inputStream else conn.errorStream
++            return CustomSkinReply(status, conn.getHeaderField("ETag").orEmpty().take(100), stream?.use(::limited).orEmpty())
++        } finally { conn.disconnect() }
++    }
++
++    private fun limited(input: InputStream): String {
++        val out = ByteArrayOutputStream(); val buffer = ByteArray(8192)
++        while (true) {
++            val n = input.read(buffer); if (n < 0) break
++            out.write(buffer, 0, n)
++            if (out.size() > CustomSkinCache.MAX_BYTES) throw IOException("custom_skins_too_large")
++        }
++        return out.toString("UTF-8")
++    }
++}
++
++/**
++ * @property offered Der Bereich "Meine Skins" wird angezeigt.
++ * @property confirmed Die Liste stammt vom Server oder die Berechtigung ist nachweislich weg. Nur dann darf eine
++ *   fehlende Auswahl dauerhaft zurueckgesetzt werden; ein Netzfehler reicht dafuer nie.
++ */
++internal data class CustomSkinState(val offered: Boolean, val confirmed: Boolean, val limit: Int, val skins: List<CustomSkinManifest>) {
++    companion object { val OFF = CustomSkinState(false, true, 0, emptyList()); val UNKNOWN = CustomSkinState(false, false, 0, emptyList()) }
++}
++
++internal enum class CustomSkinProblem { OFFLINE, LIMIT, CONFLICT, GONE, RATE, NOT_ALLOWED, INVALID }
++
++internal data class CustomSkinChange(val state: CustomSkinState, val id: String?, val problem: CustomSkinProblem?)
++
++/** Einziger Besitzer von Cache und Netz. Alle Aufrufe laufen auf einem IO-Thread und nacheinander. */
++internal class CustomSkinStore(
++    private val cache: CustomSkinCache,
++    private val transport: CustomSkinTransport,
++    private val token: () -> String?
++) {
++    private var binding: String? = null
++    private var current: CustomSkinSnapshot? = null
++
++    /** Stellt sicher, dass Speicher und Datei zur heutigen Kopplung gehoeren. */
++    private fun session(): String? {
++        val value = token()?.takeIf { it.isNotBlank() }
++        val now = value?.let(CustomSkinCache::binding)
++        if (now == null) { cache.clear(); current = null }
++        else if (now != binding) current = cache.read(now)
++        binding = now
++        return value
++    }
++
++    private fun known(confirmed: Boolean): CustomSkinState =
++        current?.let { CustomSkinState(true, confirmed, it.limit, it.skins) } ?: CustomSkinState.UNKNOWN
++
++    private fun revoked(): CustomSkinState { cache.clear(); current = null; return CustomSkinState.OFF }
++
++    /** Ohne Netz, fuer den Start. */
++    @Synchronized fun cached(): CustomSkinState = if (session() == null) CustomSkinState.OFF else known(false)
++
++    @Synchronized fun sessionChanged(): Boolean = token()?.takeIf { it.isNotBlank() }?.let(CustomSkinCache::binding) != binding
++
++    private fun accept(reply: CustomSkinReply, mine: String): CustomSkinState? {
++        val root = try { JSONObject(reply.body) } catch (_: Exception) { return null }
++        if (root.opt("enabled") == false) return revoked()
++        if (root.opt("enabled") != true || root.opt("schema_version") != CustomSkinRules.SCHEMA) return null
++        val list = root.opt("skins") as? org.json.JSONArray ?: return null
++        val next = CustomSkinSnapshot(reply.etag, CustomSkinCache.limit(root), CustomSkinCodec.decodeList(list))
++        current = next; cache.write(CustomSkinCache.binding(mine), next)
++        return known(true)
++    }
++
++    private fun send(method: String, path: String, mine: String, headers: Map<String, String> = emptyMap(), body: String? = null): CustomSkinReply? {
++        val reply = try { transport.send(method, "/v1/device/custom-skins$path", mine, headers, body) } catch (_: Exception) { return null }
++        return reply.takeIf { token() == mine }              // Kopplung waehrend der Anfrage gewechselt: Antwort verwerfen
++    }
++
++    @Synchronized fun refresh(): CustomSkinState {
++        val mine = session() ?: return CustomSkinState.OFF
++        val tag = current?.etag.orEmpty()
++        val reply = send("GET", "", mine, if (tag.isEmpty()) emptyMap() else mapOf("If-None-Match" to tag))
++        if (reply == null) return cached()                   // Netzfehler oder Kopplungswechsel: nur der Cache der heutigen Kopplung
++        return when (reply.status) {
++            200 -> accept(reply, mine) ?: known(false)
++            304 -> if (current != null) known(true) else known(false)
++            401, 403 -> revoked()
++            else -> known(false)
++        }
++    }
++
++    private fun change(method: String, path: String, headers: Map<String, String>, body: String?): CustomSkinChange {
++        val mine = session() ?: return CustomSkinChange(CustomSkinState.OFF, null, CustomSkinProblem.NOT_ALLOWED)
++        val reply = send(method, path, mine, headers, body) ?: return CustomSkinChange(cached(), null, CustomSkinProblem.OFFLINE)
++        if (reply.status in 200..201) {
++            val state = accept(reply, mine) ?: return CustomSkinChange(known(false), null, CustomSkinProblem.OFFLINE)
++            return CustomSkinChange(state, runCatching { JSONObject(reply.body).opt("skin_id") as? String }.getOrNull(), null)
++        }
++        val error = runCatching { JSONObject(reply.body).optString("error") }.getOrDefault("")
++        val problem = when {
++            reply.status == 401 || reply.status == 403 -> CustomSkinProblem.NOT_ALLOWED
++            error == "limit_reached" -> CustomSkinProblem.LIMIT
++            error == "conflict" -> CustomSkinProblem.CONFLICT
++            error == "not_found" -> CustomSkinProblem.GONE
++            reply.status == 429 -> CustomSkinProblem.RATE
++            reply.status == 400 -> CustomSkinProblem.INVALID
++            else -> CustomSkinProblem.OFFLINE
++        }
++        val state = when (problem) {
++            CustomSkinProblem.NOT_ALLOWED -> revoked()
++            CustomSkinProblem.CONFLICT, CustomSkinProblem.GONE, CustomSkinProblem.LIMIT -> refresh()    // Liste war veraltet
++            else -> known(false)
++        }
++        return CustomSkinChange(state, null, problem)
++    }
++
++    /** requestId bleibt bei jedem erneuten Versuch desselben Speicherns gleich, damit nichts doppelt entsteht. */
++    @Synchronized fun create(design: CustomSkinDesign, requestId: String): CustomSkinChange =
++        if (!CustomSkinRules.valid(design)) CustomSkinChange(cached(), null, CustomSkinProblem.INVALID)
++        else {
++            val made = change("POST", "", mapOf("Idempotency-Key" to requestId), CustomSkinCodec.design(design).toString())
++            // Kam eine fruehere Antwort nicht an und wurde seither weiter gestaltet, gilt der neue Entwurf.
++            val stored = made.state.skins.firstOrNull { it.id == made.id }
++            if (made.problem == null && stored != null && stored.design != design) update(stored, design) else made
++        }
++
++    @Synchronized fun update(old: CustomSkinManifest, design: CustomSkinDesign): CustomSkinChange =
++        if (!CustomSkinRules.valid(design)) CustomSkinChange(cached(), null, CustomSkinProblem.INVALID)
++        else change("PUT", "/" + old.id, emptyMap(), CustomSkinCodec.design(design).put("revision", old.revision).toString())
++
++    @Synchronized fun delete(id: String): CustomSkinChange =
++        if (!CustomSkinIds.isCustom(id)) CustomSkinChange(cached(), null, CustomSkinProblem.INVALID) else change("DELETE", "/$id", emptyMap(), null)
++}
+diff --git a/app/src/main/java/de/epimediahub/app/data/ThemeRepository.kt b/app/src/main/java/de/epimediahub/app/data/ThemeRepository.kt
+index dc2f08d53f874e1d7cd784be8eed7b011ba741fc..d938ca276164baa5e3d009fa8073065defcb45e8 100644
+--- a/app/src/main/java/de/epimediahub/app/data/ThemeRepository.kt
++++ b/app/src/main/java/de/epimediahub/app/data/ThemeRepository.kt
+@@ -4,6 +4,8 @@ import android.content.Context
+ import de.epimediahub.app.R
+ import de.epimediahub.app.BuildConfig
+ import java.io.File
++import de.epimediahub.app.customskin.CustomSkinIds
++import de.epimediahub.app.ui.CustomSkinRuntime
+ import de.epimediahub.app.ui.V131BaseTheme
+ import de.epimediahub.app.model.*
+ import org.json.JSONObject
+@@ -50,13 +52,15 @@ class ThemeRepository(private val context: Context) {
+             backgroundNames[id] = safe(background)
+             themes[id] = ThemeInfo(id, t.optString("label", id), t.optString("group"), t.optString("accent", "#28A7F2"), t.optBoolean("family", false), if(t.optBoolean("family") && !BuildConfig.DEBUG) officialMarkFile(id)?.toURI()?.toString().orEmpty() else t.optString("logo_url", ""))
+         }
+-        return ThemeCatalog(groups, themes)
++        // Gilt fuer jeden Aufruf, auch nach dem Refresh der privaten Freigabe.
++        return CustomSkinRuntime.merge(ThemeCatalog(groups, themes))
+     }
+ 
+     private fun safe(value: String): String = value.lowercase().replace(Regex("[^a-z0-9_]+"), "_").trim('_')
+     private fun drawable(name: String) = context.resources.getIdentifier(name, "drawable", context.packageName)
+ 
+     fun backgroundRes(themeId: String): Int {
++        if(CustomSkinIds.claimsCustom(themeId))return 0
+         val id = V131BaseTheme(themeId)
+         val byId = drawable("theme_${safe(id)}")
+         if (byId != 0) return byId
+@@ -64,12 +68,13 @@ class ThemeRepository(private val context: Context) {
+         return if (mapped.isNotBlank()) drawable("theme_$mapped") else 0
+     }
+ 
+-    private fun isStandard(id: String) = id in setOf("default","epi_blue","midnight","aurora","royal_gold","epi_glass","epi_light")
++    private fun isStandard(id: String) = id in setOf("default","epi_blue","midnight","aurora","royal_gold","epi_glass","epi_light") || CustomSkinIds.claimsCustom(id)
+ 
+-    fun officialMarkFile(id:String):File? = V2150PrivateSkinPack.mark(context,id)
++    fun officialMarkFile(id:String):File? = if(CustomSkinIds.claimsCustom(id)) null else V2150PrivateSkinPack.mark(context,id)
+     fun hasMark(id:String):Boolean = officialMarkRes(id)!=0 || officialMarkFile(id)!=null
+ 
+     fun officialMarkRes(id: String): Int {
++        if (CustomSkinIds.claimsCustom(id)) return 0
+         if (id.endsWith("__legends")) {
+             val historical = drawable("historical_${safe(V131BaseTheme(id))}")
+             if (historical != 0) return historical
+diff --git a/app/src/main/java/de/epimediahub/app/ui/Common.kt b/app/src/main/java/de/epimediahub/app/ui/Common.kt
+index 6062a21e5a18c57972ce40b3058eb2be583aa96a..52010136f750b9208fa62773887270a04a8e4618 100644
+--- a/app/src/main/java/de/epimediahub/app/ui/Common.kt
++++ b/app/src/main/java/de/epimediahub/app/ui/Common.kt
+@@ -46,17 +46,20 @@ fun ThemeBackdrop(
+     content: @Composable BoxScope.() -> Unit
+ ) {
+     key(themeId) {
+-        val accent = remember(themeId) { color(theme?.accent ?: "#28A7F2") }
++        val accent = remember(themeId,theme?.accent) { color(theme?.accent ?: "#28A7F2") }
+         val watermark = remember(themeId) { repo.hasMark(themeId) }
+         val skinWorld = remember(themeId, theme?.group) {
+             V097SkinWorldFor(themeId, theme?.label.orEmpty(), theme?.group.orEmpty())
+         }
+ 
+-        val standard=V2150StandardSkins.get(themeId)
++        // Dritte Herkunft: gepruefter Kunden-Skin. Nie ueber den privaten Zweig.
++        val custom=CustomSkinRuntime.style(themeId)
++        val standard=V2150StandardSkins.get(themeId)?:custom?.skin?:
++            if(de.epimediahub.app.customskin.CustomSkinIds.claimsCustom(themeId))V2150StandardSkins.get("default") else null
+         if(standard!=null) {
+             CompositionLocalProvider(LocalV2150StandardSkin provides standard) {
+-                Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(standard.top,standard.middle,standard.bottom)))) {
+-                    content()
++                Box(Modifier.fillMaxSize().v2200PremiumBackdrop(standard)) {
++                    if(custom==null)content() else CustomSkinTextScale(custom.textFactor){content()}
+                 }
+             }
+         } else Box(Modifier.fillMaxSize().background(Color(0xFF05080D))) {
+@@ -97,13 +100,14 @@ fun GlassPanel(
+     modifier: Modifier = Modifier,
+     content: @Composable BoxScope.() -> Unit
+ ) {
+-    val shape = RoundedCornerShape(20.dp)
++    val shape = RoundedCornerShape(customCorner(20.dp))
++    val standard=LocalV2150StandardSkin.current
+     Box(
+         modifier
+             .clip(shape)
+             .background(
+                 Brush.linearGradient(
+-                    listOf(Color(0xEE111821), Color(0xEA0A1017))
++                    standard?.let{listOf(it.tileStart,it.tileEnd)}?:listOf(Color(0xEE111821), Color(0xEA0A1017))
+                 )
+             )
+             .border(1.dp, Color.White.copy(.085f), shape),
+@@ -131,7 +135,8 @@ fun FocusCard(
+         ),
+         label = "focusScale"
+     )
+-    val shape = RoundedCornerShape(18.dp)
++    val shape = RoundedCornerShape(customCorner(18.dp))
++    val standard=LocalV2150StandardSkin.current
+ 
+     Box(
+         modifier
+@@ -144,15 +149,15 @@ fun FocusCard(
+             .background(
+                 Brush.linearGradient(
+                     if (focused) {
+-                        listOf(Color(0xF2232C37), Color(0xF20D141C))
++                        standard?.let{listOf(v2200FocusFill(it,accent),it.tileEnd.copy(alpha=1f))}?:listOf(Color(0xF2232C37), Color(0xF20D141C))
+                     } else {
+-                        listOf(Color(0xE9141B24), Color(0xE70A1017))
++                        standard?.let{listOf(it.tileStart,it.tileEnd)}?:listOf(Color(0xE9141B24), Color(0xE70A1017))
+                     }
+                 )
+             )
+             .border(
+                 if (focused) 3.dp else 1.dp,
+-                if (focused) Color.White else Color.White.copy(.09f),
++                if (focused) standard?.focusRing?:standard?.accent?:Color.White else Color.White.copy(.09f),
+                 shape
+             )
+             .v114FocusRing().clickable(onClick = onClick)
+diff --git a/app/src/main/java/de/epimediahub/app/ui/CustomSkinController.kt b/app/src/main/java/de/epimediahub/app/ui/CustomSkinController.kt
+new file mode 100644
+index 0000000000000000000000000000000000000000..8130c38c4b8b6040aec287c1a3679598ca1ce209
+--- /dev/null
++++ b/app/src/main/java/de/epimediahub/app/ui/CustomSkinController.kt
+@@ -0,0 +1,84 @@
++package de.epimediahub.app.ui
++
++import android.content.Context
++import de.epimediahub.app.customskin.*
++import de.epimediahub.app.data.SetupCodeProvisioning
++import de.epimediahub.app.model.ThemeCatalog
++import kotlinx.coroutines.CoroutineDispatcher
++import kotlinx.coroutines.CoroutineScope
++import kotlinx.coroutines.Dispatchers
++import kotlinx.coroutines.delay
++import kotlinx.coroutines.flow.MutableStateFlow
++import kotlinx.coroutines.flow.StateFlow
++import kotlinx.coroutines.launch
++import kotlinx.coroutines.withContext
++import kotlinx.coroutines.sync.Mutex
++import kotlinx.coroutines.sync.withLock
++
++/**
++ * Verbindet den Speicher der Kunden-Skins mit MainViewModel. Netz und Dateien laufen auf IO, Zustand auf Main.
++ * Private Skins, Freigaben und deren Auswahl fasst diese Klasse nicht an.
++ */
++internal class CustomSkinController(
++    private val store: CustomSkinStore,
++    private val scope: CoroutineScope,
++    private val io: CoroutineDispatcher,
++    private val catalog: () -> ThemeCatalog?,
++    private val shownId: () -> String,
++    private val savedId: () -> String,
++    private val saveId: (String) -> Unit,
++    private val apply: (ThemeCatalog, String) -> Unit
++) {
++    private val _state = MutableStateFlow(CustomSkinState.UNKNOWN)
++    val state: StateFlow<CustomSkinState> = _state
++
++    private val serial = Mutex()
++    init { scope.launch { serial.withLock { publish(withContext(io) { store.cached() }) } } }
++
++    /** Laeuft, solange die App sichtbar ist: sofort, dann alle 5 min; ein Kopplungswechsel faellt nach hoechstens 1 min auf. */
++    suspend fun keepFresh() {
++        while (true) {
++            serial.withLock { publish(withContext(io) { store.refresh() }) }
++            for (minute in 1..5) { delay(60_000L); if (withContext(io) { store.sessionChanged() }) break }
++        }
++    }
++
++    private fun publish(next: CustomSkinState) {
++        _state.value = next
++        CustomSkinRuntime.publish(next.skins)
++        val saved = savedId(); val shown = shownId()
++        val missing = CustomSkinIds.claimsCustom(saved) && CustomSkinRuntime.style(saved) == null
++        if (missing && next.confirmed) saveId(DEFAULT)
++        val target = when {
++            CustomSkinIds.claimsCustom(saved) && !missing -> saved                          // Auswahl nach dem Start wiederherstellen
++            CustomSkinIds.claimsCustom(shown) && CustomSkinRuntime.style(shown) == null -> DEFAULT
++            else -> shown                                                                   // Standard und privat bleiben, wie sie sind
++        }
++        catalog()?.let { apply(CustomSkinRuntime.merge(it), target) }
++    }
++
++    /** Ergebnis kommt auf Main zurueck. Ein neues Design wird gleich ausgewaehlt. */
++    fun save(old: CustomSkinManifest?, design: CustomSkinDesign, requestId: String, done: (CustomSkinProblem?) -> Unit) {
++        scope.launch {
++            serial.withLock {
++                val change = withContext(io) { if (old == null) store.create(design, requestId) else store.update(old, design) }
++                if (change.problem == null && old == null && change.id != null && change.state.skins.any { it.id == change.id }) saveId(change.id)
++                publish(change.state); done(change.problem)
++            }
++        }
++    }
++
++    fun delete(id: String, done: (CustomSkinProblem?) -> Unit) {
++        scope.launch { serial.withLock { val change = withContext(io) { store.delete(id) }; publish(change.state); done(change.problem) } }
++    }
++
++    companion object {
++        const val DEFAULT = "default"
++        fun create(context: Context, scope: CoroutineScope, catalog: () -> ThemeCatalog?, shownId: () -> String, savedId: () -> String,
++                   saveId: (String) -> Unit, apply: (ThemeCatalog, String) -> Unit): CustomSkinController {
++            val app = context.applicationContext
++            val store = CustomSkinStore(CustomSkinCache(app.noBackupFilesDir), CustomSkinHttp(SetupCodeProvisioning.PRODUCTION_BASE_URL)) { SetupCodeProvisioning.sessionToken(app) }
++            return CustomSkinController(store, scope, Dispatchers.IO, catalog, shownId, savedId, saveId, apply)
++        }
++    }
++}
+diff --git a/app/src/main/java/de/epimediahub/app/ui/CustomSkinRuntime.kt b/app/src/main/java/de/epimediahub/app/ui/CustomSkinRuntime.kt
+new file mode 100644
+index 0000000000000000000000000000000000000000..5208b42b7703e36e8f1e3278cb2c35a092eef713
+--- /dev/null
++++ b/app/src/main/java/de/epimediahub/app/ui/CustomSkinRuntime.kt
+@@ -0,0 +1,75 @@
++package de.epimediahub.app.ui
++
++import androidx.compose.runtime.Composable
++import androidx.compose.runtime.CompositionLocalProvider
++import androidx.compose.runtime.getValue
++import androidx.compose.runtime.mutableStateOf
++import androidx.compose.runtime.remember
++import androidx.compose.runtime.setValue
++import androidx.compose.ui.graphics.Color
++import androidx.compose.ui.graphics.toArgb
++import androidx.compose.ui.platform.LocalDensity
++import androidx.compose.ui.unit.Density
++import androidx.compose.ui.unit.Dp
++import de.epimediahub.app.customskin.*
++import de.epimediahub.app.model.ThemeCatalog
++import de.epimediahub.app.model.ThemeGroup
++import de.epimediahub.app.model.ThemeInfo
++
++/** Ein geprueftes Kundendesign, uebersetzt in die Palette, die der oeffentliche Renderer schon kennt. */
++internal class CustomSkinStyle(val manifest: CustomSkinManifest, val skin: V2150StandardSkin, val textFactor: Float, val accentAdjusted: Boolean) {
++    companion object {
++        private fun source(id: String): CustomSkinSource {
++            val s = V2150StandardSkins.get(id) ?: V2150StandardSkins.all.first()
++            return CustomSkinSource(s.top.toArgb(), s.middle.toArgb(), s.bottom.toArgb(), s.tileStart.toArgb(), s.tileEnd.toArgb())
++        }
++
++        fun of(m: CustomSkinManifest): CustomSkinStyle {
++            val d = m.design
++            val c = CustomSkinPalette.derive(d.accent, source(d.background), source(d.baseSkin))
++            val skin = V2150StandardSkin(m.id, d.label, Color(c.accent), Color(c.top), Color(c.middle), Color(c.bottom), Color(c.tileStart), Color(c.tileEnd),
++                motif = d.background, focusFill = Color(c.focusFill), focusRing = Color(c.focusRing), cornerFactor = d.tile.cornerFactor)
++            return CustomSkinStyle(m, skin, d.text.factor, c.accentAdjusted)
++        }
++    }
++}
++
++/** Die Designs dieses Geraets. Beschrieben wird das nur auf dem Hauptthread durch CustomSkinController. */
++internal object CustomSkinRuntime {
++    private var styles by mutableStateOf<Map<String, CustomSkinStyle>>(emptyMap())
++    fun style(id: String): CustomSkinStyle? = styles[id]
++    fun displayName(id: String): String = styles[id]?.manifest?.design?.displayName.orEmpty()
++    fun publish(skins: List<CustomSkinManifest>) {
++        val old = styles
++        styles = skins.associate { m -> m.id to (old[m.id]?.takeIf { it.manifest == m } ?: CustomSkinStyle.of(m)) }
++    }
++
++    /**
++     * Haengt die Designs an den Katalog. family bleibt immer false, der Akzent ist der tatsaechlich benutzte.
++     * Kein vorhandener Eintrag wird ueberschrieben; fremde Eintraege mit unserem Praefix werden entfernt.
++     */
++    fun merge(base: ThemeCatalog): ThemeCatalog {
++        val kept = base.themes.filterKeys { !CustomSkinIds.claimsCustom(it) }
++        val mine = styles.values.associate { s ->
++            s.manifest.id to ThemeInfo(s.manifest.id, s.manifest.design.label, GROUP, CustomSkinCodec.hex(s.skin.accent.toArgb()), family = false)
++        }
++        val groups = base.groups.filter { it.id != GROUP }.map { g -> g.copy(themes = g.themes.filterNot(CustomSkinIds::claimsCustom)) }
++        return ThemeCatalog(if (mine.isEmpty()) groups else groups + ThemeGroup(GROUP, "Meine Skins", mine.keys.toList()), kept + mine)
++    }
++
++    const val GROUP = "my_skins"
++}
++
++/** Eckenradius folgt der gewaehlten Kachelform. Ohne Kunden-Skin unveraendert. */
++@Composable
++internal fun customCorner(base: Dp): Dp = base * (LocalV2150StandardSkin.current?.cornerFactor ?: 1f)
++
++/** Schriftstufe zusaetzlich zur Systemeinstellung, zusammen hoechstens 1,3. Eine groessere Systemschrift wird nie verkleinert. */
++internal fun customFontScale(system: Float, factor: Float): Float = maxOf(system, minOf(system * factor, 1.3f))
++
++@Composable
++internal fun CustomSkinTextScale(factor: Float, content: @Composable () -> Unit) {
++    val density = LocalDensity.current
++    val scaled = remember(density, factor) { Density(density.density, customFontScale(density.fontScale, factor)) }
++    CompositionLocalProvider(LocalDensity provides scaled, content = content)
++}
+diff --git a/app/src/main/java/de/epimediahub/app/ui/CustomSkinUi.kt b/app/src/main/java/de/epimediahub/app/ui/CustomSkinUi.kt
+new file mode 100644
+index 0000000000000000000000000000000000000000..b9d303d4e7eda31cd69cadd92a62051fbf9e4764
+--- /dev/null
++++ b/app/src/main/java/de/epimediahub/app/ui/CustomSkinUi.kt
+@@ -0,0 +1,202 @@
++package de.epimediahub.app.ui
++
++import androidx.activity.compose.BackHandler
++import androidx.compose.foundation.background
++import androidx.compose.foundation.border
++import androidx.compose.foundation.clickable
++import androidx.compose.foundation.layout.*
++import androidx.compose.foundation.lazy.LazyListScope
++import androidx.compose.foundation.lazy.items
++import androidx.compose.foundation.rememberScrollState
++import androidx.compose.foundation.shape.RoundedCornerShape
++import androidx.compose.foundation.verticalScroll
++import androidx.compose.material3.*
++import androidx.compose.runtime.*
++import androidx.compose.ui.Alignment
++import androidx.compose.ui.Modifier
++import androidx.compose.ui.draw.clip
++import androidx.compose.ui.focus.FocusRequester
++import androidx.compose.ui.focus.focusRequester
++import androidx.compose.ui.graphics.Brush
++import androidx.compose.ui.graphics.Color
++import androidx.compose.ui.platform.testTag
++import androidx.compose.ui.semantics.contentDescription
++import androidx.compose.ui.semantics.selected
++import androidx.compose.ui.semantics.semantics
++import androidx.compose.ui.text.font.FontWeight
++import androidx.compose.ui.text.style.TextOverflow
++import androidx.compose.ui.unit.dp
++import androidx.compose.ui.unit.sp
++import de.epimediahub.app.R
++import de.epimediahub.app.customskin.*
++import java.util.UUID
++
++/** old == null: neues Design. */
++internal data class CustomSkinTarget(val old: CustomSkinManifest?, val requestId: String = UUID.randomUUID().toString())
++
++internal object CustomSkinChoices {
++    /** Zwoelf Farben, die sich mit der Fernbedienung schnell waehlen lassen. Technisch ist jede Farbe erlaubt. */
++    val accents = listOf(
++        0x55C6FF to "Himmelblau", 0x3D7BFF to "Königsblau", 0x2ED3B7 to "Türkis", 0x4CD964 to "Grün", 0xB6E34B to "Limette", 0xFFD54A to "Gelb",
++        0xFF9F43 to "Orange", 0xFF5A5F to "Rot", 0xFF6FB5 to "Pink", 0xB98CFF to "Violett", 0xD9B98A to "Sand", 0xE6EDF5 to "Silber")
++    val tiles = listOf(CustomSkinTile.SQUARE to "Eckig", CustomSkinTile.SOFT to "Leicht rund", CustomSkinTile.ROUNDED to "Rund")
++    val texts = listOf(CustomSkinText.NORMAL to "Normal", CustomSkinText.LARGE to "Groß", CustomSkinText.XLARGE to "Sehr groß")
++    fun start(existing: Int) = CustomSkinDesign(CustomSkinRules.clean(epiText("Mein Design") + " " + (existing + 1)), "epi_blue", 0x55C6FF, "epi_blue", CustomSkinTile.ROUNDED, CustomSkinText.NORMAL)
++    fun message(p: CustomSkinProblem): String = when (p) {
++        CustomSkinProblem.OFFLINE -> "Speichern braucht eine Internetverbindung. Bitte versuche es noch einmal."
++        CustomSkinProblem.LIMIT -> "Du hast schon die höchste Zahl an Designs. Lösche zuerst eines."
++        CustomSkinProblem.CONFLICT -> "Dieses Design wurde inzwischen geändert. Bitte öffne es neu."
++        CustomSkinProblem.GONE -> "Dieses Design gibt es nicht mehr."
++        CustomSkinProblem.RATE -> "Zu viele Änderungen in kurzer Zeit. Bitte warte etwas."
++        CustomSkinProblem.NOT_ALLOWED -> "Eigene Designs sind auf diesem Gerät gerade nicht verfügbar."
++        CustomSkinProblem.INVALID -> "Bitte gib einen Namen mit höchstens 24 Zeichen ein."
++    }
++}
++
++/** Text direkt auf dem Hintergrund steht immer weiss auf dunkler Flaeche: Die Wellen der Motive koennen sehr hell sein. */
++@Composable
++private fun OnBackdrop(content: @Composable () -> Unit) {
++    Box(Modifier.background(Color(0xB3050A12), RoundedCornerShape(7.dp)).padding(horizontal = 9.dp, vertical = 4.dp)) { content() }
++}
++
++/** Zeigt dieselben Farben, Formen und Schriftstufen, die danach in der App erscheinen. */
++@Composable
++internal fun CustomSkinPreview(style: CustomSkinStyle, modifier: Modifier = Modifier) {
++    val s = style.skin; val d = style.manifest.design
++    CompositionLocalProvider(LocalV2150StandardSkin provides s) {
++        CustomSkinTextScale(style.textFactor) {
++            Column(modifier.clip(RoundedCornerShape(14.dp)).v2200PremiumBackdrop(s).padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
++                OnBackdrop { Text(d.displayName.ifEmpty { d.label }, color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis) }
++                Row(Modifier.fillMaxWidth().weight(1f), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
++                    for (focused in listOf(true, false, false)) {
++                        val shape = RoundedCornerShape(customCorner(14.dp))
++                        Column(Modifier.weight(1f).fillMaxHeight().clip(shape)
++                            .background(Brush.linearGradient(listOf(if (focused) v2200FocusFill(s, s.accent) else s.tileStart, s.tileEnd)))
++                            .border(if (focused) 3.dp else 1.dp, if (focused) s.focusRing ?: s.accent else Color.White.copy(alpha = .12f), shape).padding(10.dp),
++                            verticalArrangement = Arrangement.Bottom) {
++                            Box(Modifier.width(26.dp).height(4.dp).background(s.accent, RoundedCornerShape(2.dp)))
++                            Spacer(Modifier.height(6.dp))
++                            Text(epiText(if (focused) "Ausgewählt" else "Kachel"), color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
++                        }
++                    }
++                }
++            }
++        }
++    }
++}
++
++/** Eigener Abschnitt "Meine Skins". Standard- und private Abschnitte bleiben unberuehrt. */
++internal fun LazyListScope.customSkinSection(state: CustomSkinState, activeId: String, isTv: Boolean, onEdit: (CustomSkinTarget) -> Unit, onSelect: (String) -> Unit) {
++    if (!state.offered) return
++    item(key = "custom-heading") {
++        Text(epiText("MEINE SKINS"), color = Color.White.copy(alpha = .85f), fontSize = if (isTv) 15.sp else 12.sp, fontWeight = FontWeight.Black, letterSpacing = 1.sp,
++            modifier = Modifier.padding(top = 11.dp, bottom = 3.dp))
++    }
++    items(state.skins, key = { it.id }) { m ->
++        val style = CustomSkinRuntime.style(m.id)
++        if (style != null) Row(Modifier.fillMaxWidth().height(if (isTv) 132.dp else 112.dp), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
++            val active = m.id == activeId
++            Box(Modifier.weight(1f).fillMaxHeight().testTag("custom-skin-" + m.id).clip(RoundedCornerShape(14.dp))
++                .border(if (active) 3.dp else 1.dp, if (active) style.skin.accent else Color.White.copy(alpha = .2f), RoundedCornerShape(14.dp))
++                .v114FocusRing().semantics { selected = active }.clickable { onSelect(m.id) }) {
++                CustomSkinPreview(style, Modifier.fillMaxSize())
++                if (active) Box(Modifier.align(Alignment.TopEnd).padding(14.dp)) { OnBackdrop { Text("✓ " + epiText("Aktiv"), color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.Bold) } }
++            }
++            OutlinedButton(onClick = { onEdit(CustomSkinTarget(m)) }, modifier = Modifier.v114FocusRing().testTag("custom-edit-" + m.id)) { Text(epiText("Bearbeiten"), color = Color.White) }
++        }
++    }
++    item(key = "custom-new") {
++        if (state.skins.size < state.limit) OutlinedButton(onClick = { onEdit(CustomSkinTarget(null)) }, modifier = Modifier.v114FocusRing().testTag("custom-new")) { Text(epiText("Eigenes Design erstellen"), color = Color.White) }
++        else Text(epiText(CustomSkinChoices.message(CustomSkinProblem.LIMIT)), color = Color.White.copy(alpha = .75f), fontSize = 13.sp)
++    }
++}
++
++/** Grosse, klar beschriftete Auswahlknoepfe. Der gewaehlte traegt ein Haekchen, nicht nur eine andere Farbe. */
++@Composable
++private fun <T> ChoiceRow(title: String, options: List<Pair<T, String>>, chosen: T, perRow: Int, swatch: ((T) -> Color)? = null, onChoose: (T) -> Unit) {
++    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
++        Text(epiText(title), color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.Bold)
++        for (line in options.chunked(perRow)) Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
++            for ((value, name) in line) {
++                val active = value == chosen; val text = epiText(name); val shape = RoundedCornerShape(10.dp)
++                Row(Modifier.weight(1f).heightIn(min = 48.dp).clip(shape).background(Color(0xF0141D2A))
++                    .border(if (active) 2.dp else 1.dp, Color.White.copy(alpha = if (active) .9f else .18f), shape)
++                    .v114FocusRing().semantics { contentDescription = text; selected = active }.clickable { onChoose(value) }.padding(horizontal = 10.dp, vertical = 8.dp),
++                    verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
++                    if (swatch != null) Box(Modifier.size(20.dp).background(swatch(value), RoundedCornerShape(5.dp)))
++                    Text((if (active) "✓ " else "") + text, color = Color.White, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
++                }
++            }
++            repeat(perRow - line.size) { Spacer(Modifier.weight(1f)) }
++        }
++    }
++}
++
++@Composable
++internal fun CustomSkinEditor(controller: CustomSkinController, target: CustomSkinTarget, isTv: Boolean, onClose: () -> Unit) {
++    val before = remember(target) { target.old?.design ?: CustomSkinChoices.start(controller.state.value.skins.size) }
++    var design by remember(target) { mutableStateOf(before) }
++    var busy by remember(target) { mutableStateOf(false) }
++    var problem by remember(target) { mutableStateOf<CustomSkinProblem?>(null) }
++    var question by remember(target) { mutableStateOf("") }
++    val first = remember { FocusRequester() }
++    val close: () -> Unit = { if (!busy) { if (design == before) onClose() else question = "discard" } }
++    fun finish(p: CustomSkinProblem?) { busy = false; if (p == null) onClose() else problem = p }
++    val style = remember(design) { CustomSkinStyle.of(CustomSkinManifest(target.old?.id ?: DRAFT_ID, target.old?.revision ?: 1, design)) }
++    BackHandler(onBack = close)
++    LaunchedEffect(target) { runCatching { first.requestFocus() } }
++
++    val preview: @Composable (Modifier) -> Unit = { m ->
++        Column(m, verticalArrangement = Arrangement.spacedBy(8.dp)) {
++            CustomSkinPreview(style, Modifier.fillMaxWidth().height(if (isTv) 230.dp else 170.dp))
++            if (style.accentAdjusted) Text(epiText("Deine Farbe wurde etwas aufgehellt, damit alles gut lesbar bleibt."), color = Color(0xFFC9D8E9), fontSize = 13.sp)
++        }
++    }
++    val options: @Composable (Modifier) -> Unit = { m ->
++        Column(m.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(14.dp)) {
++            Box(Modifier.focusRequester(first)) {
++                ChoiceRow("Akzentfarbe", (if (CustomSkinChoices.accents.any { it.first == before.accent }) emptyList() else listOf(before.accent to "Bisherige Farbe")) + CustomSkinChoices.accents,
++                    design.accent, if (isTv) 4 else 2, { Color(0xFF000000 or it.toLong()) }) { design = design.copy(accent = it) }
++            }
++            ChoiceRow("Hintergrund", V2150StandardSkins.all.map { it.id to it.label }, design.background, if (isTv) 3 else 2, { V2150StandardSkins.get(it)?.accent ?: Color.White }) { design = design.copy(background = it, baseSkin = it) }
++            ChoiceRow("Kachelform", CustomSkinChoices.tiles, design.tile, 3) { design = design.copy(tile = it) }
++            ChoiceRow("Schriftgröße", CustomSkinChoices.texts, design.text, 3) { design = design.copy(text = it) }
++            CustomSkinField("Name des Designs", design.label) { design = design.copy(label = it) }
++            CustomSkinField("Dein Anzeigename (freiwillig)", design.displayName) { design = design.copy(displayName = it) }
++            problem?.let { Text(epiText(CustomSkinChoices.message(it)), color = Color(0xFFFFB4AB), fontSize = 14.sp, modifier = Modifier.testTag("custom-problem")) }
++            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
++                Button(enabled = !busy, modifier = Modifier.v114FocusRing().testTag("custom-save"), onClick = {
++                    val clean = design.copy(label = CustomSkinRules.clean(design.label), displayName = CustomSkinRules.clean(design.displayName))
++                    if (!CustomSkinRules.valid(clean)) problem = CustomSkinProblem.INVALID
++                    else { busy = true; problem = null; controller.save(target.old, clean, target.requestId, ::finish) }
++                }) { Text(epiText(if (busy) "Wird gespeichert …" else "Speichern")) }
++                TextButton(onClick = close, modifier = Modifier.v114FocusRing()) { Text(epiText("Abbrechen"), color = Color.White) }
++                if (target.old != null) TextButton(enabled = !busy, onClick = { question = "delete" }, modifier = Modifier.v114FocusRing().testTag("custom-delete")) { Text(epiText("Löschen"), color = Color(0xFFFFB4AB)) }
++            }
++            Spacer(Modifier.height(20.dp))
++        }
++    }
++    Column(Modifier.fillMaxSize()) {
++        EpiTopBar(epiText(if (target.old == null) "EIGENES DESIGN" else "DESIGN BEARBEITEN"), R.drawable.brand_header, close)
++        if (isTv) Row(Modifier.fillMaxSize().padding(horizontal = 44.dp, vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(28.dp)) { preview(Modifier.weight(1f)); options(Modifier.weight(1.35f).fillMaxHeight()) }
++        else Column(Modifier.fillMaxSize().padding(horizontal = 12.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) { preview(Modifier.fillMaxWidth()); options(Modifier.weight(1f).fillMaxWidth()) }
++    }
++    if (question.isNotEmpty()) {
++        val deleting = question == "delete"
++        AlertDialog(onDismissRequest = { question = "" },
++            title = { Text(epiText(if (deleting) "Design löschen?" else "Änderungen verwerfen?")) },
++            text = { Text(epiText(if (deleting) "Das Design wird gelöscht. Ist es gerade aktiv, erscheint wieder Epi Blue." else "Deine letzten Änderungen sind noch nicht gespeichert.")) },
++            confirmButton = { Button(modifier = Modifier.v114FocusRing(), onClick = {
++                question = ""
++                if (deleting) { busy = true; problem = null; controller.delete(target.old!!.id, ::finish) } else onClose()
++            }) { Text(epiText(if (deleting) "Löschen" else "Verwerfen")) } },
++            dismissButton = { TextButton(modifier = Modifier.v114FocusRing(), onClick = { question = "" }) { Text(epiText("Abbrechen")) } })
++    }
++}
++
++private const val DRAFT_ID = "custom_00000000-0000-4000-8000-000000000000"
++
++@Composable
++private fun CustomSkinField(title: String, value: String, onChange: (String) -> Unit) {
++    OutlinedTextField(value = value, onValueChange = { onChange(it.replace("\n", "").take(48)) }, singleLine = true, label = { Text(epiText(title)) }, modifier = Modifier.fillMaxWidth().v114FocusRing())
++}
+diff --git a/app/src/main/java/de/epimediahub/app/ui/ParityScreens.kt b/app/src/main/java/de/epimediahub/app/ui/ParityScreens.kt
+index e09983fa62f20c831d7d36e43819814e2748ca28..095f4d8c8c90645af560afae3339d257bbf3b908 100644
+--- a/app/src/main/java/de/epimediahub/app/ui/ParityScreens.kt
++++ b/app/src/main/java/de/epimediahub/app/ui/ParityScreens.kt
+@@ -388,7 +388,7 @@ private fun ParityDirectoryCard(
+     val shape = RoundedCornerShape(20.dp)
+     Column(
+         modifier.heightIn(min = 150.dp).onFocusChanged { focused = it.isFocused }
+-            .background(Color(0xAE0B1624), shape)
++            .background(v2200PanelColor(Color(0xAE0B1624),.84f), shape)
+             .border(if (focused) 2.dp else 1.dp, if (focused) accent else Color.White.copy(.10f), shape)
+             .v114FocusRing().clickable(onClick = onClick).padding(18.dp),
+         verticalArrangement = Arrangement.SpaceBetween
+@@ -413,7 +413,7 @@ private fun ParityProviderRow(
+     val shape = RoundedCornerShape(16.dp)
+     Row(
+         modifier.fillMaxWidth().onFocusChanged { focused = it.isFocused }
+-            .background(if (focused) accent.copy(.18f) else Color(0xAE0B1624), shape)
++            .background(if (focused) accent.copy(.18f) else v2200PanelColor(Color(0xAE0B1624),.84f), shape)
+             .border(if (focused) 2.dp else 1.dp, if (focused) accent else Color.White.copy(.09f), shape)
+             .v114FocusRing().clickable(onClick = onClick).padding(15.dp),
+         verticalAlignment = Alignment.CenterVertically
+@@ -454,7 +454,7 @@ private fun V042MediathekCard(
+             .height(if (isTv) 344.dp else 318.dp)
+             .onFocusChanged { focused = it.isFocused }
+             
+-            .background(if (focused) accent.copy(.15f) else Color(0xF20A1420), shape)
++            .background(if (focused) accent.copy(.15f) else v2200PanelColor(Color(0xF20A1420),.90f), shape)
+             .border(if (focused) 2.dp else 1.dp, if (focused) accent else Color.White.copy(.14f), shape)
+             .v114FocusRing().clickable(onClick = onClick)
+     ) {
+diff --git a/app/src/main/java/de/epimediahub/app/ui/Screens.kt b/app/src/main/java/de/epimediahub/app/ui/Screens.kt
+index d6f377e67078dc0192de8077430ae44008414c6c..816f03348cf643f66fa73c80aa8580370942b862 100644
+--- a/app/src/main/java/de/epimediahub/app/ui/Screens.kt
++++ b/app/src/main/java/de/epimediahub/app/ui/Screens.kt
+@@ -522,192 +522,8 @@ fun PlaylistsScreen(vm: MainViewModel, accent: Color) {
+ }
+ 
+ @Composable
+-fun SettingsScreen(vm: MainViewModel, accent: Color) {
+-    val u by vm.ui.collectAsState()
+-    val mode = V1100SimplePreferences.observe()
+-    val smart = V1100SimplePreferences.observeSmart()
+-    val sport=V1102Options.observe("sport")
+-    val ondemand=V1102Options.observe("ondemand")
+-    var smartMenu by remember { mutableStateOf(false) }
+-    var languageMenu by remember{mutableStateOf(false)}
+-    if(languageMenu)V2110LanguagePicker(accent,mode.enabled,false){languageMenu=false}
+-    val modeContext = androidx.compose.ui.platform.LocalContext.current
+-    val epgProfile=u.active
+-    var epgCountry by remember(epgProfile){
+-        mutableStateOf(epgProfile?.let{V2003EpgCountry.get(modeContext,it)})
+-    }
+-    val care=LocalV2100Care.current.panel
+-    val memoryKey = "settings-1.1.7"
+-    val state = rememberLazyListState()
+-    val requesters = remember { List(12) { FocusRequester() } }
+-    val remembered = V111MenuMemory.index(memoryKey).coerceIn(0, 11)
+-    BackHandler { vm.back() }
+-    if (smartMenu) V1107SmartFunctionsDialog(
+-        smart = smart, sport = sport, demand = ondemand,
+-        epgCountry=epgCountry,epgPlaylist=epgProfile?.name.orEmpty(),
+-        onEpgCountry={
+-            epgProfile?.takeIf{de.epimediahub.app.data.V2100RemoteState.current.technicalLock!=true}?.let{profile->
+-                val next=V2003EpgCountry.next(epgCountry?:V2003EpgCountry.AUTO)
+-                vm.v2003SetEpgCountry(profile,next)
+-                epgCountry=next
+-            }
+-        },
+-        onStream = { V1100SimplePreferences.setSmartEnabled(modeContext,!smart) },
+-        onSport = { V1102Options.set(modeContext,"sport",!sport) },
+-        onDemand = { V1102Options.set(modeContext,"ondemand",!ondemand) },
+-        onRefresh = { vm.v1108WarmCatalogue(force=true) },
+-        onClose = { smartMenu = false }
+-    )
+-
+-    LaunchedEffect(Unit) {
+-        state.scrollToItem(remembered)
+-        delay(70L)
+-        runCatching { requesters[remembered].requestFocus() }
+-    }
+-
+-    fun rememberedModifier(index: Int): Modifier =
+-        Modifier
+-            .then(if (index == remembered) Modifier.focusRequester(requesters[index]) else Modifier)
+-            .onFocusChanged {
+-                if (it.isFocused) V111MenuMemory.remember(memoryKey, index, index.toString())
+-            }
+-
+-    Column(Modifier.fillMaxSize().background(Color(0xB30B1421))) {
+-        EpiTopBar(epiText("EINSTELLUNGEN"), R.drawable.brand_header, { vm.back() }) {
+-            TextButton(onClick={languageMenu=true},modifier=Modifier.v114FocusRing()){Text(epiText("Sprache")+" · "+V2110Language.nativeName,color=Color.White)}
+-        }
+-        LazyColumn(
+-            state = state,
+-            modifier = Modifier.fillMaxSize().padding(16.dp),
+-            verticalArrangement = Arrangement.spacedBy(12.dp)
+-        ) {
+-            item {
+-                FocusCard(
+-                    epiText("Seniorenmodus")+" · "+epiText(if(mode.enabled) "Ein" else "Aus"),
+-                    epiText(if(mode.managed) "Im Dashboard festgelegt" else "Große Tasten und eine Zeile pro Sender"),
+-                    R.drawable.icon_settings,
+-                    accent = accent,
+-                    modifier = rememberedModifier(0),
+-                    onClick = {
+-                        if (!mode.managed) V1100SimplePreferences.setEnabled(modeContext, !mode.enabled)
+-                    }
+-                )
+-            }
+-            item {
+-                FocusCard(
+-                    epiText("EpiMediaHub Smart-Funktionen"),
+-                    if(de.epimediahub.app.data.V2100RemoteState.current.technicalLock==true) epiText("Vom Support verwaltet")
+-                    else epiText("{active} von 3 aktiv · Einstellungen öffnen").replace("{active}",listOf(smart,sport,ondemand).count{it}.toString()),
+-                    R.drawable.icon_settings, accent = accent,
+-                    modifier = rememberedModifier(1),
+-                    onClick = { smartMenu = true }
+-                )
+-            }
+-            item {
+-                FocusCard("EpiGuide",epiText("Interaktive Anleitung · Bedienung und Funktionen"),R.drawable.icon_live,accent=accent,
+-                    modifier=rememberedModifier(2),onClick={V1102Options.request(modeContext)})
+-            }
+-            item {
+-                FocusCard(
+-                    epiText("Skin / Design"),
+-                    u.themeCatalog?.themes?.get(u.themeId)?.label.orEmpty(),
+-                    R.drawable.icon_settings,
+-                    accent = accent,
+-                    modifier = rememberedModifier(3),
+-                    onClick = { vm.navigate(Screen.Themes) }
+-                )
+-            }
+-            item {
+-                FocusCard(
+-                    epiText("Playlists verwalten"),
+-                    epiText("Gespeicherte Playlists: {count}").replace("{count}",u.playlists.size.toString()),
+-                    R.drawable.icon_playlist,
+-                    accent = accent,
+-                    modifier = rememberedModifier(4),
+-                    onClick = { vm.navigate(Screen.Playlists) }
+-                )
+-            }
+-            item {
+-                FocusCard(
+-                    epiText("Kategorien verwalten"),
+-                    epiText("Live TV · Filme · Serien"),
+-                    R.drawable.icon_live,
+-                    accent = accent,
+-                    modifier = rememberedModifier(5),
+-                    onClick = { vm.navigate(Screen.CategorySettings) }
+-                )
+-            }
+-            item {
+-                V081WeatherSettingsCard(
+-                    accent,
+-                    modifier = rememberedModifier(6)
+-                )
+-            }
+-            item {
+-                FocusCard(
+-                    epiText("Gerät & Dashboard"),
+-                    if (u.webAdminRunning) epiText("Aktiv")+" · "+u.webAdminUrl else epiText("Kopplung · Websetup · Fernverwaltung"),
+-                    R.drawable.icon_playlist,
+-                    accent = accent,
+-                    modifier = rememberedModifier(7),
+-                    onClick = { vm.navigate(Screen.WebAdmin) }
+-                )
+-            }
+-            item {
+-                FocusCard(
+-                    epiText("Bevorzugte Audiosprache"),
+-                    lang(u.preferredAudioLanguage),
+-                    R.drawable.icon_settings,
+-                    accent = accent,
+-                    modifier = rememberedModifier(8),
+-                    onClick = { vm.setAudioLanguage(nextAudio(u.preferredAudioLanguage)) }
+-                )
+-            }
+-            item {
+-                FocusCard(
+-                    epiText("Bevorzugte Untertitelsprache"),
+-                    lang(u.preferredSubtitleLanguage),
+-                    R.drawable.icon_settings,
+-                    accent = accent,
+-                    modifier = rememberedModifier(9),
+-                    onClick = { vm.setSubtitleLanguage(nextSub(u.preferredSubtitleLanguage)) }
+-                )
+-            }
+-            item {
+-                FocusCard(
+-                    epiText("App-Update"),
+-                    epiText("Automatisch alle 24h oder jetzt manuell prüfen"),
+-                    R.drawable.icon_settings,
+-                    accent = accent,
+-                    modifier = rememberedModifier(10),
+-                    onClick = { vm.navigate(Screen.Updates) }
+-                )
+-            }
+-            item {
+-                FocusCard(epiText("Kindersicherung & PIN"), epiText(if(u.parentalSettings.hasPin) "18+-Schutz · optionale Menüsperre" else "Eigene vierstellige PIN festlegen"),
+-                    R.drawable.icon_settings, accent = accent, modifier = rememberedModifier(11),
+-                    onClick = { vm.navigate(Screen.ParentalSettings) })
+-            }
+-            if(care!=null) item {
+-                FocusCard("EpiCare · "+v2100HelpLabel(),v2100ReportLabel(),R.drawable.icon_settings,
+-                    accent=accent,onClick=care)
+-            }
+-            item {
+-                V163BootSettingsCard(accent)
+-            }
+-            item {
+-                GlassPanel(Modifier.fillMaxWidth()) {
+-                    Column(Modifier.padding(20.dp)) {
+-                        Text("Android v" + de.epimediahub.app.BuildConfig.VERSION_NAME, fontWeight = FontWeight.Bold)
+-                        Text(
+-                            epiText("SmartTube · Fokus-Wiederherstellung · Dashboard"),
+-                            color = Color.White.copy(.62f)
+-                        )
+-                    }
+-                }
+-            }
+-        }
+-    }
++fun SettingsScreen(vm:MainViewModel,accent:Color,isTv:Boolean,license:de.epimediahub.app.data.V120LicenseState) {
++    V2200SettingsScreen(vm,accent,isTv,license)
+ }
+ 
+ @Composable
+diff --git a/app/src/main/java/de/epimediahub/app/ui/V060CinematicHub.kt b/app/src/main/java/de/epimediahub/app/ui/V060CinematicHub.kt
+index f534b2f37c9346a8f43e9b990adcdfcafba58663..a5a330869405315476d26b8e6eaa36df973fc095 100644
+--- a/app/src/main/java/de/epimediahub/app/ui/V060CinematicHub.kt
++++ b/app/src/main/java/de/epimediahub/app/ui/V060CinematicHub.kt
+@@ -175,7 +175,7 @@ fun V060CinematicHubScreen(vm: MainViewModel, kind: MediaKind, accent: Color, is
+     val fontScale = LocalDensity.current.fontScale
+     val section = when (kind) { MediaKind.LIVE -> "LIVE TV"; MediaKind.MOVIE -> "FILME"; else -> "SERIEN" }
+     val heading=epiText(section)
+-    Column(Modifier.fillMaxSize().background(if (LocalV1101SeniorSkin.current) V1100Bg else Color.Transparent).v198TrailerShortcut(isTv && v198TrailerAvailable) { v198FullscreenRequest++ }) {
++    Column(Modifier.fillMaxSize().background(if (LocalV1101SeniorSkin.current) v2200SeniorBackground() else Color.Transparent).v198TrailerShortcut(isTv && v198TrailerAvailable) { v198FullscreenRequest++ }) {
+         EpiTopBar(heading, R.drawable.brand_header, { vm.back() })
+         if (u.loading || u.catalogRowsLoading) {
+             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+@@ -227,7 +227,7 @@ fun V060CinematicHubScreen(vm: MainViewModel, kind: MediaKind, accent: Color, is
+                     state = contentState,
+                     largeVod = largeVod,
+                     modifier = shelfModifier.then(
+-                        if (isTv) Modifier.background(if (LocalV1101SeniorSkin.current) V1100Bg else Color(0xE6080B10)) else Modifier
++                        if (isTv) Modifier.background(if (LocalV1101SeniorSkin.current) v2200PanelColor(V1100Bg,.85f) else v2200PanelColor(Color(0xE6080B10),.86f)) else Modifier
+                     )
+                 ) {
+                     if (!isTv) hero?.let { featured ->
+@@ -366,7 +366,7 @@ internal fun V071CategoryRail(
+     }
+ 
+     Column(
+-        Modifier.width(226.dp).fillMaxHeight().background(Color(0xF50B111C)).testTag("vod-category-rail")
++        Modifier.width(226.dp).fillMaxHeight().background(v2200PanelColor(Color(0xF50B111C),.90f)).testTag("vod-category-rail")
+             .padding(start = 16.dp, end = 12.dp, top = 10.dp, bottom = 14.dp)
+     ) {
+         Text(epiText("KATEGORIEN"), color = Color.White.copy(.88f), fontSize = 11.sp, fontWeight = FontWeight.Black, modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp))
+@@ -599,7 +599,7 @@ internal fun V060Poster(item: MediaEntry, accent: Color, isTv: Boolean, infoText
+             }
+             Column(Modifier.fillMaxWidth().height(dimensions.captionHeight.dp)
+                 .testTag("poster-caption-${item.resumeKey}")
+-                .background(if (LocalV1101SeniorSkin.current) V1100TileBg else Color(0xF5080B10))
++                .background(if (LocalV1101SeniorSkin.current) v2200TileColor(V1100TileBg) else v2200PanelColor(Color(0xF5080B10),.93f))
+                 .padding(horizontal = 7.dp, vertical = 4.dp),
+                 verticalArrangement = Arrangement.Center) {
+                 Text(title, color = Color.White, fontSize = if (largeVod) V2112VodPosterPolicy.titleSize(v195Size).sp else if (isTv) listOf(14.sp, 18.sp, 21.sp)[v195Size] else 12.sp,
+diff --git a/app/src/main/java/de/epimediahub/app/ui/V076LiveTv.kt b/app/src/main/java/de/epimediahub/app/ui/V076LiveTv.kt
+index 280e46f9851ac44fbdb0c21e4979a62975e1c7b8..e3d5206ce9a8b253682de7e5ce8a4d739c7aaa93 100644
+--- a/app/src/main/java/de/epimediahub/app/ui/V076LiveTv.kt
++++ b/app/src/main/java/de/epimediahub/app/ui/V076LiveTv.kt
+@@ -347,7 +347,7 @@ internal fun V076CategoryPane(
+ 
+         Surface(
+             modifier = modifier,
+-            color = Color(0xC20A1019),
++            color = v2200PanelColor(Color(0xC20A1019),.80f),
+             shape = RoundedCornerShape(14.dp),
+             border = BorderStroke(1.dp, Color.White.copy(.08f))
+         ) {
+@@ -418,7 +418,7 @@ internal fun V076ChannelPane(
+         }
+         Surface(
+             modifier = modifier,
+-            color = Color(0xC20A1019),
++            color = v2200PanelColor(Color(0xC20A1019),.80f),
+             shape = RoundedCornerShape(14.dp),
+             border = BorderStroke(1.dp, Color.White.copy(.08f))
+         ) {
+@@ -484,7 +484,7 @@ private fun V076ChannelRow(
+         targetValue = when {
+             focused -> accent.copy(.28f)
+             selected -> accent.copy(.16f)
+-            else -> Color(0xA80D1520)
++            else -> v2200TileColor(Color(0xA80D1520),.66f)
+         },
+         animationSpec = tween(120, easing = FastOutSlowInEasing),
+         label = "liveRowBg"
+diff --git a/app/src/main/java/de/epimediahub/app/ui/V079Themes.kt b/app/src/main/java/de/epimediahub/app/ui/V079Themes.kt
+index 736a9fa51409e3498ae51e6e94eafd846e2ce53b..641754f2988f644f0800e869bef9ac674c4a47af 100644
+--- a/app/src/main/java/de/epimediahub/app/ui/V079Themes.kt
++++ b/app/src/main/java/de/epimediahub/app/ui/V079Themes.kt
+@@ -68,6 +68,9 @@ private fun V099CategoryName(id: String): String = when (id) {
+ fun V079ThemesScreen(vm: MainViewModel, accent: Color, isTv: Boolean) {
+     val u by vm.ui.collectAsState()
+     val catalog = u.themeCatalog ?: return
++    val customSkins by vm.customSkins.state.collectAsState()
++    var customTarget by remember { mutableStateOf<CustomSkinTarget?>(null) }
++    customTarget?.let { CustomSkinEditor(vm.customSkins, it, isTv) { customTarget = null }; return }
+     var selectedGroupId by rememberSaveable {
+         mutableStateOf<String?>(V111MenuMemory.text("themes-group").takeIf { it.isNotBlank() })
+     }
+@@ -137,6 +140,7 @@ fun V079ThemesScreen(vm: MainViewModel, accent: Color, isTv: Boolean) {
+                             V2150StandardPreview(theme,theme.id==u.themeId || (u.themeId=="default"&&theme.id=="epi_blue"),isTv) { vm.selectTheme(theme.id) }
+                         }
+                     }
++                    customSkinSection(customSkins, u.themeId, isTv, onEdit = { customTarget = it }) { vm.selectTheme(it) }
+                     if(leagues.isNotEmpty()) item { V099SectionHeading("PRIVATE SKINS · FUSSBALL", isTv) }
+                     items(leagues, key = { it.group.id }) { item ->
+                         V099CategoryCard(item, isTv, accent) { selectedGroupId = item.group.id; V111MenuMemory.rememberText("themes-group", item.group.id) }
+diff --git a/app/src/main/java/de/epimediahub/app/ui/V081WeatherSettings.kt b/app/src/main/java/de/epimediahub/app/ui/V081WeatherSettings.kt
+index 06243e8e204deba74e612a3390fe689d525e636c..d00f5be9624c33f38cb81fcc16be6ecad0b8ae57 100644
+--- a/app/src/main/java/de/epimediahub/app/ui/V081WeatherSettings.kt
++++ b/app/src/main/java/de/epimediahub/app/ui/V081WeatherSettings.kt
+@@ -3,6 +3,8 @@ package de.epimediahub.app.ui
+ import androidx.compose.foundation.layout.*
+ import androidx.compose.foundation.text.KeyboardOptions
+ import androidx.compose.material3.*
++import androidx.compose.material.icons.Icons
++import androidx.compose.material.icons.outlined.WbSunny
+ import androidx.compose.runtime.*
+ import androidx.compose.ui.Modifier
+ import androidx.compose.ui.platform.LocalContext
+@@ -12,7 +14,7 @@ import de.epimediahub.app.R
+ import de.epimediahub.app.data.V070WeatherClient
+ 
+ @Composable
+-fun V081WeatherSettingsCard(accent: androidx.compose.ui.graphics.Color, modifier: Modifier = Modifier) {
++fun V081WeatherSettingsCard(accent: androidx.compose.ui.graphics.Color, modifier: Modifier = Modifier,premium:Boolean=false) {
+     val context = LocalContext.current
+     var showDialog by remember { mutableStateOf(false) }
+     var currentPostal by remember { mutableStateOf(V070WeatherClient.postalCode(context)) }
+@@ -24,7 +26,8 @@ fun V081WeatherSettingsCard(accent: androidx.compose.ui.graphics.Color, modifier
+         "PLZ $currentPostal · $currentCountry"
+     }
+ 
+-    FocusCard(
++    if(premium)V2200SettingRow(epiText("Wetter & Standort"),subtitle,Icons.Outlined.WbSunny,accent,{showDialog=true},modifier)
++    else FocusCard(
+         title = "Wetter & Standort",
+         subtitle = subtitle,
+         imageRes = R.drawable.icon_settings,
+diff --git a/app/src/main/java/de/epimediahub/app/ui/V083Home.kt b/app/src/main/java/de/epimediahub/app/ui/V083Home.kt
+index 3a01ef5ee6c16eacb1daec6b01a54a8149f6e48b..3590bafc810b2c3cfab869e8fd265479579e15be 100644
+--- a/app/src/main/java/de/epimediahub/app/ui/V083Home.kt
++++ b/app/src/main/java/de/epimediahub/app/ui/V083Home.kt
+@@ -152,6 +152,7 @@ fun V083HomeScreen(vm: MainViewModel, isTv: Boolean, accent: Color) {
+         Column(Modifier.fillMaxSize()) {
+             V083Header(
+                 playlist = u.active?.name ?: "EpiMediaHub",
++                displayName = CustomSkinRuntime.displayName(u.themeId),
+                 expiry = expiry,
+                 isTv = isTv,
+                 compact = compact,
+@@ -256,6 +257,7 @@ fun V083HomeScreen(vm: MainViewModel, isTv: Boolean, accent: Color) {
+ @Composable
+ private fun V083Header(
+     playlist: String,
++    displayName: String,
+     expiry: V132PlaylistExpiry,
+     isTv: Boolean,
+     compact: Boolean,
+@@ -382,6 +384,10 @@ private fun V083Header(
+             }
+         }
+ 
++        if(displayName.isNotBlank())Text(displayName, color=Color.White,
++            fontSize=if(isTv)17.sp else 12.sp,fontWeight=FontWeight.Bold,maxLines=1,overflow=TextOverflow.Ellipsis,
++            modifier=Modifier.align(Alignment.BottomStart).padding(bottom=6.dp).widthIn(max=if(isTv)315.dp else 160.dp)
++                .background(Color(0xE6050A12),RoundedCornerShape(7.dp)).padding(horizontal=8.dp,vertical=3.dp).testTag("custom-home-name"))
+         Box(
+             Modifier.align(Alignment.BottomCenter)
+                 .fillMaxWidth()
+@@ -406,7 +412,7 @@ private fun V083WeatherIcon(code: Int, night: Boolean): String = when (code) {
+ }
+ 
+ @Composable
+-private fun V083TileCard(
++internal fun V083TileCard(
+     title: String,
+     subtitle: String,
+     iconRes: Int,
+@@ -443,7 +449,7 @@ private fun V083TileCard(
+         animationSpec = tween(durationMillis = 140, easing = FastOutSlowInEasing),
+         label = "v083TileBorder"
+     )
+-    val shape = RoundedCornerShape(if (isTv) 18.dp else 14.dp)
++    val shape = RoundedCornerShape(customCorner(if (isTv) 18.dp else 14.dp))
+     val standard=LocalV2150StandardSkin.current
+ 
+     Box(
+@@ -460,7 +466,7 @@ private fun V083TileCard(
+             .background(
+                 Brush.linearGradient(
+                     if (standard!=null) {
+-                        listOf(if(focused)standard.tileStart.copy(alpha=1f) else standard.tileStart,standard.tileEnd)
++                        if(focused)listOf(v2200FocusFill(standard,accent),standard.tileEnd.copy(alpha=1f)) else listOf(standard.tileStart,standard.tileEnd)
+                     } else if (focused) {
+                         listOf(Color(0xBE151A20), Color(0xAC0B1118))
+                     } else {
+@@ -470,7 +476,7 @@ private fun V083TileCard(
+             )
+             .border(
+                 borderWidth,
+-                if (focused) Color.White else Color.White.copy(.25f),
++                if (focused && standard!=null) v2200FocusInk(standard,accent) else if (focused) Color.White else Color.White.copy(.25f),
+                 shape
+             )
+             .v114FocusRing().clickable(onClick = onClick)
+@@ -520,7 +526,7 @@ private fun V083TileCard(
+                 Spacer(Modifier.height(if (isTv) 5.dp else 2.dp))
+                 Text(
+                     subtitle,
+-                    color = Color.White.copy(if (focused) .72f else .58f),
++                    color = if (focused && standard!=null) Color.White else Color.White.copy(if (focused) .72f else .78f),
+                     fontSize = if (isTv) 12.sp else 10.sp,
+                     fontWeight = FontWeight.SemiBold,
+                     maxLines = 2
+diff --git a/app/src/main/java/de/epimediahub/app/ui/V1100SimpleUi.kt b/app/src/main/java/de/epimediahub/app/ui/V1100SimpleUi.kt
+index cf3c7133aa4dbfe18f871269fcea08fe0ef01103..db6ed216c1453f571449b1b127b9f3091a8c55c2 100644
+--- a/app/src/main/java/de/epimediahub/app/ui/V1100SimpleUi.kt
++++ b/app/src/main/java/de/epimediahub/app/ui/V1100SimpleUi.kt
+@@ -59,10 +59,11 @@ private fun V1100Tile(label: String, modifier: Modifier, icon: Int? = null,
+     subtitle: String? = null, entry: MediaEntry? = null, onFocus: () -> Unit = {}, onClick: () -> Unit) {
+     var focused by remember { mutableStateOf(false) }
+     val compact = androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp < 600
+-    val shape = RoundedCornerShape(14.dp)
++    val shape = RoundedCornerShape(customCorner(14.dp))
++    val standard=LocalV2150StandardSkin.current
+     Row(modifier.clip(shape)
+-        .background(if (focused) V1100Focus else V1100TileBg)
+-        .border(if (focused) 4.dp else 1.dp, if (focused) V1100Outline else Color(0xFF526783), shape)
++        .background(if (focused && standard!=null) v2200FocusFill(standard,standard.accent) else if(focused) V1100Focus else v2200TileColor(V1100TileBg,.94f))
++        .border(if (focused) 4.dp else 1.dp, if (focused && standard!=null) v2200FocusInk(standard,standard.accent) else if (focused) V1100Outline else Color(0xFF526783), shape)
+         .onFocusChanged { state ->
+             focused = state.isFocused
+             if (state.isFocused) onFocus()
+@@ -93,13 +94,15 @@ private fun V1100Tile(label: String, modifier: Modifier, icon: Int? = null,
+ private fun V1103HomeTile(label:String, subtitle:String, modifier:Modifier, icon:Int?=null, glyph:String="",
+     active:Boolean=false, onClick:()->Unit) {
+     var focused by remember { mutableStateOf(false) }
+-    val shape=RoundedCornerShape(16.dp)
++    val shape=RoundedCornerShape(customCorner(16.dp))
+     val compact=androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp<600
++    val standard=LocalV2150StandardSkin.current
+     Row(modifier.clip(shape).background(androidx.compose.ui.graphics.Brush.linearGradient(
+-        if(focused) listOf(Color(0xFF25547C),Color(0xFF1D344E))
++        if(standard!=null) { if(focused)listOf(v2200FocusFill(standard,standard.accent),standard.tileEnd.copy(alpha=1f)) else listOf(standard.tileStart,standard.tileEnd) }
++        else if(focused) listOf(Color(0xFF25547C),Color(0xFF1D344E))
+         else if(active) listOf(Color(0xFF173C55),Color(0xFF17283D))
+         else listOf(Color(0xFF203047),Color(0xFF142133))))
+-        .border(if(focused)3.dp else 1.dp,if(focused)Color(0xFF88E0FF) else Color(0xFF35465A),shape)
++        .border(if(focused)3.dp else 1.dp,if(focused && standard!=null)v2200FocusInk(standard,standard.accent) else if(focused)Color(0xFF88E0FF) else Color(0xFF35465A),shape)
+         .onFocusChanged{focused=it.isFocused}.clickable(onClick=onClick)
+         .padding(horizontal=if(compact)12.dp else 20.dp,vertical=8.dp),
+         verticalAlignment=Alignment.CenterVertically) {
+@@ -133,7 +136,8 @@ internal fun V1100SimpleHome(
+     onFavorites: () -> Unit, onContinue: () -> Unit, onSettings: () -> Unit,
+     playlists:List<de.epimediahub.app.model.PlaylistProfile> = emptyList(),
+     active:de.epimediahub.app.model.PlaylistProfile? = null,
+-    onSelect:(String)->Unit = {}
++    onSelect:(String)->Unit = {},
++    displayName:String = ""
+ ) {
+     val compact=androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp<600
+     var last by rememberSaveable { mutableIntStateOf(0) }
+@@ -172,19 +176,24 @@ internal fun V1100SimpleHome(
+                 }){Text(epiText("Playlist-EPG für On Demand: ")+if(trusted)"Ein" else "Aus",color=Color(0xFF9CDFFF),fontSize=17.sp)}
+             }
+         },confirmButton={TextButton(onClick={chooser=false}){Text(epiText("Schließen"),color=Color(0xFF9CDFFF))}})
+-    Column(Modifier.fillMaxSize().background(androidx.compose.ui.graphics.Brush.verticalGradient(
+-        listOf(Color(0xFF091421),Color(0xFF101E31),Color(0xFF0B1624))))
++    Column(Modifier.fillMaxSize().then(if(LocalV2150StandardSkin.current!=null)Modifier else Modifier.background(androidx.compose.ui.graphics.Brush.verticalGradient(
++        listOf(Color(0xFF091421),Color(0xFF101E31),Color(0xFF0B1624)))))
+         .padding(horizontal=if(compact)12.dp else 28.dp,vertical=12.dp),
+         verticalArrangement=Arrangement.spacedBy(if(compact)8.dp else 11.dp)) {
+         Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically){
+-            Image(painterResource(R.drawable.brand_header),"EpiMediaHub",Modifier.weight(1f).widthIn(max=240.dp).height(46.dp),contentScale=ContentScale.Fit,alignment=Alignment.CenterStart)
++            if(displayName.isBlank())Image(painterResource(R.drawable.brand_header),"EpiMediaHub",Modifier.weight(1f).widthIn(max=240.dp).height(46.dp),contentScale=ContentScale.Fit,alignment=Alignment.CenterStart)
++            else Column(Modifier.weight(1f).widthIn(max=240.dp)) {
++                Image(painterResource(R.drawable.brand_header),"EpiMediaHub",Modifier.height(24.dp),contentScale=ContentScale.Fit,alignment=Alignment.CenterStart)
++                Text(displayName,color=Color.White,fontWeight=FontWeight.Bold,fontSize=if(compact)12.sp else 16.sp,maxLines=1,overflow=TextOverflow.Ellipsis,
++                    modifier=Modifier.background(Color(0xE6050A12),RoundedCornerShape(5.dp)).padding(horizontal=6.dp,vertical=2.dp))
++            }
+             if(!compact){V1101HomeStatus(now,weather);Spacer(Modifier.width(20.dp))}
+             V1103HomeTile(epiText("Einstellungen"),"",Modifier.width(if(compact)145.dp else 260.dp).height(50.dp).then(target(5)),
+                 R.drawable.icon_settings,onClick={last=5;onSettings()})
+         }
+         if(compact)V1101HomeStatus(now,weather)
+         var pf by remember { mutableStateOf(false) }
+-        val shape=RoundedCornerShape(13.dp)
++        val shape=RoundedCornerShape(customCorner(13.dp))
+         Row(Modifier.fillMaxWidth().height(if(compact)68.dp else 72.dp).then(target(6)).clip(shape)
+             .background(if(pf)Color(0xFF24445F) else Color(0xFF182A3E))
+             .border(if(pf)3.dp else 1.dp,if(pf)Color(0xFF88E0FF) else Color(0xFF344A62),shape)
+@@ -229,7 +238,7 @@ internal fun V1100Browser(vm: MainViewModel, accent: Color, isTv: Boolean) {
+         return
+     }
+     if (category == null) {
+-        Column(Modifier.fillMaxSize().background(V1100Bg).padding(24.dp)) {
++        Column(Modifier.fillMaxSize().background(v2200SeniorBackground()).padding(24.dp)) {
+             Text(u.error.ifBlank { "Keine sichtbaren Sender" }, color = Color.White, fontSize = 24.sp)
+             V1100Tile("Zurück", Modifier.padding(top = 16.dp), onClick = vm::back)
+         }
+@@ -281,7 +290,7 @@ internal fun V1100Browser(vm: MainViewModel, accent: Color, isTv: Boolean) {
+     }
+     }
+     }
+-    if (wide) Row(Modifier.fillMaxSize().background(V1100Bg).padding(10.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
++    if (wide) Row(Modifier.fillMaxSize().background(v2200SeniorBackground()).padding(10.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+         Column(Modifier.width(if (screenWidth >= 850) 200.dp else 156.dp).fillMaxHeight().background(V1100TileBg, RoundedCornerShape(14.dp)).padding(10.dp),
+             verticalArrangement = Arrangement.spacedBy(8.dp)) {
+             Text(epiText("Kategorien"), color = Color.White, fontWeight = FontWeight.Bold, fontSize = 23.sp)
+@@ -334,7 +343,7 @@ private fun V1100SimpleChannelList(vm: MainViewModel, book: V1100Lineup,
+         delay(200L)
+         if (!vm.isContentLocked(active.first)) vm.ensureEpg(active.first, priority=true)
+     }
+-    Column(Modifier.fillMaxSize().background(V1100Bg).padding(18.dp),
++    Column(Modifier.fillMaxSize().background(v2200SeniorBackground()).padding(18.dp),
+         verticalArrangement = Arrangement.spacedBy(12.dp)) {
+         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+             V1100Tile("Zurück", Modifier.height(58.dp), onClick = vm::back)
+@@ -416,7 +425,7 @@ internal fun V1100Collection(vm: MainViewModel, entries: List<MediaEntry>, title
+     }
+     val focus = remember { FocusRequester() }
+     LaunchedEffect(Unit) { runCatching { focus.requestFocus() } }
+-    Column(Modifier.fillMaxSize().background(V1100Bg).padding(22.dp),
++    Column(Modifier.fillMaxSize().background(v2200SeniorBackground()).padding(22.dp),
+         verticalArrangement = Arrangement.spacedBy(12.dp)) {
+         V1100Tile("Zurück", Modifier.focusRequester(focus), onClick = vm::back)
+         Text(title, fontSize = 28.sp, color = Color.White, fontWeight = FontWeight.Bold)
+@@ -508,7 +517,7 @@ internal val LocalV1101SeniorSkin = compositionLocalOf { false }
+     else CompositionLocalProvider(LocalV1101SeniorSkin provides true) {
+         MaterialTheme(colorScheme = darkColorScheme(primary = V1100Outline, background = V1100Bg,
+             surface = V1100TileBg, onSurface = Color.White, onBackground = Color.White)) {
+-            Box(Modifier.fillMaxSize().background(V1100Bg)) { content() }
++            Box(Modifier.fillMaxSize().background(v2200SeniorBackground())) { content() }
+         }
+     }
+ }
+diff --git a/app/src/main/java/de/epimediahub/app/ui/V1102Options.kt b/app/src/main/java/de/epimediahub/app/ui/V1102Options.kt
+index 109fbb6934da5ac2fe1fc57135cb94920b3a550d..3bc5455df2388285da7e180889d18cd3f1720665 100644
+--- a/app/src/main/java/de/epimediahub/app/ui/V1102Options.kt
++++ b/app/src/main/java/de/epimediahub/app/ui/V1102Options.kt
+@@ -30,8 +30,9 @@ internal object V1102Options {
+         return (if(key=="ondemand")remote.smartOnDemand else null) ?: override ?: defaultEnabled(key,senior)
+     }
+     fun seen(c:Context)=prefs(c).getInt("guide_seen",0)
+-    fun request(c:Context){prefs(c).edit().putBoolean("guide_requested",true).apply()}
+-    fun finish(c:Context,version:Int){prefs(c).edit().putInt("guide_seen",version).putBoolean("guide_requested",false).apply()}
++    fun request(c:Context,topic:String?=null){prefs(c).edit().putBoolean("guide_requested",true).putString("guide_topic",topic).apply()}
++    fun requestedTopic(c:Context)=prefs(c).getString("guide_topic",null)
++    fun finish(c:Context,version:Int){prefs(c).edit().putInt("guide_seen",version).putBoolean("guide_requested",false).remove("guide_topic").apply()}
+     @Composable fun requested():Boolean{
+         val p=prefs(LocalContext.current)
+         var value by remember(p){mutableStateOf(p.getBoolean("guide_requested",false))}
+diff --git a/app/src/main/java/de/epimediahub/app/ui/V1107SmartFunctionsDialog.kt b/app/src/main/java/de/epimediahub/app/ui/V1107SmartFunctionsDialog.kt
+index f1f8f5f1b7e81b2c5079a58fc37971a94f0c2ddb..fba2d2789b3a21d5f12a97ce0c5698da84ed7ba2 100644
+--- a/app/src/main/java/de/epimediahub/app/ui/V1107SmartFunctionsDialog.kt
++++ b/app/src/main/java/de/epimediahub/app/ui/V1107SmartFunctionsDialog.kt
+@@ -32,7 +32,7 @@ internal fun V1107SmartFunctionsDialog(
+     Dialog(onDismissRequest=onClose,properties=DialogProperties(usePlatformDefaultWidth=false)){
+         Surface(
+             modifier=Modifier.fillMaxWidth(.90f).widthIn(max=760.dp).padding(12.dp),
+-            color=Color(0xFF101D2C),contentColor=Color.White,
++            color=v2200PanelColor(Color(0xFF101D2C),1f),contentColor=Color.White,
+             shape=MaterialTheme.shapes.large,
+             border=BorderStroke(1.dp,Color(0xFF58748E))
+         ){
+@@ -66,7 +66,7 @@ private fun V1107SmartRow(title:String,description:String,enabled:Boolean?,onCli
+     var focused by remember{mutableStateOf(false)}
+     Button(onClick=onClick,
+         modifier=modifier.fillMaxWidth().onFocusChanged{focused=it.isFocused},
+-        colors=ButtonDefaults.buttonColors(containerColor=if(focused)Color(0xFF294D70) else Color(0xFF1B3046),contentColor=Color.White),
++        colors=ButtonDefaults.buttonColors(containerColor=if(focused)Color(0xFF294D70) else v2200TileColor(Color(0xFF1B3046),1f),contentColor=Color.White),
+         border=BorderStroke(if(focused)2.dp else 1.dp,if(focused)Color.White else Color(0xFF496079)),
+         shape=MaterialTheme.shapes.medium,contentPadding=PaddingValues(horizontal=15.dp,vertical=10.dp)
+     ){
+diff --git a/app/src/main/java/de/epimediahub/app/ui/V114Focus.kt b/app/src/main/java/de/epimediahub/app/ui/V114Focus.kt
+index 743fa649dc1c48a25226069b9f426d75c2e81994..4129c1a2e47c2d1972ecdc5590638388cc88c458 100644
+--- a/app/src/main/java/de/epimediahub/app/ui/V114Focus.kt
++++ b/app/src/main/java/de/epimediahub/app/ui/V114Focus.kt
+@@ -22,6 +22,9 @@ internal val V114FocusVisible = SemanticsPropertyKey<Boolean>("Visible selection
+ /** Draw inside the bounds so list clipping and bright skins cannot hide focus. */
+ internal fun Modifier.v114FocusRing(): Modifier = composed {
+     var focused by remember { mutableStateOf(false) }
++    val skin=LocalV2150StandardSkin.current
++    val ring=skin?.focusRing?:Color.White
++    val radius=10.dp*(skin?.cornerFactor?:1f)
+     this.onFocusChanged { focused = it.hasFocus }
+         .semantics { this[V114FocusVisible] = focused }
+         .drawWithContent {
+@@ -29,9 +32,9 @@ internal fun Modifier.v114FocusRing(): Modifier = composed {
+             if (focused && size.width > 10.dp.toPx() && size.height > 10.dp.toPx()) {
+                 val inset = 4.dp.toPx()
+                 val outlineSize = Size(size.width - inset * 2, size.height - inset * 2)
+-                val corner = CornerRadius(10.dp.toPx(), 10.dp.toPx())
++                val corner = CornerRadius(radius.toPx(),radius.toPx())
+                 drawRoundRect(Color.Black, Offset(inset, inset), outlineSize, corner, style = Stroke(7.dp.toPx()))
+-                drawRoundRect(Color.White, Offset(inset, inset), outlineSize, corner, style = Stroke(3.dp.toPx()))
++                drawRoundRect(ring, Offset(inset, inset), outlineSize, corner, style = Stroke(3.dp.toPx()))
+             }
+         }
+ }
+diff --git a/app/src/main/java/de/epimediahub/app/ui/V163BootSettings.kt b/app/src/main/java/de/epimediahub/app/ui/V163BootSettings.kt
+index d49abf465a86e3f2b14d5be2744d68d00cbf673a..60d66d0c46e07619f4de67154ebb7f2958adb215 100644
+--- a/app/src/main/java/de/epimediahub/app/ui/V163BootSettings.kt
++++ b/app/src/main/java/de/epimediahub/app/ui/V163BootSettings.kt
+@@ -1,6 +1,8 @@
+ package de.epimediahub.app.ui
+ 
+ import androidx.compose.foundation.layout.*
++import androidx.compose.material.icons.Icons
++import androidx.compose.material.icons.outlined.PowerSettingsNew
+ import androidx.compose.material3.Switch
+ import androidx.compose.material3.SwitchDefaults
+ import androidx.compose.runtime.*
+@@ -13,10 +15,11 @@ import androidx.compose.ui.semantics.stateDescription
+ import androidx.compose.ui.unit.dp
+ 
+ @Composable
+-internal fun V163BootSettingsCard(accent: Color) {
++internal fun V163BootSettingsCard(accent: Color, modifier:Modifier=Modifier,premium:Boolean=false) {
+     val context = LocalContext.current
+     var enabled by remember(context) { mutableStateOf(V159BootAutostart.enabled(context)) }
+-    FocusCard(
++    if(premium)V2200SettingRow(epiText("Autostart beim Gerätestart"),epiText(if(enabled)"Ein" else "Aus"),Icons.Outlined.PowerSettingsNew,accent,{enabled=!enabled;V159BootAutostart.setEnabled(context,enabled)},modifier.testTag("boot-autostart-toggle"))
++    else FocusCard(
+         title = "Autostart beim Gerätestart",
+         subtitle = (if (enabled) "Ein" else "Aus") +
+             " · App nach einem Neustart automatisch öffnen. Verfügbarkeit abhängig vom Gerät.",
+diff --git a/app/src/main/java/de/epimediahub/app/ui/V2003SeriesBrowser.kt b/app/src/main/java/de/epimediahub/app/ui/V2003SeriesBrowser.kt
+index 53a34aa7fe8973e6f6cb149a5aef0ab67031744c..05f16c56b438ee770bd37c47ceea7727a076c1b6 100644
+--- a/app/src/main/java/de/epimediahub/app/ui/V2003SeriesBrowser.kt
++++ b/app/src/main/java/de/epimediahub/app/ui/V2003SeriesBrowser.kt
+@@ -68,8 +68,8 @@ internal fun V2003SeriesBrowser(
+     val started = remember(recent) { recent.map { it.resumeKey }.toSet() }
+     val compact = LocalConfiguration.current.screenWidthDp < 600 && !isTv
+     // Keep the existing theme backdrop and tune each surface to its active accent.
+-    val panel = lerp(Color(0xFF0A1017), accent, .10f).copy(alpha = .96f)
+-    val tile = lerp(Color(0xFF141E29), accent, .19f)
++    val panel = v2200PanelColor(lerp(Color(0xFF0A1017), accent, .10f).copy(alpha = .96f),.88f)
++    val tile = v2200TileColor(lerp(Color(0xFF141E29), accent, .19f),.96f)
+     val selectedTile = lerp(Color(0xFF101A26), accent, .42f)
+     val shape = RoundedCornerShape(14.dp)
+     fun choose(season: Int) {
+diff --git a/app/src/main/java/de/epimediahub/app/ui/V2006VisualGuide.kt b/app/src/main/java/de/epimediahub/app/ui/V2006VisualGuide.kt
+index e26b4968d396a9ca0a1985eabe5a0782d1f8e0fe..6b9c890b5cf03069f9fe05ec05a71495e58cb154 100644
+--- a/app/src/main/java/de/epimediahub/app/ui/V2006VisualGuide.kt
++++ b/app/src/main/java/de/epimediahub/app/ui/V2006VisualGuide.kt
+@@ -46,7 +46,7 @@ private val panel=Color(0xFF182A3A)
+     if(!eligible || (!requested && seen==version))return
+     val initial=remember(version,requested,V2110Language.current){V2006GuideContent.chapters(requested,seen)}
+     var chapters by remember(version,requested,V2110Language.current){mutableStateOf(initial)}
+-    var index by remember(version,requested,V2110Language.current){mutableIntStateOf(0)}
++    var index by remember(version,requested,V2110Language.current){mutableIntStateOf(if(requested)initial.indexOfFirst{it.id.name==V1102Options.requestedTopic(context)}.coerceAtLeast(0)else 0)}
+     var overview by remember(version,requested,V2110Language.current){mutableStateOf(false)}
+     val finish={V1102Options.finish(context,version);seen=version}
+     val lesson=chapters[index.coerceIn(0,chapters.lastIndex)]
+diff --git a/app/src/main/java/de/epimediahub/app/ui/V2150StandardSkins.kt b/app/src/main/java/de/epimediahub/app/ui/V2150StandardSkins.kt
+index 3e7afb732d5d7886f717d0c7d7cccf37cf7f8f27..25a6299c51c28d1ee44dd39789f37f0c63ba885e 100644
+--- a/app/src/main/java/de/epimediahub/app/ui/V2150StandardSkins.kt
++++ b/app/src/main/java/de/epimediahub/app/ui/V2150StandardSkins.kt
+@@ -20,16 +20,18 @@ import androidx.compose.ui.unit.sp
+ import de.epimediahub.app.model.ThemeInfo
+ 
+ internal data class V2150StandardSkin(val id:String,val label:String,val accent:Color,
+-    val top:Color,val middle:Color,val bottom:Color,val tileStart:Color,val tileEnd:Color)
++    val top:Color,val middle:Color,val bottom:Color,val tileStart:Color,val tileEnd:Color,
++    // Nur Kunden-Skins setzen diese Werte; die sechs Standard-Skins behalten Aussehen und Verhalten.
++    val motif:String=id,val focusFill:Color?=null,val focusRing:Color?=null,val cornerFactor:Float=1f)
+ internal object V2150StandardSkins {
+     val all=listOf(
+-        V2150StandardSkin("epi_blue","Epi Blue",Color(0xFF61B7FA),Color(0xFF091A30),Color(0xFF123957),Color(0xFF071525),Color(0xF1234166),Color(0xEA101E36)),
++        V2150StandardSkin("epi_blue","Epi Blue",Color(0xFF61B7FA),Color(0xFF040B18),Color(0xFF0C2037),Color(0xFF030A15),Color(0xF0172942),Color(0xEE0C1729)),
+         V2150StandardSkin("midnight","Midnight",Color(0xFFC3CCD8),Color(0xFF07080B),Color(0xFF15191F),Color(0xFF060709),Color(0xF021242B),Color(0xFA111318)),
+-        V2150StandardSkin("aurora","Aurora",Color(0xFFD8B3FF),Color(0xFF201430),Color(0xFF342B63),Color(0xFF101D37),Color(0xF04D346A),Color(0xF0262141)),
+-        V2150StandardSkin("royal_gold","Royal Gold",Color(0xFFF1CA79),Color(0xFF21190D),Color(0xFF42331F),Color(0xFF15100B),Color(0xF0443822),Color(0xF0211A10)),
+-        V2150StandardSkin("epi_glass","Epi Glass",Color(0xFF86E4E7),Color(0xFF10292F),Color(0xFF176579),Color(0xFF122E43),Color(0xB3204451),Color(0xD017303A)),
++        V2150StandardSkin("aurora","Aurora",Color(0xFFD8B3FF),Color(0xFF0C1024),Color(0xFF191B3D),Color(0xFF060C1B),Color(0xF04D346A),Color(0xF0262141)),
++        V2150StandardSkin("royal_gold","Royal Gold",Color(0xFFF1CA79),Color(0xFF100D09),Color(0xFF20190E),Color(0xFF0A0805),Color(0xF0443822),Color(0xF0211A10)),
++        V2150StandardSkin("epi_glass","Epi Glass",Color(0xFF86E4E7),Color(0xFF04141D),Color(0xFF0B2B3A),Color(0xFF071521),Color(0xB3204451),Color(0xD017303A)),
+         // Silver-blue ambience; keep text-bearing panels dark for living-room contrast.
+-        V2150StandardSkin("epi_light","Epi Light",Color(0xFFBDE7FC),Color(0xFF274A68),Color(0xFF63889F),Color(0xFF263D52),Color(0xF2395570),Color(0xF0203548))
++        V2150StandardSkin("epi_light","Epi Light",Color(0xFFBDE7FC),Color(0xFF142237),Color(0xFF253F55),Color(0xFF101C2C),Color(0xF2395570),Color(0xF0203548))
+     )
+     fun get(id:String):V2150StandardSkin?=all.firstOrNull{it.id==id} ?: if(id=="default")all.first() else null
+ }
+@@ -42,7 +44,7 @@ internal fun V2150StandardPreview(theme:ThemeInfo,active:Boolean,isTv:Boolean,on
+     val shape=RoundedCornerShape(14.dp)
+     Row(Modifier.fillMaxWidth().height(if(isTv)108.dp else 90.dp)
+         .testTag("standard-skin-"+theme.id).onFocusChanged{focus=it.isFocused}
+-        .clip(shape).background(Brush.verticalGradient(listOf(skin.top,skin.middle,skin.bottom)))
++        .clip(shape).v2200PremiumBackdrop(skin)
+         .border(if(focus)3.dp else if(active)2.dp else 1.dp,if(focus)Color.White else skin.accent,shape)
+         .v114FocusRing().clickable(onClick=onSelect).padding(10.dp),verticalAlignment=Alignment.CenterVertically) {
+         Column(Modifier.weight(1f).fillMaxHeight().padding(end=12.dp),verticalArrangement=Arrangement.spacedBy(4.dp)) {
+diff --git a/app/src/main/java/de/epimediahub/app/ui/V2200PremiumBackdrop.kt b/app/src/main/java/de/epimediahub/app/ui/V2200PremiumBackdrop.kt
+new file mode 100644
+index 0000000000000000000000000000000000000000..7c831d783e20d1536de7b679d959d557eaffbc45
+--- /dev/null
++++ b/app/src/main/java/de/epimediahub/app/ui/V2200PremiumBackdrop.kt
+@@ -0,0 +1,132 @@
++package de.epimediahub.app.ui
++
++import androidx.compose.runtime.Composable
++import androidx.compose.ui.Modifier
++import androidx.compose.ui.draw.drawWithCache
++import androidx.compose.ui.geometry.Offset
++import androidx.compose.ui.graphics.Brush
++import androidx.compose.ui.graphics.Color
++import androidx.compose.ui.graphics.Path
++import androidx.compose.ui.graphics.drawscope.Stroke
++import androidx.compose.ui.graphics.lerp
++import androidx.compose.ui.graphics.toArgb
++import de.epimediahub.app.customskin.CustomSkinPalette
++
++/** Authored, resolution-independent background motifs; no bitmap decoding, blur, animation or network I/O.
++ * Curves are cached at the actual viewport size and never recreated during D-pad movement. */
++internal fun Modifier.v2200PremiumBackdrop(
++    skin:V2150StandardSkin, motifId:String=skin.motif
++):Modifier = drawWithCache {
++    val w=size.width; val h=size.height
++    val accent=skin.accent
++    val blue=motifId=="epi_blue" || motifId=="default"
++    val bright=if(blue)Color(0xFF019AFF) else accent
++    fun wave(top:Boolean, variant:Float):Path {
++        val p=Path()
++        if(top){
++            // Electric-blue curved ribbon along the top-right edge of the approved concept.
++            p.moveTo(w*.50f,0f)
++            p.lineTo(w,0f)
++            p.lineTo(w,h*(.04f+variant))
++            p.cubicTo(w*.84f,h*(.12f+variant),w*.68f,h*(.20f+variant),w*.50f,0f)
++        }else{
++            // Matching lower-left sweep; the central area stays dark for content.
++            p.moveTo(0f,h)
++            p.lineTo(0f,h*(.75f-variant))
++            p.cubicTo(w*.11f,h*.80f,w*.20f,h*.97f,w*.39f,h)
++        }
++        p.close();return p
++    }
++    fun ribbon(a:Float,b:Float,c:Float,d:Float,thickness:Float):Path=Path().apply{
++        moveTo(-w*.1f,h*a)
++        cubicTo(w*.22f,h*b,w*.69f,h*c,w*1.1f,h*d)
++        lineTo(w*1.1f,h*(d+thickness))
++        cubicTo(w*.69f,h*(c+thickness),w*.22f,h*(b+thickness),-w*.1f,h*(a+thickness))
++        close()
++    }
++    val dark=Brush.linearGradient(listOf(skin.top,skin.middle,skin.bottom),Offset.Zero,Offset(w,h))
++    val upper=wave(true,0f)
++    val lower=wave(false,0f)
++    val silver=ribbon(.20f,.22f,-.2f,.07f,.13f)
++    val folded=ribbon(.75f,.91f,.18f,-.19f,.17f)
++    val aurora1=ribbon(-.05f,.52f,-.30f,.13f,.19f)
++    val aurora2=ribbon(-.17f,.31f,-.10f,.26f,.11f)
++    val glass1=ribbon(.88f,.09f,.69f,-.18f,.18f)
++    val glass2=ribbon(.99f,.09f,.78f,-.05f,.08f)
++    val lowerArc=ribbon(.93f,.51f,1.3f,.62f,.13f)
++    val sweep=Brush.linearGradient(listOf(skin.top,bright.copy(alpha=.74f),skin.middle),Offset(w*.30f,h*.34f),Offset(w*.92f,0f))
++    val edge=Brush.linearGradient(listOf(Color.Transparent,bright.copy(alpha=.75f),Color.Transparent),Offset(0f,h),Offset(w,0f))
++    val bloom=Brush.radialGradient(listOf(bright.copy(alpha=.15f),Color.Transparent),center=Offset(w*.86f,h*.1f),radius=(w*.58f).coerceAtLeast(1f))
++    val vignette=Brush.radialGradient(listOf(Color.Transparent,Color.Black.copy(alpha=.11f)),
++        center=Offset(w*.5f,h*.51f),radius=(w*.75f).coerceAtLeast(1f))
++    val upperBlue=Brush.linearGradient(listOf(Color(0xFF051428),Color(0xFF0067AE),Color(0xFF00A2F8)),Offset(w*.55f,h*.12f),Offset(w*.91f,0f))
++    val lowerBlue=Brush.linearGradient(listOf(Color(0xFF031427),Color(0xFF004D9C),Color(0xFF0098F8)),Offset(w*.15f,h*.77f),Offset(w*.29f,h))
++    val midnight=Brush.linearGradient(listOf(Color(0xFF090B10),Color(0xFF384554),Color(0xFF151C27)),Offset(0f,h),Offset(w,h*.15f))
++    val violet1=Brush.linearGradient(listOf(Color(0xFF291C53),Color(0xFF8655AC),Color(0xFF1C7492)),Offset.Zero,Offset(w,h*.36f))
++    val violet2=Brush.linearGradient(listOf(Color(0xFF3B2865),Color(0xFF593996),Color(0xFF488FC3)),Offset.Zero,Offset(w,h*.20f))
++    val gold=Brush.linearGradient(listOf(Color(0xFF2E2111),Color(0xFF8A6230),Color(0xFF2A1D0F)),Offset.Zero,Offset(w,h))
++    val glassA=Brush.linearGradient(listOf(Color(0xFF0B2935),Color(0xFF125B70),Color(0xFF288B9C)),Offset.Zero,Offset(w,h*.45f))
++    val glassB=Brush.linearGradient(listOf(Color(0xFF0C3046),Color(0xFF1A7282),Color(0xFF113D5A)),Offset.Zero,Offset(w,h))
++    val silverA=Brush.linearGradient(listOf(Color(0xFF263B54),Color(0xFF6E9BC0),Color(0xFF294B69)),Offset.Zero,Offset(w,h*.15f))
++    val silverB=Brush.linearGradient(listOf(Color(0xFF173048),Color(0xFF426F95),Color(0xFF1B344C)),Offset.Zero,Offset(w,h))
++    onDrawBehind {
++        drawRect(dark)
++        drawRect(bloom)
++        when(motifId){
++            "epi_blue","default" -> {
++                drawPath(upper,upperBlue)
++                drawPath(lower,lowerBlue)
++                drawPath(upper,edge,style=Stroke(width=(w*.00065f).coerceAtLeast(.5f)))
++            }
++            "midnight" -> {
++                drawPath(folded,midnight)
++                drawPath(folded,edge,style=Stroke(width=1.1f));drawPath(silver,Color(0xFF1E2834).copy(alpha=.76f))
++            }
++            "aurora" -> {
++                drawPath(aurora1,violet1)
++                drawPath(aurora2,violet2)
++                drawPath(lowerArc,Color(0xFF35205D).copy(alpha=.64f))
++            }
++            "royal_gold" -> {
++                drawPath(upper,sweep);drawPath(lowerArc,gold)
++                drawPath(lowerArc,edge,style=Stroke(width=1.3f));drawPath(upper,edge,style=Stroke(width=1.1f))
++            }
++            "epi_glass" -> {
++                drawPath(glass1,glassA)
++                drawPath(glass2,glassB)
++                drawPath(glass1,edge,style=Stroke(width=1.1f))
++            }
++            "epi_light" -> { // Epi Light: silver-blue arcs, still dark in the reading area.
++                drawPath(silver,silverA)
++                drawPath(lowerArc,silverB)
++                drawPath(silver,edge,style=Stroke(width=1.3f))
++            }
++            else -> { drawPath(upper,upperBlue);drawPath(lower,lowerBlue) }
++        }
++        // Keep the content area legible without washing out the bright edge details.
++        drawRect(vignette)
++    }
++}
++
++internal fun v2200FocusFill(skin:V2150StandardSkin?,accent:Color):Color {
++    skin?.focusFill?.let{return it}
++    if(skin?.id=="epi_blue")return Color(0xFF0646D7)
++    val dark=skin?.tileEnd?.copy(alpha=1f)?:Color(0xFF102334)
++    val desired=lerp(dark,accent,.42f)
++    return (0..20).asSequence().map{lerp(desired,dark,it/20f)}.firstOrNull{
++        CustomSkinPalette.contrast(Color.White.toArgb(),it.toArgb())>=4.5
++    }?:dark
++}
++
++@Composable internal fun v2200SeniorBackground():Color =
++    if(LocalV2150StandardSkin.current!=null)Color.Transparent else V1100Bg
++
++/** Shared UI colors; preserve original private/legacy rendering when no public palette is supplied. */
++@Composable internal fun v2200PanelColor(fallback:Color,alpha:Float=.90f):Color =
++    LocalV2150StandardSkin.current?.tileEnd?.copy(alpha=alpha)?:fallback
++
++@Composable internal fun v2200TileColor(fallback:Color,alpha:Float=.88f):Color =
++    LocalV2150StandardSkin.current?.tileStart?.copy(alpha=alpha)?:fallback
++
++internal fun v2200FocusInk(skin:V2150StandardSkin?,fallback:Color):Color =
++    skin?.focusRing ?: if(skin?.id=="epi_blue")Color(0xFF68EAFB) else lerp(skin?.accent?:fallback,Color.White,.45f)
+diff --git a/app/src/main/java/de/epimediahub/app/ui/V2200Settings.kt b/app/src/main/java/de/epimediahub/app/ui/V2200Settings.kt
+new file mode 100644
+index 0000000000000000000000000000000000000000..dfbaef7690532cf19daad45b505e0ada6307209c
+--- /dev/null
++++ b/app/src/main/java/de/epimediahub/app/ui/V2200Settings.kt
+@@ -0,0 +1,384 @@
++package de.epimediahub.app.ui
++
++import androidx.activity.compose.BackHandler
++import androidx.compose.foundation.Image
++import androidx.compose.foundation.background
++import androidx.compose.foundation.border
++import androidx.compose.foundation.clickable
++import androidx.compose.foundation.interaction.MutableInteractionSource
++import androidx.compose.foundation.layout.*
++import androidx.compose.foundation.lazy.LazyColumn
++import androidx.compose.foundation.lazy.itemsIndexed
++import androidx.compose.foundation.lazy.rememberLazyListState
++import androidx.compose.foundation.rememberScrollState
++import androidx.compose.foundation.verticalScroll
++import androidx.compose.foundation.shape.RoundedCornerShape
++import androidx.compose.material.icons.Icons
++import androidx.compose.material.icons.outlined.*
++import androidx.compose.material3.*
++import androidx.compose.runtime.*
++import androidx.compose.runtime.saveable.rememberSaveable
++import androidx.compose.ui.Alignment
++import androidx.compose.ui.Modifier
++import androidx.compose.ui.draw.clip
++import androidx.compose.ui.focus.FocusRequester
++import androidx.compose.ui.focus.focusProperties
++import androidx.compose.ui.focus.focusRequester
++import androidx.compose.ui.focus.onFocusChanged
++import androidx.compose.ui.graphics.Brush
++import androidx.compose.ui.graphics.Color
++import androidx.compose.ui.graphics.vector.ImageVector
++import androidx.compose.ui.layout.ContentScale
++import androidx.compose.ui.platform.LocalContext
++import androidx.compose.ui.platform.testTag
++import androidx.compose.ui.res.painterResource
++import androidx.compose.ui.semantics.Role
++import androidx.compose.ui.semantics.semantics
++import androidx.compose.ui.text.font.FontWeight
++import androidx.compose.ui.text.style.TextOverflow
++import androidx.compose.ui.unit.Dp
++import androidx.compose.ui.unit.dp
++import androidx.compose.ui.unit.sp
++import androidx.compose.ui.window.Dialog
++import androidx.compose.ui.window.DialogProperties
++import de.epimediahub.app.BuildConfig
++import de.epimediahub.app.MainViewModel
++import de.epimediahub.app.R
++import de.epimediahub.app.Screen
++import de.epimediahub.app.data.V120LicenseKind
++import de.epimediahub.app.data.V120LicenseState
++import de.epimediahub.app.data.V2100RemoteState
++import de.epimediahub.app.vpn.V141VpnSettingsScreen
++import de.epimediahub.app.vpn.V142VpnAutoProvision
++
++internal enum class V2200Section(val label:String) {
++    GENERAL("Allgemein"), DESIGN("Design"), CONTENT("Playlists & Inhalte"), PLAYBACK("Wiedergabe"),
++    NETWORK("VPN & Netzwerk"), HELP("EpiCare & Hilfe"), SYSTEM("System & Lizenz")
++}
++
++internal data class V2200Setting(
++    val id:String, val title:String, val subtitle:String, val icon:ImageVector,
++    val action:()->Unit,
++    val custom:(@Composable (Modifier)->Unit)?=null,
++    val toggle:Boolean?=null
++)
++internal data class V2200Group(val id:V2200Section,val icon:ImageVector,val entries:List<V2200Setting>)
++
++private const val V2200_MEMORY="settings-premium-2200"
++
++/** TV menus are seven non-scrolling category buttons and one scrollable detail pane.
++ * Compact/mobile view uses the same actions and a one-column drill-down. */
++@Composable
++internal fun V2200SettingsLayout(
++    groups:List<V2200Group>, accent:Color, senior:Boolean, isTv:Boolean,
++    onBack:()->Unit, modifier:Modifier=Modifier,
++    memoryKey:String=V2200_MEMORY, initial:Int=V111MenuMemory.index(memoryKey)
++) {
++    require(groups.isNotEmpty())
++    var selected by rememberSaveable { mutableIntStateOf(initial.coerceIn(groups.indices)) }
++    var compactDetails by rememberSaveable { mutableStateOf(false) }
++    var enterDetail by remember { mutableIntStateOf(0) }
++    val categoryFocus=remember(groups.size){List(groups.size){FocusRequester()}}
++    val detailFocus=remember(selected){FocusRequester()}
++    val skin=LocalV2150StandardSkin.current
++    val ink=v2200FocusInk(skin,accent)
++    BoxWithConstraints(modifier.fillMaxSize()) {
++        val wide=isTv && maxWidth>=600.dp && maxHeight>=320.dp
++        val dense=maxHeight<470.dp || maxWidth<850.dp
++        val hPad=if(wide)20.dp else 12.dp
++        val vPad=if(wide)12.dp else 8.dp
++        val rowHeight=if(dense)58.dp else 64.dp
++        val spacing=if(dense)5.dp else 7.dp
++        BackHandler(enabled=!wide && compactDetails){compactDetails=false}
++        val goBack={if(!wide && compactDetails)compactDetails=false else onBack()}
++        fun select(index:Int) {
++            selected=index
++            V111MenuMemory.remember(memoryKey,index,groups[index].id.name)
++        }
++        fun open(index:Int){
++            select(index)
++            if(!wide)compactDetails=true
++            enterDetail++
++        }
++        val categoryPanel:@Composable (Modifier)->Unit={panelModifier->
++            if(wide && senior){
++                Column(panelModifier,verticalArrangement=Arrangement.spacedBy(spacing)){
++                    groups.indices.chunked(2).forEach { pair ->
++                        Row(Modifier.fillMaxWidth().weight(1f),horizontalArrangement=Arrangement.spacedBy(spacing)){
++                            pair.forEach{index->
++                                val item=groups[index]
++                                V2200CategoryTile(item,index==selected,senior=true,accent=ink,dense=dense,
++                                    modifier=Modifier.weight(1f).fillMaxHeight().focusRequester(categoryFocus[index])
++                                        .focusProperties{
++                                            if(index%2==1 || index==groups.lastIndex) right=detailFocus
++                                            else right=categoryFocus[index+1]
++                                        }.testTag("premium-section-"+item.id.name.lowercase()),
++                                    onFocus={select(index)},onClick={open(index)})
++                            }
++                            if(pair.size==1)Spacer(Modifier.weight(1f))
++                        }
++                    }
++                }
++            }else if(wide){
++                Column(panelModifier,verticalArrangement=Arrangement.spacedBy(spacing)){
++                    groups.forEachIndexed{index,item->
++                        V2200CategoryTile(item,index==selected,senior=false,accent=ink,dense=dense,
++                            modifier=Modifier.fillMaxWidth().weight(1f).focusRequester(categoryFocus[index])
++                                .focusProperties{right=detailFocus}.testTag("premium-section-"+item.id.name.lowercase()),
++                            onFocus={select(index)},onClick={open(index)})
++                    }
++                }
++            }else{
++                Column(panelModifier.verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(8.dp)){
++                    groups.forEachIndexed{index,item->
++                        V2200CategoryTile(item,index==selected,senior=senior,accent=ink,dense=false,
++                            modifier=Modifier.fillMaxWidth().height(if(senior)76.dp else 62.dp)
++                                .focusRequester(categoryFocus[index]).testTag("premium-section-"+item.id.name.lowercase()),
++                            onFocus={select(index)},onClick={open(index)})
++                    }
++                }
++            }
++        }
++        val detailPanel:@Composable (Modifier)->Unit={panelModifier->
++            val group=groups[selected.coerceIn(groups.indices)]
++            val shape=RoundedCornerShape(14.dp)
++            Column(panelModifier.clip(shape).background(
++                Brush.linearGradient(listOf(skin?.tileEnd?.copy(alpha=.93f)?:Color(0xF00B1727),
++                    skin?.tileStart?.copy(alpha=.84f)?:Color(0xF017283D))))
++                .border(1.dp,ink.copy(alpha=.20f),shape).padding(if(dense)10.dp else 14.dp)
++                .testTag("premium-detail"),
++                verticalArrangement=Arrangement.spacedBy(8.dp)){
++                Text(epiText(group.id.label),color=Color.White,fontSize=if(dense)24.sp else 28.sp,
++                    fontWeight=FontWeight.Bold,maxLines=2,overflow=TextOverflow.Ellipsis)
++                key(group.id) {
++                    val listState=rememberLazyListState()
++                    LazyColumn(Modifier.fillMaxWidth().weight(1f),state=listState,
++                        contentPadding=PaddingValues(bottom=3.dp),verticalArrangement=Arrangement.spacedBy(spacing)){
++                        itemsIndexed(group.entries,key={_,entry->entry.id}){index,entry->
++                            val rowModifier=Modifier.fillMaxWidth()
++                                .then(if(index==0)Modifier.focusRequester(detailFocus)else Modifier)
++                                .then(if(wide)Modifier.focusProperties{left=categoryFocus[selected]}else Modifier)
++                                .testTag("premium-entry-"+entry.id)
++                            val custom=entry.custom
++                            if(custom!=null)custom(rowModifier)
++                            else V2200SettingRow(entry.title,entry.subtitle,entry.icon,ink,entry.action,rowModifier,
++                                senior=senior,minHeight=rowHeight,toggle=entry.toggle)
++                        }
++                    }
++                }
++            }
++        }
++        Column(Modifier.fillMaxSize().padding(horizontal=hPad,vertical=vPad),verticalArrangement=Arrangement.spacedBy(10.dp)) {
++            Row(Modifier.fillMaxWidth().height(if(dense)43.dp else 49.dp),verticalAlignment=Alignment.CenterVertically,
++                horizontalArrangement=Arrangement.spacedBy(14.dp)){
++                if(!isTv)IconButton(onClick=goBack){Icon(Icons.Outlined.ArrowBack,epiText("Zurück"),tint=Color.White)}
++                Image(painterResource(R.drawable.brand_header),contentDescription="EpiMediaHub",
++                    modifier=Modifier.width(if(wide)178.dp else 130.dp).fillMaxHeight(),contentScale=ContentScale.Fit,
++                    alignment=Alignment.CenterStart)
++                if(wide)Box(Modifier.width(1.dp).height(30.dp).background(ink.copy(alpha=.55f)))
++                Text(epiText("Einstellungen"),fontSize=if(wide)27.sp else 22.sp,fontWeight=FontWeight.Bold,
++                    color=Color.White,maxLines=1,overflow=TextOverflow.Ellipsis)
++            }
++            if(wide)Row(Modifier.fillMaxWidth().weight(1f),horizontalArrangement=Arrangement.spacedBy(12.dp)){
++                categoryPanel(Modifier.weight(if(senior).57f else .30f).fillMaxHeight())
++                detailPanel(Modifier.weight(if(senior).43f else .70f).fillMaxHeight())
++            }else if(compactDetails)detailPanel(Modifier.fillMaxWidth().weight(1f))
++            else categoryPanel(Modifier.fillMaxWidth().weight(1f))
++        }
++        // On back from a child screen the prior category is selected, not the first row.
++        LaunchedEffect(wide,compactDetails,isTv) {
++            if(isTv && (wide || !compactDetails)){
++                withFrameNanos{}
++                runCatching{categoryFocus[selected].requestFocus()}
++            }
++        }
++        LaunchedEffect(enterDetail,selected,wide){
++            if(enterDetail>0){
++                withFrameNanos{}
++                runCatching{detailFocus.requestFocus()}
++                enterDetail=0
++            }
++        }
++    }
++}
++
++@Composable
++private fun V2200CategoryTile(item:V2200Group,selected:Boolean,senior:Boolean,accent:Color,dense:Boolean,
++    modifier:Modifier,onFocus:()->Unit,onClick:()->Unit) {
++    var focused by remember{mutableStateOf(false)}
++    val skin=LocalV2150StandardSkin.current
++    val shape=RoundedCornerShape(customCorner(11.dp))
++    val color=when{
++        focused -> v2200FocusFill(skin,accent)
++        selected -> v2200FocusFill(skin,accent).copy(alpha=.52f)
++        else -> skin?.tileEnd?.copy(alpha=.87f)?:Color(0xE70F1B2C)
++    }
++    Row(modifier.onFocusChanged{focused=it.isFocused;if(it.isFocused)onFocus()}.semantics{this[V114FocusVisible]=focused}
++        .clip(shape).background(Brush.linearGradient(listOf(color,if(focused)color else skin?.tileStart?.copy(alpha=.8f)?:Color(0xD91B2A3F))))
++        .border(if(focused)3.dp else if(selected)2.dp else 1.dp,
++            if(focused)skin?.focusRing?:accent else accent.copy(alpha=if(selected).65f else .12f),shape)
++        .clickable(interactionSource=remember{MutableInteractionSource()},indication=null,role=Role.Button,onClick=onClick)
++        .padding(horizontal=if(dense)10.dp else 14.dp),verticalAlignment=Alignment.CenterVertically,
++        horizontalArrangement=Arrangement.spacedBy(if(dense)8.dp else 11.dp)){
++        Icon(item.icon,null,tint=Color.White,modifier=Modifier.size(if(senior)29.dp else 25.dp))
++        Text(epiText(item.id.label),color=Color.White,fontSize=if(senior){if(dense)17.sp else 20.sp}else if(dense)16.sp else 18.sp,
++            fontWeight=FontWeight.Bold,maxLines=2,overflow=TextOverflow.Ellipsis,modifier=Modifier.weight(1f))
++    }
++}
++
++@Composable
++internal fun V2200SettingRow(title:String,subtitle:String,icon:ImageVector,accent:Color,onClick:()->Unit,
++    modifier:Modifier=Modifier,senior:Boolean=false,minHeight:Dp=64.dp,toggle:Boolean?=null){
++    var focused by remember{mutableStateOf(false)}
++    val skin=LocalV2150StandardSkin.current
++    val shape=RoundedCornerShape(customCorner(10.dp))
++    val color=if(focused)v2200FocusFill(skin,accent)else skin?.tileStart?.copy(alpha=.91f)?:Color(0xD916263C)
++    Row(modifier.heightIn(min=minHeight).onFocusChanged{focused=it.isFocused}.semantics{this[V114FocusVisible]=focused}
++        .clip(shape).background(color)
++        .border(if(focused)3.dp else 1.dp,if(focused)skin?.focusRing?:accent else Color.White.copy(alpha=.045f),shape)
++        .clickable(interactionSource=remember{MutableInteractionSource()},indication=null,role=Role.Button,onClick=onClick)
++        .padding(horizontal=12.dp,vertical=7.dp),verticalAlignment=Alignment.CenterVertically,
++        horizontalArrangement=Arrangement.spacedBy(10.dp)){
++        Icon(icon,null,tint=Color.White,modifier=Modifier.size(if(senior)24.dp else 27.dp))
++        if(!senior)Box(Modifier.width(1.dp).height(28.dp).background(Color.White.copy(alpha=.16f)))
++        Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(2.dp)){
++            Text(title,color=Color.White,fontSize=if(senior)19.sp else 18.sp,fontWeight=FontWeight.Bold,
++                maxLines=2,overflow=TextOverflow.Ellipsis)
++            if(subtitle.isNotBlank())Text(subtitle,color=if(focused)Color.White else Color(0xFFC9D8E9),fontSize=if(senior)13.sp else 14.sp,
++                maxLines=2,overflow=TextOverflow.Ellipsis)
++        }
++        if(toggle!=null)Box(Modifier.background(if(toggle)Color(0xFF245F56)else Color(0xFF354053),RoundedCornerShape(8.dp)).padding(horizontal=9.dp,vertical=5.dp)){
++            Text(epiText(if(toggle)"Ein" else "Aus"),color=Color.White,fontWeight=FontWeight.Bold,fontSize=13.sp)
++        }else Icon(Icons.Outlined.ChevronRight,null,tint=Color.White,modifier=Modifier.size(21.dp))
++    }
++}
++
++@Composable
++internal fun V2200SettingsScreen(vm:MainViewModel,accent:Color,isTv:Boolean,license:V120LicenseState){
++    val u by vm.ui.collectAsState()
++    val context=LocalContext.current
++    val mode=V1100SimplePreferences.observe()
++    val smart=V1100SimplePreferences.observeSmart()
++    val sport=V1102Options.observe("sport")
++    val demand=V1102Options.observe("ondemand")
++    val remote by V2100RemoteState.settings.collectAsState()
++    val care=LocalV2100Care.current.panel
++    var vpnOpen by rememberSaveable{mutableStateOf(false)}
++    var smartMenu by remember{mutableStateOf(false)}
++    var languageMenu by remember{mutableStateOf(false)}
++    var playerMenu by remember{mutableStateOf(false)}
++    var systemMenu by remember{mutableStateOf(false)}
++    var managedNotice by remember{mutableStateOf(false)}
++    val profile=u.active
++    var epgCountry by remember(profile){mutableStateOf(profile?.let{V2003EpgCountry.get(context,it)})}
++    fun stateText(enabled:Boolean)=epiText(if(enabled)"Ein" else "Aus")
++    fun managedAction(locked:Boolean,action:()->Unit):()->Unit = {if(locked)managedNotice=true else action()}
++    val smartLocked=remote.technicalLock==true || remote.smartStream!=null
++    val demandLocked=remote.technicalLock==true || remote.smartOnDemand!=null
++    val sportLocked=remote.technicalLock==true
++    fun entry(id:String,title:String,details:String,icon:ImageVector,action:()->Unit)=
++        V2200Setting(id,epiText(title),details,icon,action)
++
++    BackHandler { vm.back() }
++    if(vpnOpen){
++        V141VpnSettingsScreen(context,profile?.id?.toString(),accent){vpnOpen=false}
++        return
++    }
++    if(languageMenu)V2110LanguagePicker(accent,mode.enabled,false){languageMenu=false}
++    if(managedNotice)AlertDialog(onDismissRequest={managedNotice=false},title={Text(epiText("Vom Support verwaltet"))},
++        text={Text(epiText("Im Dashboard festgelegt"))},confirmButton={TextButton(onClick={managedNotice=false},modifier=Modifier.v114FocusRing()){Text(epiText("Schließen"))}})
++    if(smartMenu)V1107SmartFunctionsDialog(
++        smart=smart,sport=sport,demand=demand,epgCountry=epgCountry,epgPlaylist=profile?.name.orEmpty(),
++        onEpgCountry={profile?.takeIf{V2100RemoteState.current.technicalLock!=true}?.let{
++            val next=V2003EpgCountry.next(epgCountry?:V2003EpgCountry.AUTO)
++            vm.v2003SetEpgCountry(it,next);epgCountry=next
++        }},
++        onStream=managedAction(smartLocked){V1100SimplePreferences.setSmartEnabled(context,!smart)},
++        onSport=managedAction(sportLocked){V1102Options.set(context,"sport",!sport)},
++        onDemand=managedAction(demandLocked){V1102Options.set(context,"ondemand",!demand)},
++        onRefresh={vm.v1108WarmCatalogue(force=true)},onClose={smartMenu=false}
++    )
++    if(playerMenu)V2200InfoDialog(epiText("Player"),accent,{playerMenu=false}){
++        V2200SettingRow(epiText("Bevorzugte Audiosprache"),v2200LanguageName(u.preferredAudioLanguage),Icons.Outlined.Audiotrack,accent,
++            {vm.setAudioLanguage(v2200NextLanguage(u.preferredAudioLanguage,false))},Modifier.fillMaxWidth())
++        V2200SettingRow(epiText("Bevorzugte Untertitelsprache"),v2200LanguageName(u.preferredSubtitleLanguage),Icons.Outlined.Subtitles,accent,
++            {vm.setSubtitleLanguage(v2200NextLanguage(u.preferredSubtitleLanguage,true))},Modifier.fillMaxWidth())
++    }
++    if(systemMenu)V2200InfoDialog(epiText("System & Lizenz"),accent,{systemMenu=false}){
++        Text("EpiMediaHub "+BuildConfig.VERSION_NAME,color=Color.White,fontSize=20.sp,fontWeight=FontWeight.Bold)
++        Text(epiText("Lizenz")+": "+ when(license.kind){
++            V120LicenseKind.LIFETIME_ACTIVE->epiText("Lifetime-Lizenz aktiv")
++            V120LicenseKind.TRIAL_ACTIVE->epiText("Testphase aktiv")
++            else->epiText("Lizenzstatus prüfen")
++        },color=Color.White,fontSize=17.sp)
++        if(license.kind==V120LicenseKind.TRIAL_ACTIVE && license.remainingDays!=null)
++            Text(epiText("Verbleibende Tage")+": "+license.remainingDays,color=Color.White,fontSize=15.sp)
++        Text(epiText("Geräte-ID"),color=Color(0xFFC9D8E9),fontSize=14.sp)
++        Text(V142VpnAutoProvision.registeredDeviceId(context),color=Color.White,fontSize=14.sp)
++    }
++
++    val general=listOf(
++        entry("language","Sprache",V2110Language.nativeName,Icons.Outlined.Translate){languageMenu=true},
++        entry("senior","Seniorenmodus",stateText(mode.enabled)+" · "+epiText(if(mode.managed) "Im Dashboard festgelegt" else "Große Tasten und eine Zeile pro Sender"),
++            Icons.Outlined.AccessibilityNew,managedAction(mode.managed||remote.technicalLock==true){V1100SimplePreferences.setEnabled(context,!mode.enabled)}),
++        V2200Setting("weather",epiText("Wetter & Standort"),"",Icons.Outlined.WbSunny,{},custom={m->V081WeatherSettingsCard(accent,m,premium=true)}),
++        V2200Setting("boot",epiText("Autostart beim Gerätestart"),"",Icons.Outlined.PowerSettingsNew,{},custom={m->V163BootSettingsCard(accent,m,premium=true)}),
++        entry("parental","Kindersicherung & PIN",epiText(if(u.parentalSettings.hasPin)"18+-Schutz · optionale Menüsperre" else "Eigene vierstellige PIN festlegen"),Icons.Outlined.Lock){vm.navigate(Screen.ParentalSettings)}
++    )
++    val content=listOf(
++        entry("playlists","Playlists verwalten",epiText("Gespeicherte Playlists: {count}").replace("{count}",u.playlists.size.toString()),Icons.Outlined.PlaylistPlay){vm.navigate(Screen.Playlists)},
++        entry("categories","Kategorien verwalten",epiText("Live TV · Filme · Serien"),Icons.Outlined.ViewList){vm.navigate(Screen.CategorySettings)},
++        entry("epg-cache","EPG & Videothek-Cache",epiText("EPG-Land, Diagnose und Aktualisierung"),Icons.Outlined.Storage){smartMenu=true}
++    )
++    val playback=listOf(
++        entry("smartstream","SmartStream",epiText("Stream-Optimierung"),Icons.Outlined.FlashOn,
++            managedAction(smartLocked){V1100SimplePreferences.setSmartEnabled(context,!smart)}).copy(toggle=smart),
++        entry("ondemand","Smart On Demand",epiText("Inhalte wiederfinden"),Icons.Outlined.Movie,
++            managedAction(demandLocked){V1102Options.set(context,"ondemand",!demand)}).copy(toggle=demand),
++        entry("episcene","EpiScene",epiText(if(remote.episcene==false)"Vom Support verwaltet" else "Intro & Abspann"),Icons.Outlined.Theaters){V1102Options.request(context,V2006GuideId.SCENE.name)},
++        entry("sport","Sportmodus",epiText("Sportfunktionen"),Icons.Outlined.SportsSoccer,
++            managedAction(sportLocked){V1102Options.set(context,"sport",!sport)}).copy(toggle=sport),
++        entry("player","Player",epiText("Audio & Untertitel"),Icons.Outlined.VolumeUp){playerMenu=true}
++    )
++    val help=buildList{
++        if(care!=null)add(entry("epicare","EpiCare",v2100ReportLabel(),Icons.Outlined.HeadsetMic,care))
++        add(entry("guide","EpiGuide",epiText("Interaktive Anleitung · Bedienung und Funktionen"),Icons.Outlined.HelpOutline){V1102Options.request(context)})
++    }
++    val groups=listOf(
++        V2200Group(V2200Section.GENERAL,Icons.Outlined.Settings,general),
++        V2200Group(V2200Section.DESIGN,Icons.Outlined.Palette,listOf(entry("skin","Skin / Design",u.themeCatalog?.themes?.get(u.themeId)?.label.orEmpty(),Icons.Outlined.Brush){vm.navigate(Screen.Themes)})),
++        V2200Group(V2200Section.CONTENT,Icons.Outlined.List,content),
++        V2200Group(V2200Section.PLAYBACK,Icons.Outlined.PlayCircleOutline,playback),
++        V2200Group(V2200Section.NETWORK,Icons.Outlined.Wifi,listOf(entry("vpn","VPN & Netzwerk",epiText("VPN und Verbindungstest"),Icons.Outlined.NetworkCheck){vpnOpen=true})),
++        V2200Group(V2200Section.HELP,Icons.Outlined.HeadsetMic,help),
++        V2200Group(V2200Section.SYSTEM,Icons.Outlined.VerifiedUser,listOf(
++            entry("device","Gerät & Dashboard",epiText("Kopplung · Websetup · Fernverwaltung"),Icons.Outlined.Devices){vm.navigate(Screen.WebAdmin)},
++            entry("updates","App-Update",epiText("Automatisch alle 24h oder jetzt manuell prüfen"),Icons.Outlined.SystemUpdateAlt){vm.navigate(Screen.Updates)},
++            entry("license","Systeminformationen",epiText("Version, Lizenz und Geräte-ID"),Icons.Outlined.Info){systemMenu=true}
++        ))
++    )
++    // A selected private theme remains visible beneath a readable translucent layer.
++    val wash=if(LocalV2150StandardSkin.current==null)Modifier.background(Color(0xA607101D))else Modifier
++    V2200SettingsLayout(groups,accent,mode.enabled,isTv,vm::back,wash)
++}
++
++@Composable
++private fun V2200InfoDialog(title:String,accent:Color,close:()->Unit,content:@Composable ColumnScope.()->Unit){
++    val initial=remember{FocusRequester()}
++    Dialog(close,properties=DialogProperties(usePlatformDefaultWidth=false)){
++        GlassPanel(Modifier.fillMaxWidth(.88f).widthIn(max=640.dp)){
++            Column(Modifier.padding(20.dp).verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(12.dp)){
++                Text(title,color=Color.White,fontSize=25.sp,fontWeight=FontWeight.Bold)
++                content()
++                V2200SettingRow(epiText("Zurück"),"",Icons.Outlined.ArrowBack,accent,close,
++                    Modifier.fillMaxWidth().focusRequester(initial))
++            }
++        }
++        LaunchedEffect(Unit){withFrameNanos{};runCatching{initial.requestFocus()}}
++    }
++}
++private fun v2200LanguageName(code:String)=when(code){"de"->"Deutsch";"en"->"English";"it"->"Italiano";"tr"->"Türkçe";"none"->epiText("Aus");else->code}
++private fun v2200NextLanguage(code:String,subtitle:Boolean):String {
++    val choices=if(subtitle)listOf("de","it","tr","en","none")else listOf("de","it","tr","en")
++    return choices[(choices.indexOf(code).coerceAtLeast(0)+1)%choices.size]
++}
+diff --git a/app/src/main/java/de/epimediahub/app/vpn/V141VpnSettings.kt b/app/src/main/java/de/epimediahub/app/vpn/V141VpnSettings.kt
+index 70e283d8045de28ff8e0855af7b3e58f7d62f68a..ee1d7848d817c38f391834c1e5d15a691e06053a 100644
+--- a/app/src/main/java/de/epimediahub/app/vpn/V141VpnSettings.kt
++++ b/app/src/main/java/de/epimediahub/app/vpn/V141VpnSettings.kt
+@@ -119,7 +119,7 @@ internal fun V141FocusButton(
+ 
+ /** Explicit route controls, never an implicit switch to a physical connection. */
+ @Composable
+-private fun V141VpnSettingsScreen(
++internal fun V141VpnSettingsScreen(
+     context: Context,
+     playlistId: String?,
+     accent: Color,
+diff --git a/app/src/test/java/de/epimediahub/app/customskin/CustomSkinPaletteTest.kt b/app/src/test/java/de/epimediahub/app/customskin/CustomSkinPaletteTest.kt
+new file mode 100644
+index 0000000000000000000000000000000000000000..5ebebd0ee51160f2d13f76a2332bd002e779de7a
+--- /dev/null
++++ b/app/src/test/java/de/epimediahub/app/customskin/CustomSkinPaletteTest.kt
+@@ -0,0 +1,62 @@
++package de.epimediahub.app.customskin
++
++import androidx.compose.ui.graphics.Color
++import androidx.compose.ui.graphics.toArgb
++import de.epimediahub.app.ui.CustomSkinChoices
++import de.epimediahub.app.ui.CustomSkinStyle
++import de.epimediahub.app.ui.V2150StandardSkins
++import de.epimediahub.app.ui.customFontScale
++import de.epimediahub.app.ui.v2200FocusFill
++import org.junit.Assert.*
++import org.junit.Test
++
++class CustomSkinPaletteTest {
++    private val sources = V2150StandardSkins.all.associate { it.id to CustomSkinSource(it.top.toArgb(), it.middle.toArgb(), it.bottom.toArgb(), it.tileStart.toArgb(), it.tileEnd.toArgb()) }
++    private val white = 0xFFFFFFFF.toInt()
++
++    /** 36 Kombinationen aus Hintergrund und Kachel mal 4.913 Farben: jede muss lesbar sein. */
++    @Test fun everyColourOnEveryPresetIsReadable() {
++        val steps = (0..255 step 15).toList() + 255
++        for (background in sources.values) for (tiles in sources.values) {
++            val surfaces = CustomSkinPalette.surfaces(background, tiles)
++            for (r in steps) for (g in steps) for (b in steps) {
++                val c = CustomSkinPalette.derive(r shl 16 or (g shl 8) or b, background, tiles)
++                val where = "%02X%02X%02X".format(r, g, b)
++                for (s in surfaces) {
++                    assertTrue("Akzent $where", CustomSkinPalette.contrast(c.accent, s) >= 4.5)
++                    assertTrue("Fokusrahmen $where", CustomSkinPalette.contrast(c.focusRing, s) >= 7.0)
++                }
++                assertTrue("Titel im Fokus $where", CustomSkinPalette.contrast(white, c.focusFill) >= 4.5)
++                assertTrue("Untertitel im Fokus $where", CustomSkinPalette.contrast(0xFFC9D8E9.toInt(), c.focusFill) >= 4.5)
++                assertTrue("Rahmen zu Fokusflaeche $where", CustomSkinPalette.contrast(c.focusRing, c.focusFill) >= 3.0)
++            }
++        }
++    }
++
++    @Test fun readableColoursStayExactlyAsChosen() {
++        for ((accent, name) in CustomSkinChoices.accents) {
++            val c = CustomSkinPalette.derive(accent, sources.getValue("epi_blue"), sources.getValue("epi_blue"))
++            if (!c.accentAdjusted) assertEquals(name, accent or 0xFF000000.toInt(), c.accent)
++        }
++        val black = CustomSkinPalette.derive(0, sources.getValue("epi_blue"), sources.getValue("epi_blue")); assertTrue(black.accentAdjusted)
++        assertFalse(CustomSkinPalette.derive(0x55C6FF, sources.getValue("epi_blue"), sources.getValue("epi_blue")).accentAdjusted)
++    }
++
++    @Test fun contrastMatchesKnownValues() {
++        assertEquals(21.0, CustomSkinPalette.contrast(white, 0xFF000000.toInt()), .001)
++        assertEquals(4.54, CustomSkinPalette.contrast(white, 0xFF767676.toInt()), .01)
++    }
++
++    @Test fun rendererUsesTheCalibratedValues() {
++        val m = CustomSkinManifest("custom_550e8400-e29b-41d4-a716-446655440000", 1, CustomSkinDesign("A", "midnight", 0xFFD54A, "aurora", CustomSkinTile.SQUARE, CustomSkinText.LARGE))
++        val s = CustomSkinStyle.of(m).skin
++        assertEquals("aurora", s.motif); assertEquals(V2150StandardSkins.get("aurora")!!.top, s.top); assertEquals(V2150StandardSkins.get("midnight")!!.tileStart, s.tileStart)
++        assertEquals(s.focusFill, v2200FocusFill(s, Color(0xFFFF0000))); assertEquals(.2f, s.cornerFactor)
++        for (standard in V2150StandardSkins.all) { assertEquals(standard.id, standard.motif); assertNull(standard.focusFill); assertNull(standard.focusRing); assertEquals(1f, standard.cornerFactor) }
++        assertEquals(Color(0xFF0646D7), v2200FocusFill(V2150StandardSkins.get("epi_blue"), Color(0xFFFF0000)))
++    }
++
++    @Test fun textScaleIsBoundedAndNeverShrinksTheSystemSetting() {
++        assertEquals(1.15f, customFontScale(1f, 1.15f), .0001f); assertEquals(1.3f, customFontScale(1.2f, 1.15f), .0001f); assertEquals(1.5f, customFontScale(1.5f, 1.15f), .0001f); assertEquals(.85f, customFontScale(.85f, 1f), .0001f)
++    }
++}
+diff --git a/app/src/test/java/de/epimediahub/app/customskin/CustomSkinSelectionTest.kt b/app/src/test/java/de/epimediahub/app/customskin/CustomSkinSelectionTest.kt
+new file mode 100644
+index 0000000000000000000000000000000000000000..55a5b7b56db371f4298881d82b41756847d0d21d
+--- /dev/null
++++ b/app/src/test/java/de/epimediahub/app/customskin/CustomSkinSelectionTest.kt
+@@ -0,0 +1,64 @@
++package de.epimediahub.app.customskin
++
++import de.epimediahub.app.model.ThemeCatalog
++import de.epimediahub.app.model.ThemeGroup
++import de.epimediahub.app.model.ThemeInfo
++import de.epimediahub.app.ui.CustomSkinController
++import de.epimediahub.app.ui.CustomSkinRuntime
++import kotlinx.coroutines.CoroutineScope
++import kotlinx.coroutines.Dispatchers
++import org.json.JSONArray
++import org.json.JSONObject
++import org.junit.After
++import org.junit.Assert.*
++import org.junit.Rule
++import org.junit.Test
++import org.junit.rules.TemporaryFolder
++import org.junit.runner.RunWith
++import org.robolectric.RobolectricTestRunner
++import org.robolectric.annotation.Config
++import java.io.IOException
++
++/** Auswahl, Katalog und Kopplung zusammen. */
++@RunWith(RobolectricTestRunner::class)
++@Config(sdk = [28])
++class CustomSkinSelectionTest {
++    @get:Rule val folder = TemporaryFolder()
++    private val id = "custom_550e8400-e29b-41d4-a716-446655440000"
++    private val base = ThemeCatalog(listOf(ThemeGroup("standard", "EpiMediaHub", listOf("epi_blue"))), mapOf("default" to ThemeInfo("default", "Epi Blue", "standard", "#61B7FA"), "epi_blue" to ThemeInfo("epi_blue", "Epi Blue", "standard", "#61B7FA")))
++    private val private = base.copy(themes = base.themes + ("juventus" to ThemeInfo("juventus", "X", "italy", "#FFFFFF", family = true)))
++    private var token: String? = "t"; private var saved = "default"; private var shown = "default"; private var catalog = base
++    private var answer: () -> CustomSkinReply = { throw IOException() }
++    private val design = CustomSkinDesign("A", "epi_blue", 0x101010, "epi_blue", CustomSkinTile.ROUNDED, CustomSkinText.NORMAL)
++    private fun list(vararg m: CustomSkinManifest, chosen: String? = null) = CustomSkinReply(200, "e", JSONObject().put("enabled", true).put("schema_version", 1).put("limit", 8).put("skin_id", chosen).put("skins", JSONArray().also { a -> m.forEach { a.put(CustomSkinCodec.encode(it)) } }).toString())
++    private val store by lazy { CustomSkinStore(CustomSkinCache(folder.root), { _, _, _, _, _ -> answer() }) { token } }
++    private fun controller() = CustomSkinController(store, CoroutineScope(Dispatchers.Unconfined), Dispatchers.Unconfined, { catalog }, { shown }, { saved }, { saved = it }) { c, i -> catalog = c; shown = i }
++    private fun CustomSkinController.sync() = this::class.java.getDeclaredMethod("publish", CustomSkinState::class.java).apply { isAccessible = true }.invoke(this, store.refresh())
++    private val mine = CustomSkinManifest(id, 1, design)
++    @After fun reset() = CustomSkinRuntime.publish(emptyList())
++
++    @Test fun createdSkinIsSelectedAndUsesTheReadableAccent() {
++        val c = controller(); answer = { list(mine, chosen = id) }; var problem: CustomSkinProblem? = CustomSkinProblem.OFFLINE; c.save(null, design, "k") { problem = it }
++        assertNull(problem); assertEquals(id, saved); assertEquals(id, shown); val t = catalog.themes.getValue(id); assertFalse(t.family); assertNotEquals("#101010", t.accent); assertEquals(listOf(id), catalog.groups.last().themes); assertEquals(2, catalog.groups.size)
++        repeat(3) { c.sync() }; assertEquals("Gruppe nur einmal", 2, catalog.groups.size)
++    }
++    @Test fun offlineStartRestoresTheSelection() {
++        answer = { list(mine) }; saved = id; controller().sync(); answer = { throw IOException() }; shown = "default"; catalog = base; CustomSkinRuntime.publish(emptyList()); controller(); assertEquals(id, shown)
++    }
++    @Test fun networkErrorWithoutCacheShowsBlueButKeepsTheWish() {
++        saved = id; shown = id; val c = controller(); assertEquals("default", shown); c.sync(); assertEquals("default", shown); assertEquals(id, saved); answer = { list(mine) }; c.sync(); assertEquals(id, shown)
++    }
++    @Test fun deletedElsewhereOrRevokedResetsForGood() {
++        for (end in listOf<() -> CustomSkinReply>({ list() }, { CustomSkinReply(401, "", "") }, { CustomSkinReply(200, "", "{\"enabled\":false}") })) { answer = { list(mine) }; saved = id; val c = controller(); c.sync(); assertEquals(id, shown); answer = end; c.sync(); assertEquals("default", shown); assertEquals("default", saved); assertFalse(id in catalog.themes) }
++    }
++    @Test fun privateSelectionIsNeverTouched() {
++        catalog = private; saved = "juventus"; shown = "juventus"; answer = { list(mine) }; val c = controller(); c.sync(); assertEquals("juventus", shown); assertTrue(catalog.themes.getValue("juventus").family); answer = { CustomSkinReply(401, "", "") }; c.sync(); assertEquals("juventus", shown); assertEquals("juventus", saved)
++        shown = "default"; c.sync(); assertEquals("ohne private Freigabe bleibt es bei Epi Blue", "default", shown); assertEquals("juventus", saved)
++    }
++    @Test fun mergeNeverOverwritesOrImportsForeignEntries() {
++        CustomSkinRuntime.publish(listOf(mine)); val hostile = private.copy(themes = private.themes + (id to ThemeInfo(id, "Falle", "italy", "#000000", family = true)) + ("custom_x" to ThemeInfo("custom_x", "F", "italy", "#0", true))); val m = CustomSkinRuntime.merge(hostile)
++        assertFalse(m.themes.getValue(id).family); assertEquals("A", m.themes.getValue(id).label); assertFalse("custom_x" in m.themes); assertEquals(private.themes, m.themes - id)
++    }
++    @Test fun repairedDeviceDoesNotShowTheOldSkin() { answer = { list(mine) }; saved = id; val c = controller(); c.sync(); token = "neu"; answer = { throw IOException() }; c.sync(); assertEquals("default", shown); assertNull(CustomSkinRuntime.style(id)); answer = { list() }; c.sync(); assertEquals("default", saved) }
++    @Test fun failedSaveChangesNothing() { val c = controller(); var p: CustomSkinProblem? = null; c.save(null, design, "k") { p = it }; assertEquals(CustomSkinProblem.OFFLINE, p); assertEquals("default", saved) }
++}
+diff --git a/app/src/test/java/de/epimediahub/app/customskin/CustomSkinStoreTest.kt b/app/src/test/java/de/epimediahub/app/customskin/CustomSkinStoreTest.kt
+new file mode 100644
+index 0000000000000000000000000000000000000000..5d0c3ebfc02ba9605bfe5314c60252b6a4b8fd2a
+--- /dev/null
++++ b/app/src/test/java/de/epimediahub/app/customskin/CustomSkinStoreTest.kt
+@@ -0,0 +1,111 @@
++package de.epimediahub.app.customskin
++
++import org.json.JSONArray
++import org.json.JSONObject
++import org.junit.Assert.*
++import org.junit.Before
++import org.junit.Rule
++import org.junit.Test
++import org.junit.rules.TemporaryFolder
++import org.junit.runner.RunWith
++import org.robolectric.RobolectricTestRunner
++import org.robolectric.annotation.Config
++import java.io.File
++import java.io.IOException
++
++/** Robolectric nur wegen org.json. */
++@RunWith(RobolectricTestRunner::class)
++@Config(sdk = [28])
++class CustomSkinStoreTest {
++    @get:Rule val folder = TemporaryFolder()
++    private var token: String? = "t1"
++    private var reply: (String, String, Map<String, String>, String?) -> CustomSkinReply = { _, _, _, _ -> throw IOException() }
++    private val calls = mutableListOf<String>()
++    private lateinit var store: CustomSkinStore
++    private val file get() = File(folder.root, "epi-custom-skins-v1.json")
++
++    @Before fun open() { store = newStore() }
++    private fun newStore() = CustomSkinStore(CustomSkinCache(folder.root), { m, p, t, h, b -> calls += "$m $p $t"; reply(m, p, h, b) }) { token }
++    private fun id(n: Int) = "custom_550e8400-e29b-41d4-a716-44665544000$n"
++    private fun design(label: String = "A") = CustomSkinDesign(label, "epi_blue", 0x55C6FF, "epi_blue", CustomSkinTile.ROUNDED, CustomSkinText.NORMAL)
++    private fun list(vararg m: CustomSkinManifest, extra: JSONObject.() -> Unit = {}) = JSONObject().put("enabled", true).put("schema_version", 1).put("limit", 8)
++        .put("skins", JSONArray().also { a -> m.forEach { a.put(CustomSkinCodec.encode(it)) } }).apply(extra).toString()
++    private fun serve(body: String, status: Int = 200, etag: String = "\"e1\"") { reply = { _, _, _, _ -> CustomSkinReply(status, etag, body) } }
++    private fun filled(vararg n: Int): CustomSkinState { serve(list(*n.map { CustomSkinManifest(id(it), 1, design("D$it")) }.toTypedArray())); return store.refresh() }
++
++    @Test fun sharedContract() {
++        val root = JSONObject(javaClass.getResource("/custom-skin-v1.json")!!.readText())
++        var checked = 0
++        for (name in listOf("faelle", "nur_app")) { val a = root.getJSONArray(name)
++            for (i in 0 until a.length()) { val case = a.getJSONObject(i); val m = JSONObject(root.getJSONObject("gueltig").toString())
++                (case.opt("aendern") as? JSONObject)?.let { c -> val k = c.keys(); while (k.hasNext()) { val key = k.next(); m.put(key, c.get(key)) } }
++                (case.opt("entfernen") as? JSONArray)?.let { r -> for (j in 0 until r.length()) m.remove(r.getString(j)) }
++                val got = CustomSkinCodec.decode(m) != null || false
++                assertEquals(case.getString("name"), case.get("ok"), got)
++                if (got) { val x = CustomSkinCodec.decode(m)!!; assertEquals(x, CustomSkinCodec.decode(JSONObject(CustomSkinCodec.encode(x).toString()))) }
++                checked++ } }
++        assertEquals(44, checked)
++    }
++
++    @Test fun cleanedInputIsAlwaysValid() {
++        for (raw in listOf("  Mein\u00a0 Design\u202e ", "x\ty", "A".repeat(80), "\uD83D\uDE00".repeat(40), "\uD83D", "a" + " ".repeat(30) + "b", "ABCDEFGHIJKLMNOPQRSTUVW XYZ")) { val c = CustomSkinRules.clean(raw); assertTrue(raw, c.isEmpty() || CustomSkinRules.validText(c, true)) }
++        assertEquals("Mein Design", CustomSkinRules.clean("  Mein\u00a0 Design\u202e "))
++    }
++
++    @Test fun startsOfflineFromItsOwnCache() {
++        filled(1, 2); reply = { _, _, _, _ -> throw IOException() }; store = newStore()
++        val s = store.cached(); assertEquals(listOf(id(1), id(2)), s.skins.map { it.id }); assertTrue(s.offered); assertFalse(s.confirmed); val r = store.refresh(); assertEquals(2, r.skins.size); assertFalse(r.confirmed)
++        assertFalse("Sitzungsschluessel steht im Cache", Regex("\"t1\"").containsMatchIn(file.readText()))
++    }
++
++    @Test fun serverErrorsNeverConfirmOrDelete() {
++        filled(1)
++        for ((status, body) in listOf(500 to "", 503 to "{}", 404 to "<html>", 429 to "{}", 302 to "", 200 to "<html>", 200 to "{}", 200 to "{\"enabled\":true,\"schema_version\":2,\"skins\":[]}", 200 to "{\"enabled\":\"true\"}")) {
++            serve(body, status); val s = store.refresh(); assertEquals("$status $body", listOf(id(1)), s.skins.map { it.id }); assertFalse(s.confirmed); assertTrue(file.isFile) }
++    }
++
++    @Test fun revokedOrDisabledClearsImmediately() {
++        for ((status, body) in listOf(401 to "{}", 403 to "{}", 200 to "{\"enabled\":false}")) { filled(1); assertTrue(file.isFile); serve(body, status); assertEquals(CustomSkinState.OFF, store.refresh()); assertFalse(file.exists()); assertEquals(0, newStore().cached().skins.size) }
++    }
++
++    @Test fun logoutClearsWithoutNetwork() { filled(1); calls.clear(); token = null; assertEquals(CustomSkinState.OFF, store.cached()); assertEquals(CustomSkinState.OFF, store.refresh()); assertFalse(file.exists()); assertTrue(calls.isEmpty()) }
++
++    @Test fun repairingNeverShowsForeignSkins() {
++        filled(1); token = "t2"; assertTrue(store.sessionChanged()); reply = { _, _, _, _ -> throw IOException() }; val s = store.refresh(); assertEquals(emptyList<Any>(), s.skins); assertFalse(s.confirmed); assertFalse(file.exists()); assertFalse(store.sessionChanged())
++        token = "t1"; assertEquals("Cache der alten Kopplung ist weg", emptyList<Any>(), store.cached().skins)
++    }
++
++    @Test fun answerForAnOldSessionIsDropped() {
++        val body = list(CustomSkinManifest(id(1), 1, design())); reply = { _, _, _, _ -> token = "t2"; CustomSkinReply(200, "x", body) }; assertEquals(emptyList<Any>(), store.refresh().skins); assertFalse(file.exists())
++        token = "t1"; reply = { _, _, _, _ -> token = null; CustomSkinReply(200, "x", body) }; assertEquals(CustomSkinState.OFF, store.refresh()); assertFalse(file.exists())
++    }
++
++    @Test fun corruptCacheIsRemoved() {
++        for (bad in listOf("", "{", "[]", "null", "x".repeat(70_000), "{\"cache_version\":2}")) { filled(1); file.writeText(bad); val s = newStore().cached(); assertEquals(CustomSkinState.UNKNOWN, s); assertFalse(bad.take(10), file.exists()) }
++        filled(1, 2); file.writeText(file.readText().replaceFirst("rounded", "star")); assertEquals("nur der beschaedigte Eintrag faellt weg", listOf(id(2)), newStore().cached().skins.map { it.id })
++    }
++
++    @Test fun badServerEntriesAreSkippedAndCapped() {
++        val good = CustomSkinManifest(id(1), 1, design()); serve(list(good, good.copy(design = design("Doppelt"))) { getJSONArray("skins").put("x"); getJSONArray("skins").put(JSONObject().put("skin_id", "juventus")) }); assertEquals(listOf(good), store.refresh().skins)
++        serve(JSONObject(list()).put("skins", JSONArray().also { a -> for (i in 0 until 20) a.put(CustomSkinCodec.encode(CustomSkinManifest("custom_550e8400-e29b-41d4-a716-4466554400%02d".format(i), 1, design()))) }).put("limit", 999).toString()); assertEquals(8, store.refresh().let { assertEquals(8, it.limit); it.skins.size })
++    }
++
++    @Test fun usesTheRevisionTag() {
++        filled(1); var seen = ""; reply = { _, _, h, _ -> seen = h["If-None-Match"].orEmpty(); CustomSkinReply(304, "", "") }; val s = store.refresh(); assertEquals("\"e1\"", seen); assertTrue(s.confirmed); assertEquals(1, s.skins.size)
++    }
++
++    @Test fun createRetriesWithTheSameKeyAndKeepsTheLatestDesign() {
++        val keys = mutableListOf<String?>(); val stored = CustomSkinManifest(id(1), 1, design("Erster"))
++        reply = { m, _, h, b -> when (m) { "POST" -> { keys += h["Idempotency-Key"]; if (keys.size == 1) throw IOException() else CustomSkinReply(200, "a", list(stored) { put("skin_id", id(1)) }) }
++            else -> { assertEquals(1, JSONObject(b!!).get("revision")); CustomSkinReply(200, "b", list(CustomSkinManifest(id(1), 2, design("Zweiter"))) { put("skin_id", id(1)) }) } } }
++        assertEquals(CustomSkinProblem.OFFLINE, store.create(design("Erster"), "k").problem); val r = store.create(design("Zweiter"), "k"); assertNull(r.problem); assertEquals(listOf("k", "k"), keys); assertEquals("Zweiter", r.state.skins.single().design.label)
++    }
++
++    @Test fun problemsAreTranslated() {
++        filled(1); val m = CustomSkinManifest(id(1), 1, design())
++        for ((status, error, expected) in listOf(Triple(409, "limit_reached", CustomSkinProblem.LIMIT), Triple(409, "conflict", CustomSkinProblem.CONFLICT), Triple(404, "not_found", CustomSkinProblem.GONE), Triple(429, "rate_limited", CustomSkinProblem.RATE), Triple(400, "invalid_label", CustomSkinProblem.INVALID), Triple(500, "", CustomSkinProblem.OFFLINE), Triple(404, "", CustomSkinProblem.OFFLINE))) {
++            reply = { method, _, _, _ -> if (method == "GET") CustomSkinReply(200, "n", list(m)) else CustomSkinReply(status, "", "{\"error\":\"$error\"}") }; val r = store.update(m, design("B")); assertEquals(expected, r.problem); assertEquals(1, r.state.skins.size) }
++        serve("{}", 401); assertEquals(CustomSkinProblem.NOT_ALLOWED, store.delete(id(1)).problem); assertFalse(file.exists())
++        calls.clear(); assertEquals(CustomSkinProblem.INVALID, store.create(design(""), "k").problem); assertEquals(CustomSkinProblem.INVALID, store.delete("juventus").problem); assertTrue(calls.isEmpty())
++    }
++}
+diff --git a/app/src/test/java/de/epimediahub/app/ui/V2200CustomSkinUiTest.kt b/app/src/test/java/de/epimediahub/app/ui/V2200CustomSkinUiTest.kt
+new file mode 100644
+index 0000000000000000000000000000000000000000..10fc620839278efae79b35d5cad1baabbb1029f6
+--- /dev/null
++++ b/app/src/test/java/de/epimediahub/app/ui/V2200CustomSkinUiTest.kt
+@@ -0,0 +1,89 @@
++package de.epimediahub.app.ui
++
++import android.graphics.Bitmap
++import androidx.activity.ComponentActivity
++import androidx.compose.foundation.background
++import androidx.compose.foundation.layout.*
++import androidx.compose.foundation.shape.RoundedCornerShape
++import androidx.compose.material3.MaterialTheme
++import androidx.compose.material3.Text
++import androidx.compose.runtime.CompositionLocalProvider
++import androidx.compose.runtime.SideEffect
++import androidx.compose.ui.Alignment
++import androidx.compose.ui.ExperimentalComposeUiApi
++import androidx.compose.ui.Modifier
++import androidx.compose.ui.graphics.Color
++import androidx.compose.ui.input.InputMode
++import androidx.compose.ui.platform.LocalInputModeManager
++import androidx.compose.ui.platform.testTag
++import androidx.compose.ui.test.*
++import androidx.compose.ui.test.junit4.createAndroidComposeRule
++import androidx.compose.ui.text.font.FontWeight
++import androidx.compose.ui.unit.dp
++import androidx.compose.ui.unit.sp
++import de.epimediahub.app.R
++import de.epimediahub.app.customskin.*
++import java.io.File
++import org.junit.Assert.*
++import org.junit.Rule
++import org.junit.Test
++import org.junit.runner.RunWith
++import org.robolectric.RobolectricTestRunner
++import org.robolectric.annotation.Config
++import org.robolectric.annotation.GraphicsMode
++import org.robolectric.annotation.LooperMode
++
++/** Native render of the real home tile component, with synthetic titles and no live account. */
++@OptIn(ExperimentalComposeUiApi::class)
++@RunWith(RobolectricTestRunner::class)
++@Config(sdk=[28],qualifiers="de-rDE-w960dp-h540dp-land")
++@GraphicsMode(GraphicsMode.Mode.NATIVE)
++@LooperMode(LooperMode.Mode.PAUSED)
++class V2200CustomSkinUiTest {
++    @get:Rule val compose=createAndroidComposeRule<ComponentActivity>()
++    private val id="custom_550e8400-e29b-41d4-a716-446655440000"
++    private val titles=listOf("LIVE TV","FILME","SERIEN","MEDIATHEK","SMARTTUBE","RADIO")
++    private val icons=listOf(R.drawable.icon_live,R.drawable.icon_movies,R.drawable.icon_series,R.drawable.epi_mediathek_v2106,R.drawable.icon_playlist,R.drawable.icon_radio_v149)
++
++    private fun render(name:String,preset:String,accent:Int,tile:CustomSkinTile,text:CustomSkinText,filename:String){
++        val style=CustomSkinStyle.of(CustomSkinManifest(id,1,CustomSkinDesign(name,preset,accent,preset,tile,text,name)))
++        compose.setContent {
++            val input=LocalInputModeManager.current
++            SideEffect { input.requestInputMode(InputMode.Keyboard) }
++            MaterialTheme {
++                CompositionLocalProvider(LocalV2150StandardSkin provides style.skin){
++                    CustomSkinTextScale(style.textFactor){
++                        Column(Modifier.fillMaxSize().v2200PremiumBackdrop(style.skin).testTag("customer-capture").padding(horizontal=52.dp,vertical=18.dp),verticalArrangement=Arrangement.spacedBy(12.dp)){
++                            Text(name,color=Color.White,fontSize=24.sp,fontWeight=FontWeight.Bold,
++                                modifier=Modifier.background(Color(0xE6050A12),RoundedCornerShape(7.dp)).padding(8.dp))
++                            repeat(3){ row ->
++                                Row(Modifier.fillMaxWidth().weight(1f),horizontalArrangement=Arrangement.spacedBy(13.dp)){
++                                    repeat(2){ col ->
++                                        val index=row*2+col
++                                        V083TileCard(titles[index],"",icons[index],style.skin.accent,true,false,
++                                            Modifier.weight(1f).fillMaxHeight().testTag("customer-tile-$index"),{})
++                                    }
++                                }
++                            }
++                        }
++                    }
++                }
++            }
++        }
++        compose.waitForIdle()
++        for(i in 0..5)compose.onNodeWithTag("customer-tile-$i").assertIsDisplayed()
++        compose.onNodeWithTag("customer-capture",useUnmergedTree=true).assertIsDisplayed()
++        val activity=compose.activity
++        val image=compose.runOnIdle { captureV2200Content(activity) }
++        assertTrue(image.width>0 && image.height>0)
++        val directory=File(System.getenv("EPI_PREMIUM_SCREENSHOTS")?:"build/outputs/premium-qa")
++        check(directory.exists()||directory.mkdirs())
++        File(directory,"custom-$filename-native.png").outputStream().use{assertTrue(image.compress(Bitmap.CompressFormat.PNG,100,it))}
++    }
++    @Test fun orangeMidnight()=render("Mein Kino","midnight",0xFF9F43,CustomSkinTile.ROUNDED,CustomSkinText.NORMAL,"orange-midnight")
++    @Test fun turquoiseGlass()=render("Familien-TV","epi_glass",0x2ED3B7,CustomSkinTile.SOFT,CustomSkinText.NORMAL,"turquoise-glass")
++    @Test fun pinkAuroraLarge()=render("Omas TV","aurora",0xFF6FB5,CustomSkinTile.SQUARE,CustomSkinText.XLARGE,"pink-aurora-large")
++    @Test fun limeBlue()=render("EpiMediaHub","epi_blue",0xB6E34B,CustomSkinTile.ROUNDED,CustomSkinText.NORMAL,"lime-blue")
++    @Test fun redGold()=render("Schlafzimmer","royal_gold",0xFF5A5F,CustomSkinTile.SOFT,CustomSkinText.NORMAL,"red-gold")
++    @Test fun darkAccentCorrected()=render("Härtetest","epi_light",0x001A55,CustomSkinTile.ROUNDED,CustomSkinText.LARGE,"dark-corrected")
++}
+diff --git a/app/src/test/java/de/epimediahub/app/ui/V2200PremiumUiTest.kt b/app/src/test/java/de/epimediahub/app/ui/V2200PremiumUiTest.kt
+new file mode 100644
+index 0000000000000000000000000000000000000000..4d35215832c432a1ee933f567e36d6918fa8ed0d
+--- /dev/null
++++ b/app/src/test/java/de/epimediahub/app/ui/V2200PremiumUiTest.kt
+@@ -0,0 +1,145 @@
++package de.epimediahub.app.ui
++
++import android.graphics.Bitmap
++import android.graphics.Canvas
++import android.view.View
++import androidx.activity.ComponentActivity
++import androidx.compose.foundation.layout.Box
++import androidx.compose.foundation.layout.fillMaxSize
++import androidx.compose.material.icons.Icons
++import androidx.compose.material.icons.outlined.*
++import androidx.compose.material3.MaterialTheme
++import androidx.compose.runtime.CompositionLocalProvider
++import androidx.compose.runtime.SideEffect
++import androidx.compose.ui.ExperimentalComposeUiApi
++import androidx.compose.ui.Modifier
++import androidx.compose.ui.input.InputMode
++import androidx.compose.ui.input.key.Key
++import androidx.compose.ui.platform.LocalInputModeManager
++import androidx.compose.ui.platform.testTag
++import androidx.compose.ui.test.*
++import androidx.compose.ui.test.junit4.createAndroidComposeRule
++import java.io.File
++import org.junit.Assert.*
++import org.junit.Rule
++import org.junit.Test
++import org.junit.runner.RunWith
++import org.robolectric.RobolectricTestRunner
++import org.robolectric.annotation.Config
++import org.robolectric.annotation.GraphicsMode
++import org.robolectric.annotation.LooperMode
++
++/** Real Compose screen rendering with synthetic, account-free setting data.
++ * Screenshots are QA artifacts, not UI mockups; real Fire TV validation follows. */
++@OptIn(ExperimentalComposeUiApi::class, ExperimentalTestApi::class)
++@RunWith(RobolectricTestRunner::class)
++@Config(sdk=[28],qualifiers="de-rDE-w960dp-h540dp-land")
++@GraphicsMode(GraphicsMode.Mode.NATIVE)
++@LooperMode(LooperMode.Mode.PAUSED)
++class V2200PremiumUiTest {
++    @get:Rule val compose=createAndroidComposeRule<ComponentActivity>()
++    private var clicks=0
++    private fun fixture():List<V2200Group>{
++        fun row(id:String,name:String,sub:String,icon:androidx.compose.ui.graphics.vector.ImageVector)=
++            V2200Setting(id,name,sub,icon,{clicks++})
++        return listOf(
++            V2200Group(V2200Section.GENERAL,Icons.Outlined.Settings,listOf(row("language","Sprache","Deutsch",Icons.Outlined.Translate))),
++            V2200Group(V2200Section.DESIGN,Icons.Outlined.Palette,listOf(row("skin","Skin / Design","Epi Blue",Icons.Outlined.Brush))),
++            V2200Group(V2200Section.CONTENT,Icons.Outlined.List,listOf(row("playlists","Playlists verwalten","",Icons.Outlined.PlaylistPlay))),
++            V2200Group(V2200Section.PLAYBACK,Icons.Outlined.PlayCircleOutline,listOf(
++                row("smartstream","SmartStream","Stream-Optimierung",Icons.Outlined.FlashOn).copy(toggle=true),
++                row("ondemand","Smart On Demand","Inhalte wiederfinden",Icons.Outlined.Movie).copy(toggle=true),
++                row("episcene","EpiScene","Intro & Abspann",Icons.Outlined.Theaters),
++                row("sport","Sportmodus","Sportfunktionen",Icons.Outlined.SportsSoccer).copy(toggle=false),
++                row("player","Player","Audio & Untertitel",Icons.Outlined.VolumeUp))),
++            V2200Group(V2200Section.NETWORK,Icons.Outlined.Wifi,listOf(row("vpn","VPN & Netzwerk","Verbindungstest",Icons.Outlined.NetworkCheck))),
++            V2200Group(V2200Section.HELP,Icons.Outlined.HeadsetMic,listOf(row("guide","EpiGuide","Anleitung",Icons.Outlined.HelpOutline))),
++            V2200Group(V2200Section.SYSTEM,Icons.Outlined.VerifiedUser,listOf(row("license","Systeminformationen","Version und Lizenz",Icons.Outlined.Info)))
++        )
++    }
++
++    private fun render(skinId:String,senior:Boolean){
++        val skin=checkNotNull(V2150StandardSkins.get(skinId))
++        val fixture=fixture()
++        compose.setContent {
++            val input=LocalInputModeManager.current
++            SideEffect { input.requestInputMode(InputMode.Keyboard) }
++            MaterialTheme {
++                CompositionLocalProvider(LocalV2150StandardSkin provides skin){
++                    Box(Modifier.fillMaxSize().v2200PremiumBackdrop(skin).testTag("premium-capture")){
++                        V2200SettingsLayout(fixture,skin.accent,senior,true,{},memoryKey="premium-test-"+skinId+senior,initial=3)
++                    }
++                }
++            }
++        }
++        compose.waitForIdle()
++    }
++
++    private fun save(name:String){
++        compose.onNodeWithTag("premium-capture",useUnmergedTree=true).assertIsDisplayed()
++        val activity=compose.activity
++        val image=compose.runOnIdle { captureV2200Content(activity) }
++        assertTrue(image.width>0 && image.height>0)
++        val directory=File(System.getenv("EPI_PREMIUM_SCREENSHOTS")?: "build/outputs/premium-qa")
++        check(directory.exists()||directory.mkdirs())
++        File(directory,"$name.png").outputStream().use{assertTrue(image.compress(Bitmap.CompressFormat.PNG,100,it))}
++    }
++
++    private fun checkMenu(senior:Boolean){
++        render("epi_blue",senior)
++        // Every category must fit inside the viewport: the old scrolling settings list is gone.
++        V2200Section.entries.forEach{
++            compose.onNodeWithTag("premium-section-"+it.name.lowercase()).assertIsDisplayed()
++        }
++        val playback=compose.onNodeWithTag("premium-section-playback")
++        playback.assertIsFocused().assert(SemanticsMatcher.expectValue(V114FocusVisible,true))
++        for(id in listOf("smartstream","ondemand","episcene","sport","player")){
++            compose.onNodeWithTag("premium-entry-"+id).assertIsDisplayed()
++        }
++        save(if(senior)"settings-senior-native" else "settings-normal-native")
++        playback.performKeyInput{pressKey(Key.DirectionRight)}
++        compose.waitForIdle()
++        compose.onNodeWithTag("premium-entry-smartstream").assertIsFocused().performClick()
++        assertEquals(1,clicks)
++        compose.onNodeWithTag("premium-entry-smartstream").performKeyInput{pressKey(Key.DirectionLeft)}
++        compose.waitForIdle()
++        playback.assertIsFocused()
++        compose.onNodeWithTag("premium-section-network").performClick()
++        compose.waitForIdle()
++        compose.onNodeWithTag("premium-entry-vpn").assertIsDisplayed()
++        compose.onNodeWithText("Geräte-ID:",substring=true).assertDoesNotExist()
++    }
++
++    @Test fun normalMenuAndRemote()=checkMenu(false)
++    @Test fun seniorMenuAndRemote()=checkMenu(true)
++    @Test fun midnightNative(){render("midnight",false);save("settings-midnight-native")}
++    @Test fun auroraNative(){render("aurora",false);save("settings-aurora-native")}
++    @Test fun royalGoldNative(){render("royal_gold",false);save("settings-royal-gold-native")}
++    @Test fun epiGlassNative(){render("epi_glass",true);save("settings-glass-native")}
++    @Test fun epiLightNative(){render("epi_light",false);save("settings-light-native")}
++}
++
++/** Draw the real laid-out Compose host into an Android bitmap on the UI thread.
++ * Robolectric does not deliver the WindowCapture redraw callback; avoid PixelCopy/forceRedraw.
++ * This is native Android Canvas component rendering, not the physical Fire TV display pipeline.
++ */
++internal fun captureV2200Content(activity: ComponentActivity): Bitmap {
++    val host = checkNotNull(activity.findViewById<View>(android.R.id.content))
++    check(host.width > 0 && host.height > 0) { "Compose host has no measured bounds" }
++    val bitmap = Bitmap.createBitmap(host.width, host.height, Bitmap.Config.ARGB_8888)
++    host.draw(Canvas(bitmap))
++    // Reject empty captures instead of accepting an apparently successful blank image.
++    val colors = mutableSetOf<Int>()
++    var opaque = 0
++    var samples = 0
++    for (y in 0 until bitmap.height step 12) {
++        for (x in 0 until bitmap.width step 12) {
++            val pixel = bitmap.getPixel(x, y)
++            colors.add(pixel)
++            if ((pixel ushr 24) >= 240) opaque++
++            samples++
++        }
++    }
++    check(colors.size >= 24 && opaque * 10 >= samples * 9) { "Blank or incomplete Compose canvas capture: ${colors.size} colors, $opaque/$samples opaque samples" }
++    return bitmap
++}
+diff --git a/app/src/test/resources/custom-skin-v1.json b/app/src/test/resources/custom-skin-v1.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..7f8cd6564196b1367a447758cfde0fa0f1970b45
+--- /dev/null
++++ b/app/src/test/resources/custom-skin-v1.json
+@@ -0,0 +1,52 @@
++{
++ "beschreibung": "Gemeinsame Pruefbeispiele. Server (Python) und App (Kotlin) muessen fuer jeden Fall zum selben Ergebnis kommen.",
++ "gueltig": {"schema_version": 1, "skin_id": "custom_550e8400-e29b-41d4-a716-446655440000", "revision": 1, "label": "Mein Design", "base_skin": "epi_blue", "accent": "#55C6FF", "background": {"type": "preset", "preset": "aurora"}, "tile_shape": "rounded", "text_scale": "normal", "display_name": ""},
++ "faelle": [
++  {"name": "unveraendert", "aendern": {}, "ok": true},
++  {"name": "alle anderen erlaubten Werte", "aendern": {"label": "Wohnzimmer 2", "base_skin": "epi_light", "accent": "#000000", "background": {"type": "preset", "preset": "royal_gold"}, "tile_shape": "square", "text_scale": "xlarge", "display_name": "Familie Özgür"}, "ok": true},
++  {"name": "genau 24 Zeichen", "aendern": {"label": "ABCDEFGHIJKLMNOPQRSTUVWX"}, "ok": true},
++  {"name": "24 Emojis zaehlen als 24 Zeichen", "aendern": {"label": "😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀"}, "ok": true},
++  {"name": "25 Zeichen", "aendern": {"label": "ABCDEFGHIJKLMNOPQRSTUVWXY"}, "ok": false},
++  {"name": "leerer Name", "aendern": {"label": ""}, "ok": false},
++  {"name": "nur Leerzeichen", "aendern": {"label": " "}, "ok": false},
++  {"name": "Leerzeichen am Rand", "aendern": {"label": "Test "}, "ok": false},
++  {"name": "doppeltes Leerzeichen", "aendern": {"label": "A  B"}, "ok": false},
++  {"name": "Zeilenumbruch", "aendern": {"label": "A\nB"}, "ok": false},
++  {"name": "Richtungszeichen", "aendern": {"label": "A\u202eB"}, "ok": false},
++  {"name": "geschuetztes Leerzeichen", "aendern": {"label": "A\u00a0B"}, "ok": false},
++  {"name": "Nullzeichen", "aendern": {"display_name": "A\u0000"}, "ok": false},
++  {"name": "Name ist Zahl", "aendern": {"label": 5}, "ok": false},
++  {"name": "Anzeigename null", "aendern": {"display_name": null}, "ok": false},
++  {"name": "neuere Schemaversion", "aendern": {"schema_version": 2}, "ok": false},
++  {"name": "Schemaversion als Text", "aendern": {"schema_version": "1"}, "ok": false},
++  {"name": "Schemaversion als Wahrheitswert", "aendern": {"schema_version": true}, "ok": false},
++  {"name": "Schemaversion als Kommazahl", "aendern": {"schema_version": 1.5}, "ok": false},
++  {"name": "privater Skin als Basis", "aendern": {"base_skin": "juventus"}, "ok": false},
++  {"name": "Alias default als Basis", "aendern": {"base_skin": "default"}, "ok": false},
++  {"name": "Kunden-Skin als Basis", "aendern": {"base_skin": "custom_550e8400-e29b-41d4-a716-446655440000"}, "ok": false},
++  {"name": "Basis ist Liste", "aendern": {"base_skin": ["epi_blue"]}, "ok": false},
++  {"name": "Farbe klein geschrieben", "aendern": {"accent": "#55c6ff"}, "ok": false},
++  {"name": "Farbe mit Transparenz", "aendern": {"accent": "#8055C6FF"}, "ok": false},
++  {"name": "Farbname", "aendern": {"accent": "red"}, "ok": false},
++  {"name": "Farbe mit Zeilenumbruch", "aendern": {"accent": "#55C6FF\n"}, "ok": false},
++  {"name": "Hintergrund als Bild", "aendern": {"background": {"type": "image", "preset": "epi_blue"}}, "ok": false},
++  {"name": "Hintergrund mit Adresse", "aendern": {"background": {"type": "preset", "preset": "epi_blue", "url": "https://example.com/x.png"}}, "ok": false},
++  {"name": "Hintergrund mit Pfad", "aendern": {"background": {"type": "preset", "preset": "../marks/x"}}, "ok": false},
++  {"name": "Hintergrund als Text", "aendern": {"background": "epi_blue"}, "ok": false},
++  {"name": "Hintergrund ohne Preset", "aendern": {"background": {"type": "preset"}}, "ok": false},
++  {"name": "unbekannte Kachelform", "aendern": {"tile_shape": "star"}, "ok": false},
++  {"name": "unbekannte Schriftstufe", "aendern": {"text_scale": "huge"}, "ok": false},
++  {"name": "Schriftstufe als Zahl", "aendern": {"text_scale": 3}, "ok": false},
++  {"name": "gesetztes family-Kennzeichen", "aendern": {"family": true}, "ok": false},
++  {"name": "zusaetzliches Feld", "aendern": {"script": "x"}, "ok": false},
++  {"name": "Feld fehlt", "entfernen": ["tile_shape"], "ok": false}
++ ],
++ "nur_app": [
++  {"name": "Kennung ohne Praefix", "aendern": {"skin_id": "epi_blue"}, "ok": false},
++  {"name": "Kennung mit privatem Zusatz", "aendern": {"skin_id": "custom_550e8400-e29b-41d4-a716-446655440000__legends"}, "ok": false},
++  {"name": "Kennung mit Pfad", "aendern": {"skin_id": "custom_../../x"}, "ok": false},
++  {"name": "Kennung in Grossbuchstaben", "aendern": {"skin_id": "custom_550E8400-E29B-41D4-A716-446655440000"}, "ok": false},
++  {"name": "Revision null", "aendern": {"revision": 0}, "ok": false},
++  {"name": "Revision als Text", "aendern": {"revision": "1"}, "ok": false}
++ ]
++}
