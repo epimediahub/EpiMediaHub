@@ -2675,7 +2675,7 @@ index 0000000000000000000000000000000000000000..652946d3261fb6f4faeea211b3448783
 +}
 diff --git a/app/src/test/java/de/epimediahub/app/ui/V2200PremiumUiTest.kt b/app/src/test/java/de/epimediahub/app/ui/V2200PremiumUiTest.kt
 new file mode 100644
-index 0000000000000000000000000000000000000000..baa4f1d4d04c2e5558f7cab3e847333743b70e11
+index 0000000000000000000000000000000000000000..3fb48dc8d3f7eb441f673b7c59f2c8d057b556ff
 --- /dev/null
 +++ b/app/src/test/java/de/epimediahub/app/ui/V2200PremiumUiTest.kt
 @@ -0,0 +1,116 @@
@@ -2710,7 +2710,7 @@ index 0000000000000000000000000000000000000000..baa4f1d4d04c2e5558f7cab3e8473337
 +
 +/** Real Compose screen rendering with synthetic, account-free setting data.
 + * Screenshots are QA artifacts, not UI mockups; real Fire TV validation follows. */
-+@OptIn(ExperimentalComposeUiApi::class)
++@OptIn(ExperimentalComposeUiApi::class, ExperimentalTestApi::class)
 +@RunWith(RobolectricTestRunner::class)
 +@Config(sdk=[28],qualifiers="de-rDE-w960dp-h540dp-land")
 +@GraphicsMode(GraphicsMode.Mode.NATIVE)
