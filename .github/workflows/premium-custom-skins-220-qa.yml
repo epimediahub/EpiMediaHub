@@ -190,6 +190,7 @@ jobs:
           set -euo pipefail
           patch --dry-run --batch --forward --fuzz=0 -p1 -d "$PROJECT_ROOT" -i "$PWD/android/premium-custom-skins-220/combined.patch"
           patch --batch --forward --fuzz=0 -p1 -d "$PROJECT_ROOT" -i "$PWD/android/premium-custom-skins-220/combined.patch"
+          python3 android/premium-custom-skins-220/home-tile-finish/apply_home_tiles.py "$PROJECT_ROOT"
       - uses: actions/setup-java@v5
         with:
           distribution: temurin
@@ -258,28 +259,29 @@ jobs:
         run: |
           set -euo pipefail
           cd "$PROJECT_ROOT"
-          gradle :app:testDebugUnitTest --tests 'de.epimediahub.app.customskin.*' --tests '*V2200PremiumUiTest' --tests '*V2200CustomSkinUiTest' --no-daemon --stacktrace -Dorg.gradle.workers.max=2
+          gradle :app:testDebugUnitTest --tests 'de.epimediahub.app.customskin.*' --tests '*V2200PremiumUiTest' --tests '*V2200CustomSkinUiTest' --tests '*V2201HomeTileUiTest' --no-daemon --stacktrace -Dorg.gradle.workers.max=2
       - name: Verify native screenshot coverage
         run: |
           python - <<'PY'
           import os
           from pathlib import Path
           p=Path(os.environ["EPI_PREMIUM_SCREENSHOTS"])
-          expected={"settings-normal-native","settings-senior-native","settings-midnight-native","settings-aurora-native","settings-royal-gold-native","settings-glass-native","settings-light-native","custom-orange-midnight-native","custom-turquoise-glass-native","custom-pink-aurora-large-native","custom-lime-blue-native","custom-red-gold-native","custom-dark-corrected-native"}
+          expected={"settings-normal-native","settings-senior-native","settings-midnight-native","settings-aurora-native","settings-royal-gold-native","settings-glass-native","settings-light-native","custom-orange-midnight-native","custom-turquoise-glass-native","custom-pink-aurora-large-native","custom-lime-blue-native","custom-red-gold-native","custom-dark-corrected-native","home-epi_blue-standard-native","home-midnight-standard-native","home-aurora-standard-native","home-royal_gold-standard-native","home-epi_glass-standard-native","home-epi_light-standard-native","home-epi_blue-tv-height-native","home-epi_glass-senior-native"}
           for name in expected:
               f=p/(name+".png")
               assert f.is_file() and f.stat().st_size>1000, str(f)
               assert f.read_bytes()[:8]==b"\x89PNG\r\n\x1a\n", str(f)
-          print("13 native Compose screenshots rendered")
+          print("21 native Compose screenshots rendered")
           PY
       - name: Upload account-free native Compose screenshots
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: EpiMediaHub-220-native-screenshots
+          name: EpiMediaHub-220-premium-home-tiles-screenshots
           path: |
             premium-qa/settings-*-native.png
             premium-qa/custom-*-native.png
+            premium-qa/home-*-native.png
           if-no-files-found: warn
           retention-days: 3
       - name: Preflight TV shelf, EPG and startup navigation regression tests
