@@ -2582,13 +2582,14 @@ index 0000000000000000000000000000000000000000..5d0c3ebfc02ba9605bfe5314c60252b6
 +}
 diff --git a/app/src/test/java/de/epimediahub/app/ui/V2200CustomSkinUiTest.kt b/app/src/test/java/de/epimediahub/app/ui/V2200CustomSkinUiTest.kt
 new file mode 100644
-index 0000000000000000000000000000000000000000..652946d3261fb6f4faeea211b344878315559447
+index 0000000000000000000000000000000000000000..10fc620839278efae79b35d5cad1baabbb1029f6
 --- /dev/null
 +++ b/app/src/test/java/de/epimediahub/app/ui/V2200CustomSkinUiTest.kt
-@@ -0,0 +1,87 @@
+@@ -0,0 +1,89 @@
 +package de.epimediahub.app.ui
 +
 +import android.graphics.Bitmap
++import androidx.activity.ComponentActivity
 +import androidx.compose.foundation.background
 +import androidx.compose.foundation.layout.*
 +import androidx.compose.foundation.shape.RoundedCornerShape
@@ -2600,12 +2601,11 @@ index 0000000000000000000000000000000000000000..652946d3261fb6f4faeea211b3448783
 +import androidx.compose.ui.ExperimentalComposeUiApi
 +import androidx.compose.ui.Modifier
 +import androidx.compose.ui.graphics.Color
-+import androidx.compose.ui.graphics.asAndroidBitmap
 +import androidx.compose.ui.input.InputMode
 +import androidx.compose.ui.platform.LocalInputModeManager
 +import androidx.compose.ui.platform.testTag
 +import androidx.compose.ui.test.*
-+import androidx.compose.ui.test.junit4.createComposeRule
++import androidx.compose.ui.test.junit4.createAndroidComposeRule
 +import androidx.compose.ui.text.font.FontWeight
 +import androidx.compose.ui.unit.dp
 +import androidx.compose.ui.unit.sp
@@ -2628,7 +2628,7 @@ index 0000000000000000000000000000000000000000..652946d3261fb6f4faeea211b3448783
 +@GraphicsMode(GraphicsMode.Mode.NATIVE)
 +@LooperMode(LooperMode.Mode.PAUSED)
 +class V2200CustomSkinUiTest {
-+    @get:Rule val compose=createComposeRule()
++    @get:Rule val compose=createAndroidComposeRule<ComponentActivity>()
 +    private val id="custom_550e8400-e29b-41d4-a716-446655440000"
 +    private val titles=listOf("LIVE TV","FILME","SERIEN","MEDIATHEK","SMARTTUBE","RADIO")
 +    private val icons=listOf(R.drawable.icon_live,R.drawable.icon_movies,R.drawable.icon_series,R.drawable.epi_mediathek_v2106,R.drawable.icon_playlist,R.drawable.icon_radio_v149)
@@ -2660,7 +2660,9 @@ index 0000000000000000000000000000000000000000..652946d3261fb6f4faeea211b3448783
 +        }
 +        compose.waitForIdle()
 +        for(i in 0..5)compose.onNodeWithTag("customer-tile-$i").assertIsDisplayed()
-+        val image=compose.onNodeWithTag("customer-capture",useUnmergedTree=true).captureToImage().asAndroidBitmap()
++        compose.onNodeWithTag("customer-capture",useUnmergedTree=true).assertIsDisplayed()
++        val activity=compose.activity
++        val image=compose.runOnIdle { captureV2200Content(activity) }
 +        assertTrue(image.width>0 && image.height>0)
 +        val directory=File(System.getenv("EPI_PREMIUM_SCREENSHOTS")?:"build/outputs/premium-qa")
 +        check(directory.exists()||directory.mkdirs())
@@ -2675,13 +2677,16 @@ index 0000000000000000000000000000000000000000..652946d3261fb6f4faeea211b3448783
 +}
 diff --git a/app/src/test/java/de/epimediahub/app/ui/V2200PremiumUiTest.kt b/app/src/test/java/de/epimediahub/app/ui/V2200PremiumUiTest.kt
 new file mode 100644
-index 0000000000000000000000000000000000000000..3fb48dc8d3f7eb441f673b7c59f2c8d057b556ff
+index 0000000000000000000000000000000000000000..4d35215832c432a1ee933f567e36d6918fa8ed0d
 --- /dev/null
 +++ b/app/src/test/java/de/epimediahub/app/ui/V2200PremiumUiTest.kt
-@@ -0,0 +1,116 @@
+@@ -0,0 +1,145 @@
 +package de.epimediahub.app.ui
 +
 +import android.graphics.Bitmap
++import android.graphics.Canvas
++import android.view.View
++import androidx.activity.ComponentActivity
 +import androidx.compose.foundation.layout.Box
 +import androidx.compose.foundation.layout.fillMaxSize
 +import androidx.compose.material.icons.Icons
@@ -2691,13 +2696,12 @@ index 0000000000000000000000000000000000000000..3fb48dc8d3f7eb441f673b7c59f2c8d0
 +import androidx.compose.runtime.SideEffect
 +import androidx.compose.ui.ExperimentalComposeUiApi
 +import androidx.compose.ui.Modifier
-+import androidx.compose.ui.graphics.asAndroidBitmap
 +import androidx.compose.ui.input.InputMode
 +import androidx.compose.ui.input.key.Key
 +import androidx.compose.ui.platform.LocalInputModeManager
 +import androidx.compose.ui.platform.testTag
 +import androidx.compose.ui.test.*
-+import androidx.compose.ui.test.junit4.createComposeRule
++import androidx.compose.ui.test.junit4.createAndroidComposeRule
 +import java.io.File
 +import org.junit.Assert.*
 +import org.junit.Rule
@@ -2716,7 +2720,7 @@ index 0000000000000000000000000000000000000000..3fb48dc8d3f7eb441f673b7c59f2c8d0
 +@GraphicsMode(GraphicsMode.Mode.NATIVE)
 +@LooperMode(LooperMode.Mode.PAUSED)
 +class V2200PremiumUiTest {
-+    @get:Rule val compose=createComposeRule()
++    @get:Rule val compose=createAndroidComposeRule<ComponentActivity>()
 +    private var clicks=0
 +    private fun fixture():List<V2200Group>{
 +        fun row(id:String,name:String,sub:String,icon:androidx.compose.ui.graphics.vector.ImageVector)=
@@ -2755,7 +2759,9 @@ index 0000000000000000000000000000000000000000..3fb48dc8d3f7eb441f673b7c59f2c8d0
 +    }
 +
 +    private fun save(name:String){
-+        val image=compose.onNodeWithTag("premium-capture",useUnmergedTree=true).captureToImage().asAndroidBitmap()
++        compose.onNodeWithTag("premium-capture",useUnmergedTree=true).assertIsDisplayed()
++        val activity=compose.activity
++        val image=compose.runOnIdle { captureV2200Content(activity) }
 +        assertTrue(image.width>0 && image.height>0)
 +        val directory=File(System.getenv("EPI_PREMIUM_SCREENSHOTS")?: "build/outputs/premium-qa")
 +        check(directory.exists()||directory.mkdirs())
@@ -2794,6 +2800,31 @@ index 0000000000000000000000000000000000000000..3fb48dc8d3f7eb441f673b7c59f2c8d0
 +    @Test fun royalGoldNative(){render("royal_gold",false);save("settings-royal-gold-native")}
 +    @Test fun epiGlassNative(){render("epi_glass",true);save("settings-glass-native")}
 +    @Test fun epiLightNative(){render("epi_light",false);save("settings-light-native")}
++}
++
++/** Draw the real laid-out Compose host into an Android bitmap on the UI thread.
++ * Robolectric does not deliver the WindowCapture redraw callback; avoid PixelCopy/forceRedraw.
++ * This is native Android Canvas component rendering, not the physical Fire TV display pipeline.
++ */
++internal fun captureV2200Content(activity: ComponentActivity): Bitmap {
++    val host = checkNotNull(activity.findViewById<View>(android.R.id.content))
++    check(host.width > 0 && host.height > 0) { "Compose host has no measured bounds" }
++    val bitmap = Bitmap.createBitmap(host.width, host.height, Bitmap.Config.ARGB_8888)
++    host.draw(Canvas(bitmap))
++    // Reject empty captures instead of accepting an apparently successful blank image.
++    val colors = mutableSetOf<Int>()
++    var opaque = 0
++    var samples = 0
++    for (y in 0 until bitmap.height step 12) {
++        for (x in 0 until bitmap.width step 12) {
++            val pixel = bitmap.getPixel(x, y)
++            colors.add(pixel)
++            if ((pixel ushr 24) >= 240) opaque++
++            samples++
++        }
++    }
++    check(colors.size >= 24 && opaque * 10 >= samples * 9) { "Blank or incomplete Compose canvas capture: ${colors.size} colors, $opaque/$samples opaque samples" }
++    return bitmap
 +}
 diff --git a/app/src/test/resources/custom-skin-v1.json b/app/src/test/resources/custom-skin-v1.json
 new file mode 100644
