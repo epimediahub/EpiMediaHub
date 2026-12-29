@@ -11,8 +11,7 @@ import androidx.compose.runtime.SideEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.InputMode
 import androidx.compose.ui.layout.ContentScale
@@ -57,7 +56,6 @@ class V2201HomeTileUiTest {
 
     private fun render(skinId:String, realisticHeight:Boolean=false, senior:Boolean=false){
         val skin=checkNotNull(V2150StandardSkins.get(skinId))
-        val focus=FocusRequester()
         var clicked=0
         compose.setContent {
             val input=LocalInputModeManager.current
@@ -80,15 +78,14 @@ class V2201HomeTileUiTest {
                                             repeat(2){ col ->
                                                 val i=row*2+col
                                                 V083TileCard(titles[i],subtitles[i],icons[i],skin.accent,true,false,
-                                                    Modifier.weight(1f).fillMaxHeight().testTag("home-$i")
-                                                        .then(if(i==1)Modifier.focusRequester(focus)else Modifier),{clicked++})
+                                                    Modifier.weight(1f).fillMaxHeight().testTag("home-$i"),{clicked++})
                                             }
                                         }
                                     }
                                 } else {
                                     Row(Modifier.fillMaxWidth().weight(1f),horizontalArrangement=Arrangement.spacedBy(11.dp)){
                                         V1103HomeTile("Live-TV","Fernsehen",Modifier.weight(1f).fillMaxHeight().testTag("home-0"),R.drawable.icon_live,active=true,onClick={clicked++})
-                                        V1103HomeTile("Filme","Videothek",Modifier.weight(1f).fillMaxHeight().testTag("home-1").focusRequester(focus),R.drawable.icon_movies,onClick={clicked++})
+                                        V1103HomeTile("Filme","Videothek",Modifier.weight(1f).fillMaxHeight().testTag("home-1"),R.drawable.icon_movies,onClick={clicked++})
                                     }
                                     Row(Modifier.fillMaxWidth().weight(1f),horizontalArrangement=Arrangement.spacedBy(11.dp)){
                                         V1103HomeTile("Serien","Alle Folgen",Modifier.weight(1f).fillMaxHeight().testTag("home-2"),R.drawable.icon_series,onClick={clicked++})
@@ -104,9 +101,15 @@ class V2201HomeTileUiTest {
         }
         compose.waitForIdle()
         for(i in 0 until (if(senior)5 else 6))compose.onNodeWithTag("home-$i").assertIsDisplayed()
-        compose.runOnIdle { focus.requestFocus() }
+        // Settle the original home tile's delayed focus restoration before asking its actual clickable node for focus.
+        compose.mainClock.advanceTimeBy(300L)
         compose.waitForIdle()
-        compose.onNodeWithTag("home-1").assertIsFocused()
+        val target=compose.onNodeWithTag("home-1")
+        target.performSemanticsAction(SemanticsActions.RequestFocus)
+        compose.mainClock.advanceTimeBy(200L)
+        compose.waitForIdle()
+        target.assertIsFocused()
+        if(!senior) target.assert(SemanticsMatcher.expectValue(V114FocusVisible,true))
         save(skinId+(if(senior)"-senior" else if(realisticHeight)"-tv-height" else "-standard"))
         compose.onNodeWithTag("home-1").performClick()
         compose.runOnIdle { assertEquals(1,clicked) }

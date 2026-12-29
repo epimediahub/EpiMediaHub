@@ -71,14 +71,10 @@ def senior(text):
     return before+card+after
 
 def custom_test(text):
-    text=replace(text,'import androidx.compose.ui.Modifier\n','import androidx.compose.ui.Modifier\nimport androidx.compose.ui.focus.FocusRequester\nimport androidx.compose.ui.focus.focusRequester\n')
+    text=replace(text,'import androidx.compose.ui.Modifier\n','import androidx.compose.ui.Modifier\nimport androidx.compose.ui.semantics.SemanticsActions\n')
     text=replace(text,'    private val icons=listOf','    private val subtitles=listOf("Sender · EPG · schneller Wechsel","Kategorien · Details · Resume","Staffeln · Episoden · Resume","Sender · Sendungen · Details","YouTube · integriert · TV optimiert","Sender weltweit · Favoriten · Suche")\n    private val icons=listOf')
-    text=replace(text,'        compose.setContent {','        val focus=FocusRequester()\n        compose.setContent {')
-    text=replace(text,'''                                        V083TileCard(titles[index],"",icons[index],style.skin.accent,true,false,
-                                            Modifier.weight(1f).fillMaxHeight().testTag("customer-tile-$index"),{})''','''                                        V083TileCard(titles[index],subtitles[index],icons[index],style.skin.accent,true,false,
-                                            Modifier.weight(1f).fillMaxHeight().testTag("customer-tile-$index")
-                                                .then(if(index==1)Modifier.focusRequester(focus) else Modifier),{})''')
-    text=replace(text,'        val activity=compose.activity','        compose.runOnIdle { focus.requestFocus() }\n        compose.waitForIdle()\n        compose.onNodeWithTag("customer-tile-1").assertIsFocused()\n        val activity=compose.activity')
+    text=replace(text,'V083TileCard(titles[index],"",icons[index]','V083TileCard(titles[index],subtitles[index],icons[index]')
+    text=replace(text,'        val activity=compose.activity','        // Let the original delayed home focus restoration settle first.\n        compose.mainClock.advanceTimeBy(300L)\n        compose.waitForIdle()\n        compose.onNodeWithTag("customer-tile-1").performSemanticsAction(SemanticsActions.RequestFocus)\n        compose.mainClock.advanceTimeBy(200L)\n        compose.waitForIdle()\n        compose.onNodeWithTag("customer-tile-1").assertIsFocused().assert(SemanticsMatcher.expectValue(V114FocusVisible,true))\n        val activity=compose.activity')
     return text
 
 files={ui/'V083Home.kt':normal,ui/'V1100SimpleUi.kt':senior,tests/'V2200CustomSkinUiTest.kt':custom_test}
